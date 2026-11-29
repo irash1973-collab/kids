@@ -707,7 +707,7 @@ body.y2 .sndbtn,body.y2 #bt{display:none}#hlB,#vcB{display:none}.y2setbtn{border
 
 a.y2tier,a.y2pl{text-decoration:none;color:inherit}.y2pl{position:relative}.y2pl u{position:absolute;right:10px;top:6px;text-decoration:none;font-weight:700}.y2pl.won{border-color:var(--yc, #1e3a5f);background:#eef3fa}.y2pl.lost{border-color:#b3342c}.y2pl.dr{border-color:#6fa3d8}.y2pn{color:#667}
 
-.y2startw{text-align:center;margin:8px 0}.y2start{background:linear-gradient(180deg,#ff4a4a,#c4121a);color:#fff;border:3px solid #ffd43b;border-radius:16px;font:900 28px/1 var(--font-display,inherit);padding:16px 44px;cursor:pointer;box-shadow:0 6px 16px rgba(196,18,26,.5);letter-spacing:1px;animation:y2stp 1.2s ease-in-out infinite}.y2start:active{transform:scale(.96)}.y2startw p{margin:8px 0 0;font-size:14px;opacity:.85}@keyframes y2stp{50%{transform:scale(1.05)}}.y2h4{margin:12px 0 4px;font-size:17px}
+.y2startw{text-align:center;margin:8px 0}.y2start{background:linear-gradient(180deg,#ff4a4a,#c4121a);color:#fff;border:3px solid #ffd43b;border-radius:16px;font:900 28px/1 var(--font-display,inherit);padding:16px 44px;cursor:pointer;box-shadow:0 6px 16px rgba(196,18,26,.5);letter-spacing:1px;animation:y2stp 1.2s ease-in-out infinite}.y2start:active{transform:scale(.96)}.y2startw p{margin:8px 0 0;font-size:14px;opacity:.85}@keyframes y2stp{50%{transform:scale(1.05)}}.y2h4{margin:12px 0 4px;font-size:17px}.y2trn td:nth-child(2),.y2trn th:nth-child(2){text-align:center;color:#6b6480;width:44px}.y2trn td:first-child,.y2trn th:first-child{text-align:center;width:56px}
 .y2clk{display:flex;justify-content:space-between;gap:10px;margin:6px 0}.y2clk span{flex:1;padding:8px 12px;border-radius:8px;background:#eef3fa;color:var(--yc, #1e3a5f);font:700 18px/1.2 var(--font-display,inherit);text-align:center}.y2clk span.on{background:var(--yc, #1e3a5f);color:#fff}.y2tcs button[aria-pressed=true]{background:var(--yc, #1e3a5f);color:#fff;border-color:var(--yc, #1e3a5f)}.y2pl.chosen{max-width:320px}
 
 .y2eng .y2row{margin:10px 0}.y2eng input[type=range]{width:100%;max-width:420px}.y2eng button[aria-pressed=true]{background:var(--yc, #1e3a5f);color:#fff;border-color:var(--yc, #1e3a5f)}.y2dif button{min-width:44px}
@@ -9397,7 +9397,7 @@ if (typeof module !== 'undefined') module.exports = Eng;
       return { sc: sc, n: n };
     }
     function trnTable(st, el) {
-      var bots = trnBots(st.t, st.seed), rows = bots.map(function (b, bi) { var q = botScore(st, b, bi, el); return { n: b.n, rt: b.rt, sc: q.sc, g: q.n, me: false, o: b }; });
+      var bots = trnBots(st.t, st.seed), no0 = trnNo(st.seed), rows = bots.map(function (b, bi) { var q = botScore(st, b, bi, el); return { n: b.n, rt: b.rt, sc: q.sc, g: q.n, me: false, o: b, no: no0[bi] }; });
       var my = 0; st.games.forEach(function (x) { my += x.res === 'win' ? 1 : x.res === 'draw' ? .5 : 0; });
       /* конкуренция: ведущие соперники не отстают от ребёнка слишком сильно, пока он выигрывает; отставание у каждого своё и не меняется */
       var ord = rows.map(function (q, k) { return k; }).sort(function (x, y) { return rows[y].sc - rows[x].sc; }), rj = r32(st.seed + 909), GAP = [0.5, 1, 1.5, 2, 2.5, 3];
@@ -9405,14 +9405,15 @@ if (typeof module !== 'undefined') module.exports = Eng;
         var gp = GAP[z] + (rj() - .5) * 0.9, tg = Math.round((my - gp) * 2) / 2; tg = Math.min(tg, rows[k].g);
         if (tg > rows[k].sc) rows[k].sc = tg;
       });
-      rows.push({ n: (kidName() || 'Вы'), rt: gst().r, sc: my, g: st.games.length, me: true });
+      rows.push({ n: (kidName() || 'Вы'), rt: gst().r, sc: my, g: st.games.length, me: true, no: no0[TRN_NB] });
       rows.sort(function (a, b) { return b.sc - a.sc || (a.g - b.g) || (b.rt - a.rt); });
       return rows;
     }
+    function trnNo(seed) { var a = []; for (var q = 0; q < TRN_NB + 1; q++) a.push(q); var rs = r32(seed + 5); for (var q2 = a.length - 1; q2 > 0; q2--) { var z = Math.floor(rs() * (q2 + 1)), tmp = a[q2]; a[q2] = a[z]; a[z] = tmp; } var no = []; a.forEach(function (id, pos) { no[id] = pos + 1; }); return no; }
     function fmtSc(x) { return (x % 1 ? (Math.floor(x) || '') + '½' : String(x)); }
     function trnTableHTML(rows, fin) {
-      return '<table class="y2trn"><thead><tr><th>' + (fin ? '#' : '') + '</th><th>Участник</th><th>Партий</th><th>Очки</th></tr></thead><tbody>' + rows.map(function (r, k) {
-        return '<tr class="' + (r.me ? 'me' : '') + '"><td>' + (rows[0].sc <= 0 ? '·' : fin ? (k < 3 ? '<span class="y2md m' + (k + 1) + '">' + (k + 1) + '</span>' : (k + 1)) : '') + '</td><td>' + (r.o ? ava2(r.o) + ' ' : (meAv() ? meAv() + ' ' : '👤 ')) + esc(r.n) + (r.me ? ' (вы)' : '') + (!fin && r.sc > 0 && k < 3 ? ' <span class="y2fire" title="Лидер">🔥</span>' : '') + '</td><td>' + r.g + '</td><td><b>' + fmtSc(r.sc) + '</b></td></tr>'; }).join('') + '</tbody></table>';
+      return '<table class="y2trn"><thead><tr><th>Место</th><th>№</th><th>Участник</th><th>Партий</th><th>Очки</th></tr></thead><tbody>' + rows.map(function (r, k) {
+        return '<tr class="' + (r.me ? 'me' : '') + '"><td>' + (rows[0].sc <= 0 ? '·' : k < 3 ? '<span class="y2md m' + (k + 1) + '">' + (k + 1) + '</span>' : (k + 1)) + '</td><td>' + (r.no || '') + '</td><td>' + (r.o ? ava2(r.o) + ' ' : (meAv() ? meAv() + ' ' : '👤 ')) + esc(r.n) + (r.me && r.n !== 'Вы' ? ' (вы)' : '') + (!fin && r.sc > 0 && k < 3 ? ' <span class="y2fire" title="Лидер">🔥</span>' : '') + '</td><td>' + r.g + '</td><td><b>' + fmtSc(r.sc) + '</b></td></tr>'; }).join('') + '</tbody></table>';
     }
     function trnNext(st) {
       var p = st.p == null ? 3 : st.p, last = st.games.length ? st.games[st.games.length - 1].bi : -1, cnt = [], rec = {};
@@ -9497,7 +9498,7 @@ if (typeof module !== 'undefined') module.exports = Eng;
     function dstr(ts) { var d = new Date(ts || Date.now()), z = function (n) { return (n < 10 ? '0' : '') + n; }; return z(d.getDate()) + '.' + z(d.getMonth() + 1) + '.' + d.getFullYear(); }
     function trnOld(id) {
       var h = lsGet('ukc_trnh', []).filter(function (x) { return x.id === id; })[0]; if (!h) { trnLobby(); return; }
-      var rows = (h.rows || []).map(function (r) { return { n: r[0], g: r[1], sc: r[2], me: !!r[3] }; }), gd = (lsGet('trng', {}) || {})[id] || [];
+      var rows = (h.rows || []).map(function (r) { return { n: r[0], g: r[1], sc: r[2], me: !!r[3], no: r[4] || 0 }; }), gd = (lsGet('trng', {}) || {})[id] || [];
       var RT = { win: 'Победа', loss: 'Поражение', draw: 'Ничья' };
       var gl = (h.gm || []).map(function (g, k) { var has = gd[k] && gd[k].mm; return '<div class="y2tli"><b>Партия ' + (k + 1) + '</b> против ' + esc(g.on || 'соперника') + ' — ' + (RT[g.res] || g.res) + (g.n ? ', ходов: ' + Math.ceil(g.n / 2) : '') + (has ? ' <button class="btn alt tgv" data-k="' + k + '">▶ Смотреть</button>' : '') + '</div>'; }).join('');
       view.innerHTML = '<div class="y2head"><button class="btn alt" id="tdBack">← Мои турниры</button><h2>Турнир: ' + esc(h.cat) + '</h2></div>' +
@@ -9538,7 +9539,7 @@ if (typeof module !== 'undefined') module.exports = Eng;
       var el = (Date.now() - st.start) / 60000;
       if (el >= trnM(st) || st.done) { trnFinal(st); return; }
       var bi = trnNext(st), bots = trnBots(st.t, st.seed), o = bots[bi];
-      view.innerHTML = crumbs('Турнир: ' + catName(st.t), '#y2/practice') + '<div class="y2trh"><span>Осталось<b id="trT">--:--</b></span><span>Ваши партии<b>' + st.games.length + '</b></span><span>Ваше место<b id="trP">-</b></span><span>Ваш рейтинг<b>' + (trnRate() || '') + '</b></span></div>' + goalHTML(trnRate() || 1000) +
+      view.innerHTML = crumbs('Турнир: ' + catName(st.t), '#y2/practice') + '<div class="y2trh"><span>Осталось<b id="trT">--:--</b></span><span>Ваш номер<b>' + trnNo(st.seed)[TRN_NB] + '</b></span><span>Ваши партии<b>' + st.games.length + '</b></span><span>Ваше место<b id="trP">-</b></span><span>Ваш рейтинг<b>' + (trnRate() || '') + '</b></span></div>' + goalHTML(trnRate() || 1000) +
         fairHTML(false) + '<div class="y2pl chosen">' + ava2(o, true, true) + '<b>' + esc(o.full) + '</b><small>' + o.age + ' лет · ' + esc(o.c) + '</small><em>' + o.rt + '</em></div>' +
         '<p class="y2col">Следующую партию вы играете <b>' + (trnWhite(st) ? '⬜ белыми' : '⬛ чёрными') + '</b>. Цвета чередуются: белые, чёрные, белые, чёрные…</p>' + '<div class="row"><button class="btn go" id="trGo">Играть: следующая партия</button><button class="btn alt" id="trEnd">Закончить турнир</button></div><div id="trTab"></div>';
       function tick() {
@@ -9581,7 +9582,7 @@ if (typeof module !== 'undefined') module.exports = Eng;
     }
     function trnFinal(st) {
       var rows = trnTable(st, trnM(st)), pl = 0, me = null; rows.forEach(function (r, k) { if (r.me) { pl = k + 1; me = r; } });
-      var hist = lsGet('ukc_trnh', []), hid = 't' + st.start; hist.push({ id: hid, cat: catName(st.t) + (trnM(st) === 30 ? ' (30 минут)' : ''), place: pl, sc: me.sc, g: me.g, ts: st.start, rows: rows.map(function (r) { return [r.n, r.g, r.sc, r.me ? 1 : 0]; }), gm: st.games.map(function (g) { return { res: g.res, on: g.d ? g.d.on : '', n: g.d ? g.d.mm.length : 0 }; }) }); lsSet('ukc_trnh', hist.slice(-30));
+      var hist = lsGet('ukc_trnh', []), hid = 't' + st.start; hist.push({ id: hid, cat: catName(st.t) + (trnM(st) === 30 ? ' (30 минут)' : ''), place: pl, sc: me.sc, g: me.g, ts: st.start, rows: rows.map(function (r) { return [r.n, r.g, r.sc, r.me ? 1 : 0, r.no || 0]; }), gm: st.games.map(function (g) { return { res: g.res, on: g.d ? g.d.on : '', n: g.d ? g.d.mm.length : 0 }; }) }); lsSet('ukc_trnh', hist.slice(-30));
       try { var tg0 = lsGet('trng', {}); tg0[hid] = st.games.map(function (g) { return g.d ? { res: g.res, on: g.d.on, fn: g.d.fn, rt: g.d.rt, w: g.d.w, mm: g.d.mm.join(' '), san: g.d.san.join(' ') } : null; }); var ks = Object.keys(tg0); while (ks.length > 8) delete tg0[ks.shift()]; lsSet('trng', tg0); } catch (e) { }
       var pts = pl === 1 ? 60 : pl === 2 ? 40 : pl === 3 ? 30 : pl <= 8 ? 15 : 5; if (me.g === 0) pts = 0;
       lsSet(TRN_KEY, null); if (pts) try { addPts(pts, 'за турнир'); } catch (e) { }
@@ -9598,9 +9599,9 @@ if (typeof module !== 'undefined') module.exports = Eng;
           '<text x="70" y="64" text-anchor="middle" font-size="22" font-weight="900" font-family="Arial,sans-serif" fill="' + (k === 0 ? '#b03030' : k === 1 ? '#2a4db0' : '#7a3d12') + '">' + (k + 1) + '</text>' +
           (k === 0 ? '<path d="M50 6 L56 -4 L63 4 L70 -6 L77 4 L84 -4 L90 6Z" fill="url(#' + id + ')" stroke="' + c[2] + '" stroke-width="2" transform="translate(0 6)"/>' : '') + '</svg>';
       }
-      var pod = '<div class="y2pod">' + ord.map(function (k) { var r = rows[k]; return '<div class="y2pc ' + cls[k] + (r.me ? ' me' : '') + '"><div class="y2pav">' + (r.o ? ava2(r.o) : (meAv(true) || '<span class="y2you">👤</span>')) + '</div>' + trophy(k) + '<div class="y2plq"><b>' + esc(r.n) + (r.me ? ' (вы)' : '') + '</b><span>' + fmtSc(r.sc) + ' оч.</span></div><div class="y2blk"><i>🌿</i><em>' + (k + 1) + '</em><i>🌿</i></div></div>'; }).join('') + '</div>';
+      var pod = '<div class="y2pod">' + ord.map(function (k) { var r = rows[k]; return '<div class="y2pc ' + cls[k] + (r.me ? ' me' : '') + '"><div class="y2pav">' + (r.o ? ava2(r.o) : (meAv(true) || '<span class="y2you">👤</span>')) + '</div>' + trophy(k) + '<div class="y2plq"><b>' + esc(r.n) + (r.me && r.n !== 'Вы' ? ' (вы)' : '') + '</b><span>' + fmtSc(r.sc) + ' оч.</span></div><div class="y2blk"><i>🌿</i><em>' + (k + 1) + '</em><i>🌿</i></div></div>'; }).join('') + '</div>';
       var ttl = pl === 1 ? 'Вы победили в турнире!' : pl <= 3 ? 'Вы на пьедестале! ' + pl + ' место' : 'Ваше место: ' + pl + ' из 20';
-      function plq(k, r) { return '<div class="y2hp p' + (k + 1) + '"><b>' + esc(r.n) + (r.me ? ' (вы)' : '') + '</b><span>' + fmtSc(r.sc) + ' оч.</span></div>'; }
+      function plq(k, r) { return '<div class="y2hp p' + (k + 1) + '"><b>' + esc(r.n) + (r.me && r.n !== 'Вы' ? ' (вы)' : '') + '</b><span>' + fmtSc(r.sc) + ' оч.</span></div>'; }
       var hero = '<div class="y2hero" style="background-image:url(' + (window.__trnImg || '') + ')"><div class="y2hpill">Турнир завершён: ' + catName(st.t) + '</div>' + plq(1, rows[1]) + plq(0, rows[0]) + plq(2, rows[2]) + '</div>';
       view.innerHTML = '<div class="y2fin">' + hero +
         '<div class="y2win">🎉 Победитель турнира: <b>' + esc(rows[0].n) + (rows[0].me ? ' (это вы!)' : '') + '</b> 🎉</div>' +
