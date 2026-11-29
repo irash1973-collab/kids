@@ -8692,7 +8692,7 @@ if (typeof module !== 'undefined') module.exports = Eng;
         if (over) return; busy = true; sm(esc(o.n) + ' думает…'); var my = gen;
         /* бот тратит время на часах, как живой игрок: заметное время на ход, меньше в дебюте и в цейтноте */
         var tT0 = Date.now(), tTgt = 0;
-        if (timed && !cu) { var avg = tc[1] * 60000 / 50 + inc * 0.6, f = 0.4 + Math.random() * 1.4; if (trn) f *= 0.6; if (mv.length < 10) f *= 0.5; if (T.op < tc[1] * 60000 * 0.2) f *= 0.4; tTgt = Math.min(avg * f, Math.max(0, T.op * 0.08), 20000); }
+        if (timed && !cu) { var avg = tc[1] * 60000 / 32 + inc * 0.8, f = 0.5 + Math.random() * 1.8; if (trn) f *= 0.9; if (mv.length < 10) f *= 0.6; else if (Math.random() < 0.1) f *= 2.5; if (T.op < tc[1] * 60000 * 0.15) f *= 0.6; tTgt = Math.min(avg * f, Math.max(0, T.op * 0.15), 45000); }
         later(function () {
           if (over || my !== gen) return;
           var rtv = cu ? (lv < 5 ? 600 + (lv - 1) * 100 : lv < 14 ? 1000 + Math.round((lv - 5) * 45 / 5) * 5 : lv < 18 ? 1400 + (lv - 14) * 100 : lv < 23 ? 1800 + (lv - 18) * 100 : 2300 + (lv - 23) * 50) : o.rt + (trn ? (trn.nov ? Math.min(0, trnAdj() * 60) : trnAdj() * 60) : 0);
@@ -8913,8 +8913,11 @@ if (typeof module !== 'undefined') module.exports = Eng;
       ap();
     }
     function player(c) { return '<svg class="y2car y2pl2" viewBox="0 0 56 32" aria-hidden="true"><circle cx="20" cy="6" r="4.5" fill="#f1c9a5"/><path d="M13 12 L27 12 L29 22 L11 22 Z" fill="' + c + '"/><path d="M13 12 L8 18" stroke="' + c + '" stroke-width="3" stroke-linecap="round"/><path d="M27 12 L33 16" stroke="' + c + '" stroke-width="3" stroke-linecap="round"/><path d="M15 22 L11 30 M25 22 L31 28" stroke="#222" stroke-width="3.5" stroke-linecap="round"/><circle cx="43" cy="27" r="4.5" fill="#fff" stroke="#222" stroke-width="1.3"/><path d="M41 25.5 L44 25 L45.5 27.5 L43 29.5 L40.5 28Z" fill="#222"/></svg>'; }
-    var BOT = [['Лёва', 55], ['Зарина', 70], ['Тимур', 85], ['Нигяр', 100], ['Артём', 120], ['Ли', 145], ['Мехмет', 170], ['Софи', 200], ['Рауф', 240], ['Эмма', 290]];
+    var BOTNM = ['Лёва', 'Зарина', 'Тимур', 'Нигяр', 'Артём', 'Ли', 'Мехмет', 'Софи', 'Рауф', 'Эмма', 'Айла', 'Эльчин', 'Кямран', 'Лейла', 'Мурад', 'Алиса', 'Дамир', 'Айшан', 'Назар', 'Мира', 'Руслан', 'Сабина', 'Эмиль', 'Ясмин', 'Ильяс', 'Амина', 'Тимофей', 'Ульвия', 'Богдан', 'Нура', 'Керим', 'Аня', 'Вугар', 'Лала', 'Марк', 'Диана', 'Рамин', 'Камила', 'Ян', 'Заур'];
+    /* соперники в «Футболе»: в каждой игре другие дети, темп медленный (секунд на 12 задач) */
+    function mkBots() { var nm = shuffle(BOTNM.slice()), base = [150, 175, 205, 240, 280, 325, 375, 430, 490, 560]; return base.map(function (b, k) { return [nm[k], Math.round(b * (0.88 + Math.random() * 0.24))]; }); }
     function race() {
+      var BOT = mkBots();
       var rcf = lsGet('ukc_y2rc', { n: 12, lv: 2 }), N = rcf.n, S = { pos: E.fromFEN('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'), sel: null, targets: [], last: null, hint: null, flip: false, coords: true, mark: {}, hl: null };
       var prog = [0].concat(BOT.map(function () { return 0; })), t0 = 0, iv = null, run = false, ended = false, me = 0, q = shuffle(pool(rcf.lv)), qi = 0, stall = 0, tNow = 0, KF = rcf.lv === 1 ? 0.8 : rcf.lv === 3 ? 1.35 : 1;
       var names = ['Вы'].concat(BOT.map(function (b) { return b[0]; }));
