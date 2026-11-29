@@ -1568,6 +1568,7 @@ body.home .hero p.motto { max-width: 37%; }
       <a href="#y2/progress" data-y2="progress">Мой прогресс</a>
       <a href="#y2/speed" data-y2="speed">Скорость</a>
       <a href="#y2/board" data-y2="board">Доска</a>
+      <a href="https://mygames.chessbase.com" target="_blank" rel="noopener" title="Профессиональная доска ChessBase MyGames: откроется в новой вкладке">♟ Проф. доска ↗</a>
       <a href="#games" data-r="games">Игротека</a>
       <a href="#y2/tourney" class="navtrn">🏆 Турнир</a>
       <a href="#library" data-r="library">📚 Библиотека и новости</a>
@@ -8462,7 +8463,9 @@ if (typeof module !== 'undefined') module.exports = Eng;
         '<a class="y2cell" href="https://lichess.org/analysis#explorer" target="_blank" rel="noopener noreferrer"><i>09</i><b>Шахматные дебюты · База дебютов</b><p>Изучай дебюты на Lichess. Играй ходы на доске и смотри в таблице «Masters database», какие ходы выбирают мастера и чем кончаются партии. Если таблицы нет, нажми значок книжки под доской.</p><span>изучать</span></a>' +
         '<a class="y2cell" href="#y2/video"><i>11</i><b>🎬 Видеоуроки по темам</b><p>Дебют, стратегия, атака, эндшпиль, партии чемпионов: плейлисты по темам.</p><span>смотреть</span></a>' +
         '<a class="y2cell" href="#y2/youtube"><i>07</i><b>YouTube</b><p>Турниры, уроки, регистрация на игровых сайтах, как найти наш клуб.</p><span>смотреть</span></a>' +
-        '<a class="y2cell" href="https://lichess.org/editor" target="_blank" rel="noopener noreferrer"><i>08</i><b>Редактор доски (Lichess)</b><p>Расставляй любые позиции и играй их против компьютера или друга. Откроется сайт Lichess.</p><span>открыть</span></a>' + '</div><p class="y2note">Новые разделы и темы появляются по мере готовности.</p>';
+        '<a class="y2cell" href="https://lichess.org/editor" target="_blank" rel="noopener noreferrer"><i>08</i><b>Редактор доски (Lichess)</b><p>Расставляй любые позиции и играй их против компьютера или друга. Откроется сайт Lichess.</p><span>открыть</span></a>' +
+      '<a class="y2cell" href="https://mygames.chessbase.com" target="_blank" rel="noopener noreferrer"><i>12</i><b>Профессиональная доска · ChessBase MyGames</b><p>Вводи и разбирай партии на профессиональной доске, сохраняй их и веди свой дебютный репертуар. Откроется сайт ChessBase.</p><span>открыть</span></a>' +
+      '<a class="y2cell" href="https://database.chessbase.com" target="_blank" rel="noopener noreferrer"><i>13</i><b>База партий ChessBase</b><p>Ищи партии, дебюты, игроков и турниры в большой онлайн-базе, около восьми миллионов партий. Откроется сайт ChessBase.</p><span>открыть</span></a>' + '</div><p class="y2note">Новые разделы и темы появляются по мере готовности.</p>';
     }
     var CURR = [
       ['Повторение первого года', ['@review2']],
@@ -17842,6 +17845,8 @@ window.__trnImg = 'kd_6c553c2f.jpg';
       '<a class="y2cell" href="#' + id + '/youtube"><i>06</i><b>YouTube</b><p>Турниры, уроки, регистрация на игровых сайтах, как найти наш клуб.</p><span>смотреть</span></a>' +
       '<a class="y2cell" href="#' + id + '/pos"><i>08</i><b>Практические позиции</b><p>Маты и окончания в настоящей игре против сильного компьютера.</p><span>играть</span></a>' +
       '<a class="y2cell" href="https://lichess.org/editor" target="_blank" rel="noopener noreferrer"><i>07</i><b>Редактор доски (Lichess)</b><p>Расставляй любые позиции и играй их против компьютера или друга. Откроется сайт Lichess.</p><span>открыть</span></a>' +
+      '<a class="y2cell" href="https://mygames.chessbase.com" target="_blank" rel="noopener noreferrer"><i>12</i><b>Профессиональная доска · ChessBase MyGames</b><p>Вводи и разбирай партии на профессиональной доске, сохраняй их и веди свой дебютный репертуар. Откроется сайт ChessBase.</p><span>открыть</span></a>' +
+      '<a class="y2cell" href="https://database.chessbase.com" target="_blank" rel="noopener noreferrer"><i>13</i><b>База партий ChessBase</b><p>Ищи партии, дебюты, игроков и турниры в большой онлайн-базе, около восьми миллионов партий. Откроется сайт ChessBase.</p><span>открыть</span></a>' +
       '</div>';
   };
 })();
@@ -18407,7 +18412,16 @@ window.__trnImg = 'kd_6c553c2f.jpg';
     url: 'https://encroissant.org/', urlText: 'Открыть сайт En Croissant',
     kw: 'en croissant анализ партий программа gui'
   }, {
-    id: 'fritz', sec: 20, cover: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAgNDIwIj48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjQyMCIgZmlsbD0iIzZhMjMzOCIvPjxyZWN0IHg9IjE0IiB5PSIxNCIgd2lkdGg9IjI3MiIgaGVpZ2h0PSIzOTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Y1YzU0MiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHRleHQgeD0iMTUwIiB5PSIxNzAiIGZvbnQtc2l6ZT0iODQiIGZpbGw9IiNmNWM1NDIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKZnDwvdGV4dD48dGV4dCB4PSIxNTAiIHk9IjI1MCIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsc2VyaWYiIGZvbnQtc2l6ZT0iMjgiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Gcml0ejwvdGV4dD48dGV4dCB4PSIxNTAiIHk9IjI5MiIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsc2VyaWYiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiNlZWYyZjciIHRleHQtYW5jaG9yPSJtaWRkbGUiPkNoZXNzQmFzZTwvdGV4dD48L3N2Zz4=',
+    id: 'mygames', sec: 20, cover: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAgNDIwIj48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjQyMCIgZmlsbD0iIzZhMjMzOCIvPjxyZWN0IHg9IjE0IiB5PSIxNCIgd2lkdGg9IjI3MiIgaGVpZ2h0PSIzOTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Y1YzU0MiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHRleHQgeD0iMTUwIiB5PSIxNzAiIGZvbnQtc2l6ZT0iODQiIGZpbGw9IiNmNWM1NDIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKZnDwvdGV4dD48dGV4dCB4PSIxNTAiIHk9IjI1MCIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsc2VyaWYiIGZvbnQtc2l6ZT0iMjgiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Gcml0ejwvdGV4dD48dGV4dCB4PSIxNTAiIHk9IjI5MiIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsc2VyaWYiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiNlZWYyZjciIHRleHQtYW5jaG9yPSJtaWRkbGUiPkNoZXNzQmFzZTwvdGV4dD48L3N2Zz4=',
+    title: 'MyGames от ChessBase', sub: 'Для чего: разбирать и хранить партии. Внутри: профессиональная онлайн-доска, запись партий, разбор движком, дебютный репертуар.',
+    author: 'ChessBase', year: 2026, pub: 'ChessBase', lang: 'Русский / English',
+    age: 'Вместе с тренером и родителями', ageN: 4, level: 'Продвинутый', fmt: 'Сайт: онлайн, условия на сайте',
+    sum: 'Профессиональная онлайн-доска от ChessBase: можно вводить свои партии, разбирать их с движком, сохранять и делиться ими, а также вести свой дебютный репертуар. Удобно тренеру, чтобы разбирать партии с учениками.',
+    access: '⚠ Для тренера вместе с родителями: сайт принадлежит компании ChessBase и откроется в новой вкладке. Условия и аккаунт на сайте.',
+    url: 'https://mygames.chessbase.com', urlText: 'Открыть MyGames',
+    kw: 'mygames chessbase доска разбор партий репертуар'
+  }, {
+  id: 'fritz', sec: 20, cover: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAgNDIwIj48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjQyMCIgZmlsbD0iIzZhMjMzOCIvPjxyZWN0IHg9IjE0IiB5PSIxNCIgd2lkdGg9IjI3MiIgaGVpZ2h0PSIzOTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Y1YzU0MiIgc3Ryb2tlLXdpZHRoPSIzIi8+PHRleHQgeD0iMTUwIiB5PSIxNzAiIGZvbnQtc2l6ZT0iODQiIGZpbGw9IiNmNWM1NDIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKZnDwvdGV4dD48dGV4dCB4PSIxNTAiIHk9IjI1MCIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsc2VyaWYiIGZvbnQtc2l6ZT0iMjgiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZmZmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Gcml0ejwvdGV4dD48dGV4dCB4PSIxNTAiIHk9IjI5MiIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsc2VyaWYiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiNlZWYyZjciIHRleHQtYW5jaG9yPSJtaWRkbGUiPkNoZXNzQmFzZTwvdGV4dD48L3N2Zz4=',
     title: 'Fritz от ChessBase', sub: 'Для чего: играть против компьютера. Внутри: онлайн-игра Fritz в браузере, нужен аккаунт ChessBase.',
     author: 'ChessBase', year: 2026, pub: 'ChessBase', lang: 'Русский / English',
     age: 'Вместе с тренером и родителями', ageN: 4, level: 'Продвинутый', fmt: 'Сайт: онлайн, условия на сайте',
@@ -19492,6 +19506,7 @@ var ABOUT_HTML = "<h2>ШАХМАТЫ — ПУТЬ К РАЗВИТИЮ, МЫШЛ�
     keys[E.key(S.pos)] = 1;
     view.innerHTML =
       '<h2>Доска: играть и разбирать</h2>' +
+      '<p class="note">Нужна профессиональная доска? <a href="https://mygames.chessbase.com" target="_blank" rel="noopener">Открыть ChessBase MyGames ↗</a> или <a href="https://database.chessbase.com" target="_blank" rel="noopener">базу партий ChessBase ↗</a> (сайты ChessBase, откроются в новой вкладке; удобно тренеру вместе с родителями).</p>' +
       '<div id="pgnbox" class="pgnbox" hidden><b>Анализ любой партии</b><p class="note">Вставьте записанную партию: «1. e4 e5 2. Nf3 Nc6 …». Можно по-русски: Кf3, Сc4, Фh5, Лe1, Кре2, 0-0.</p><textarea id="pgnTx" rows="5" spellcheck="false"></textarea><div class="row"><button class="btn" id="pgnGo">Загрузить и разобрать</button><button class="btn alt" id="pgnEx">Вставить пример</button><button class="btn alt" id="pgnX">Закрыть</button></div><p id="pgnErr" class="msg bad" hidden></p></div>' +
       '<div class="bgame"><div class="bleft">' + boardHTML() + '<div id="pal" class="pal" hidden></div><div id="promo" class="promo" hidden></div></div>' +
       '<div class="bside">' +
