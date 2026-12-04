@@ -13266,97 +13266,276 @@ GROUPS.forEach(function (g) { g.ids = g.ids.filter(function (id) { return id !==
     }
   });
 
-  /* ---------- Построй дебют ---------- */
+  /* ---------- Дебюты: «Разыграй дебют» и «Угадай дебют» ---------- */
   function uci(m) { return 'abcdefgh'[m.f & 7] + (8 - (m.f >> 3)) + 'abcdefgh'[m.t & 7] + (8 - (m.t >> 3)); }
-  var STEPS = [
-    { p: 'Займи центр: пойди пешкой e2–e4.', ok: ['e2e4'], g: 'Центр! Пешка на e4 открывает дорогу слону и ферзю.' },
-    { p: 'Выведи коня у короля: g1–f3.', ok: ['g1f3'], g: 'Конь вышел к центру и смотрит на пешку e5.' },
-    { p: 'Выведи слона к центру: на c4, b5, e2 или d3.', ok: ['f1c4', 'f1b5', 'f1e2', 'f1d3'], g: 'Слон вышел на диагональ. Теперь королю освободилось место.' },
-    { p: 'Спрячь короля: сделай рокировку (король на g1).', ok: ['e1g1'], g: 'Король в безопасности, а ладья вышла в игру!' },
-    { p: 'Выведи второго коня: b1–c3.', ok: ['b1c3'], g: 'Оба коня развиты и защищают центр.' },
-    { p: 'Помоги центру и слону: d2–d3.', ok: ['d2d3'], g: 'Пешка d3 защищает e4 и открывает слона c1.' },
-    { p: 'Выведи последнего слона: на e3, f4 или g5.', ok: ['c1e3', 'c1f4', 'c1g5'], g: 'Все фигуры развиты, ладьи могут соединиться!' }
+  var START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+  var CATS = { o: 'Открытые', s: 'Полуоткрытые', c: 'Закрытые' };
+  var CATD = { o: 'Открытые дебюты: 1.e4 e5', s: 'Полуоткрытые дебюты: 1.e4, а чёрные отвечают не e5', c: 'Закрытые и полузакрытые дебюты: 1.d4 и другие' };
+  var OPEN = [
+    { c: 'o', n: 'Итальянская партия', side: 1, d: 'Белые быстро выводят слона на c4 и целятся в слабое поле f7.', l: 'e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d4 e5d4 c3d4 c5b4 c1d2' },
+    { c: 'o', n: 'Испанская партия', side: 1, d: 'Слон на b5 давит на коня, который защищает пешку e5. Самый классический дебют.', l: 'e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b3 d7d6 c2c3 e8g8' },
+    { c: 'o', n: 'Дебют четырёх коней', side: 1, d: 'Оба игрока выводят по два коня. Спокойное и надёжное начало.', l: 'e2e4 e7e5 g1f3 b8c6 b1c3 g8f6 f1b5 f8b4 e1g1 e8g8 d2d3 d7d6 c1g5 b4c3 b2c3 d8e7' },
+    { c: 'o', n: 'Шотландская партия', side: 1, d: 'Белые сразу открывают центр ходом d4 и разменивают пешки.', l: 'e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 g8f6 d4c6 b7c6 e4e5 d8e7 d1e2 f6d5 c2c4' },
+    { c: 'o', n: 'Гамбит Эванса', side: 1, d: 'Белые жертвуют пешку b4, чтобы получить сильный центр и быстро атаковать.', l: 'e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 b2b4 c5b4 c2c3 b4a5 d2d4 e5d4 e1g1 d7d6 c3d4 a5b6 b1c3' },
+    { c: 'o', n: 'Королевский гамбит', side: 1, d: 'Белые жертвуют пешку f4, чтобы открыть линию f и атаковать короля.', l: 'e2e4 e7e5 f2f4 e5f4 g1f3 g7g5 h2h4 g5g4 f3e5 g8f6 f1c4 d7d5 e4d5 f8d6' },
+    { c: 'o', n: 'Северный (датский) гамбит', side: 1, d: 'Белые жертвуют две пешки ради быстрого развития и открытых линий.', l: 'e2e4 e7e5 d2d4 e5d4 c2c3 d4c3 f1c4 c3b2 c1b2 d7d5 c4d5 g8f6 b1c3' },
+    { c: 'o', n: 'Защита двух коней', side: -1, d: 'Чёрные отвечают контратакой в центре: выводят коня и бьют ходом d5.', l: 'e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 f3g5 d7d5 e4d5 c6a5 c4b5 c7c6 d5c6 b7c6 b5e2 h7h6 g5f3 e5e4 f3e5 f8d6' },
+    { c: 'o', n: 'Русская партия (защита Петрова)', side: -1, d: 'Чёрные отвечают симметрично и атакуют пешку e4 конём.', l: 'e2e4 e7e5 g1f3 g8f6 f3e5 d7d6 e5f3 f6e4 d2d4 d6d5 f1d3 b8c6 e1g1 f8e7' },
+    { c: 'o', n: 'Защита Филидора', side: -1, d: 'Чёрные защищают пешку e5 пешкой d6 и строят прочную позицию.', l: 'e2e4 e7e5 g1f3 d7d6 d2d4 g8f6 b1c3 b8d7 f1c4 f8e7 e1g1 e8g8' },
+    { c: 's', n: 'Французская защита', side: -1, d: 'Чёрные отвечают на e4 ходом e6, потом бьют по центру ходом d5.', l: 'e2e4 e7e6 d2d4 d7d5 b1c3 g8f6 c1g5 f8e7 e4e5 f6d7 g5e7 d8e7' },
+    { c: 's', n: 'Французская защита, вариант Винавера', side: -1, d: 'Чёрные связывают коня c3 слоном b4 и давят на центр.', l: 'e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 e4e5 c7c5 a2a3 b4c3 b2c3 g8e7' },
+    { c: 's', n: 'Защита Каро-Канн', side: -1, d: 'Чёрные готовят d5 ходом c6 и выводят слона за цепь пешек.', l: 'e2e4 c7c6 d2d4 d7d5 b1c3 d5e4 c3e4 c8f5 e4g3 f5g6 h2h4 h7h6 g1f3 b8d7' },
+    { c: 's', n: 'Сицилианская защита, вариант Найдорфа', side: -1, d: 'Чёрные отвечают на e4 ходом c5 и борются за центр с фланга. Самый популярный ответ на e4.', l: 'e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 c1e3 e7e5 d4b3 c8e6' },
+    { c: 's', n: 'Сицилианская защита, вариант дракона', side: -1, d: 'Чёрные ставят слона на g7, он смотрит по длинной диагонали, как у дракона.', l: 'e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 g7g6 c1e3 f8g7 f2f3 e8g8 d1d2 b8c6' },
+    { c: 's', n: 'Скандинавская защита', side: -1, d: 'Чёрные сразу бьют пешку e4 ходом d5, а потом выводят ферзя.', l: 'e2e4 d7d5 e4d5 d8d5 b1c3 d5a5 d2d4 c7c6 g1f3 g8f6' },
+    { c: 's', n: 'Защита Пирца-Уфимцева', side: -1, d: 'Чёрные дают белым занять центр, а потом атакуют его с флангов.', l: 'e2e4 d7d6 d2d4 g8f6 b1c3 g7g6 f2f4 f8g7 g1f3 e8g8' },
+    { c: 's', n: 'Защита Алёхина', side: -1, d: 'Чёрный конь нарочно выходит на f6 и «зовёт» белые пешки вперёд, чтобы потом атаковать их.', l: 'e2e4 g8f6 e4e5 f6d5 d2d4 d7d6 g1f3 c8g4 f1e2 e7e6 e1g1 f8e7' },
+    { c: 'c', n: 'Отказанный ферзевый гамбит', side: 1, d: 'Белые предлагают пешку c4, чёрные её не берут и укрепляют центр.', l: 'd2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 e2e3 e8g8 g1f3' },
+    { c: 'c', n: 'Принятый ферзевый гамбит', side: 1, d: 'Чёрные берут пешку c4, а белые быстро возвращают её и развивают фигуры.', l: 'd2d4 d7d5 c2c4 d5c4 g1f3 g8f6 e2e3 e7e6 f1c4 c7c5 e1g1 a7a6' },
+    { c: 'c', n: 'Славянская защита', side: -1, d: 'Чёрные поддерживают пешку d5 пешкой c6 и сохраняют слона c8 для игры.', l: 'd2d4 d7d5 c2c4 c7c6 g1f3 g8f6 b1c3 d5c4 a2a4 c8f5 e2e3 e7e6 f1c4 f8b4' },
+    { c: 'c', n: 'Лондонская система', side: 1, d: 'Белые ставят слона на f4 до e3 и строят надёжную постройку, которую легко запомнить.', l: 'd2d4 d7d5 c1f4 g8f6 e2e3 e7e6 g1f3 c7c5 c2c3 b8c6 b1d2 f8d6 f4g3 e8g8' },
+    { c: 'c', n: 'Система Колле', side: 1, d: 'Белые строят центр пешками d4 и e3, а потом готовят удар e4.', l: 'd2d4 d7d5 g1f3 g8f6 e2e3 e7e6 f1d3 c7c5 c2c3 b8c6 b1d2 f8d6 e1g1 e8g8' },
+    { c: 'c', n: 'Староиндийская защита', side: -1, d: 'Чёрные дают белым занять центр, а потом атакуют его фигурами и пешкой e5.', l: 'd2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8 f1e2 e7e5' },
+    { c: 'c', n: 'Защита Грюнфельда', side: -1, d: 'Чёрные нарочно позволяют белым построить центр, а потом ломают его.', l: 'd2d4 g8f6 c2c4 g7g6 b1c3 d7d5 c4d5 f6d5 e2e4 d5c3 b2c3 f8g7' },
+    { c: 'c', n: 'Защита Нимцовича', side: -1, d: 'Чёрный слон связывает коня c3 и не даёт белым построить центр.', l: 'd2d4 g8f6 c2c4 e7e6 b1c3 f8b4 e2e3 e8g8 f1d3 d7d5 g1f3 c7c5 e1g1 b8c6' },
+    { c: 'c', n: 'Ферзевая индийская защита', side: -1, d: 'Чёрный слон занимает длинную диагональ b7–h1 и следит за центром.', l: 'd2d4 g8f6 c2c4 e7e6 g1f3 b7b6 g2g3 c8b7 f1g2 f8e7 e1g1 e8g8' },
+    { c: 'c', n: 'Голландская защита', side: -1, d: 'Чёрные отвечают на d4 ходом f5 и хотят контролировать поле e4.', l: 'd2d4 f7f5 g2g3 g8f6 f1g2 e7e6 g1f3 f8e7 e1g1 e8g8 c2c4 d7d6' },
+    { c: 'c', n: 'Английское начало', side: 1, d: 'Белые начинают с пешки c4 и держат под контролем поле d5.', l: 'c2c4 e7e5 b1c3 g8f6 g1f3 b8c6 g2g3 d7d5 c4d5 f6d5 f1g2 d5b6' },
+    { c: 'c', n: 'Дебют Рети', side: 1, d: 'Белые начинают конём, а центр сначала контролируют издали фигурами.', l: 'g1f3 d7d5 g2g3 g8f6 f1g2 e7e6 e1g1 f8e7 d2d4 e8g8' },
+    { c: 'o', n: 'Центральная партия', side: 1, d: 'Белые сразу открывают центр и меняют пешки, а ферзь выходит на d4 очень рано.', l: 'e2e4 e7e5 d2d4 e5d4 d1d4 b8c6 d4e3 g8f6 b1c3 f8b4 c1d2 e8g8' },
+    { c: 'o', n: 'Шотландский гамбит', side: 1, d: 'Белые не берут пешку конём, а развивают слона на c4 и жертвуют пешку ради быстрой атаки.', l: 'e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f1c4 g8f6 e1g1 f6e4 f1e1 d7d5 c4d5 d8d5 b1c3 d5a5 c3e4 c8e6' },
+    { c: 'o', n: 'Дебют Понциани', side: 1, d: 'Белые готовят центр ходом c3, чтобы потом сыграть d4.', l: 'e2e4 e7e5 g1f3 b8c6 c2c3 g8f6 d2d4 f6e4 d4d5 c6e7 f3e5 e7g6' },
+    { c: 'o', n: 'Венская партия', side: 1, d: 'Белые выводят коня c3 и готовят удар f4. Это острое начало.', l: 'e2e4 e7e5 b1c3 g8f6 f2f4 d7d5 f4e5 f6e4 g1f3 f8e7 d2d4 e8g8 f1d3 f7f5 e5f6 e7f6 e1g1' },
+    { c: 'o', n: 'Партия слона', side: 1, d: 'Белые сразу выводят слона на c4, а коня пока оставляют дома.', l: 'e2e4 e7e5 f1c4 g8f6 d2d3 c7c6 g1f3 d7d5 c4b3 f8d6 b1c3 e8g8' },
+    { c: 's', n: 'Защита Нимцовича (1.e4 Кc6)', side: -1, d: 'Чёрные выводят коня на c6 раньше пешек и ждут, как белые построят центр.', l: 'e2e4 b8c6 d2d4 d7d5 e4e5 c8f5 g1f3 e7e6 f1e2 g8e7 e1g1' },
+    { c: 's', n: 'Современная защита', side: -1, d: 'Чёрные ставят слона на g7 и дают белым построить центр, чтобы потом его атаковать.', l: 'e2e4 g7g6 d2d4 f8g7 b1c3 d7d6 g1f3 g8f6 f1e2 e8g8 e1g1' },
+    { c: 's', n: 'Защита Оуэна', side: -1, d: 'Чёрные ставят слона на b7: он давит по длинной диагонали на пешку e4.', l: 'e2e4 b7b6 d2d4 c8b7 b1c3 e7e6 g1f3 g8f6 f1d3 f8b4' },
+    { c: 's', n: 'Сицилианская защита, закрытый вариант', side: -1, d: 'Белые не торопятся открывать игру, а ставят слона на g2.', l: 'e2e4 c7c5 b1c3 b8c6 g2g3 g7g6 f1g2 f8g7 d2d3 d7d6' },
+    { c: 's', n: 'Сицилианская защита, вариант Алапина', side: -1, d: 'Белые играют c3 и готовят d4, чтобы занять центр.', l: 'e2e4 c7c5 c2c3 d7d5 e4d5 d8d5 d2d4 g8f6 g1f3 e7e6 f1e2 b8c6 e1g1 f8e7' },
+    { c: 's', n: 'Французская защита, вариант Тарраша', side: -1, d: 'Белые ставят коня на d2, чтобы не дать связать его слоном b4.', l: 'e2e4 e7e6 d2d4 d7d5 b1d2 g8f6 e4e5 f6d7 f1d3 c7c5 c2c3 b8c6 g1e2 c5d4 c3d4 f7f6' },
+    { c: 'c', n: 'Защита Тарраша', side: -1, d: 'Чёрные быстро выводят пешку c5 и получают свободную игру фигур.', l: 'd2d4 d7d5 c2c4 e7e6 b1c3 c7c5 c4d5 e6d5 g1f3 b8c6 g2g3 g8f6 f1g2 f8e7 e1g1 e8g8' },
+    { c: 'c', n: 'Защита Бенони', side: -1, d: 'Чёрные дают белым пешку на d5 и играют на ферзевом фланге.', l: 'd2d4 g8f6 c2c4 c7c5 d4d5 e7e6 b1c3 e6d5 c4d5 d7d6 e2e4 g7g6 g1f3 f8g7' },
+    { c: 'c', n: 'Каталонское начало', side: 1, d: 'Белый слон на g2 смотрит по длинной диагонали и давит на ферзевый фланг.', l: 'd2d4 g8f6 c2c4 e7e6 g2g3 d7d5 f1g2 f8e7 g1f3 e8g8 e1g1 d5c4' },
+    { c: 'c', n: 'Дебют Бёрда', side: 1, d: 'Белые начинают с f4 и занимают поле e5.', l: 'f2f4 d7d5 g1f3 g8f6 e2e3 g7g6 f1e2 f8g7 e1g1 e8g8 d2d3 c7c5' }
   ];
-  var BLACK = ['e7e5', 'b8c6', 'f8e7', 'd7d6', 'g8f6', 'e8g8', 'c8e6'];
+  OPEN.forEach(function (o) { o.m = o.l.split(' '); });
+  var CAT = 'a';
+  function pool() { return OPEN.filter(function (o) { return CAT === 'a' || o.c === CAT; }); }
+  function sideName(o) { return o.side === 1 ? 'за белых' : 'за чёрных'; }
+  function playTo(o, n) { var pos = E.fromFEN(START), last = null, i, m; for (i = 0; i < n; i++) { m = E.legal(pos).filter(function (x) { return uci(x) === o.m[i]; })[0]; if (!m) return null; pos = E.make(pos, m); last = { f: m.f, t: m.t }; } return { pos: pos, last: last }; }
+  GK.OPEN = OPEN;
+  function chooser(extraHTML, onPick) {
+    var h = '<div class="gp-opts" style="margin:4px 0">' + ['a', 'o', 's', 'c'].map(function (k) { return '<button class="btn' + (CAT === k ? '' : ' alt') + '" data-cat="' + k + '">' + (k === 'a' ? 'Все дебюты' : CATS[k]) + '</button>'; }).join('') + '</div>' + (extraHTML || '');
+    return h;
+  }
+  function bindChooser(box, onPick) { Array.prototype.forEach.call(box.querySelectorAll('[data-cat]'), function (b) { b.onclick = function () { CAT = b.dataset.cat; onPick(); }; }); }
+
   GK.add({
-    id: 'opening', group: 'think', ic: '🏗️', t: 'Построй дебют',
-    d: 'Сделай правильные первые ходы: центр, кони и слоны, рокировка. Чёрные отвечают.',
-    rules: ['Нажми на свою фигуру, потом на поле, куда она пойдёт.', 'Подсказка сверху говорит, какой ход нужен.', 'Дебют из семи ходов: центр, кони, слоны, рокировка.', 'Фигуры чёрных ходят сами.'],
+    id: 'opening', group: 'think', ic: '🏗️', t: 'Разыграй дебют',
+    d: 'Назван дебют, например «Дебют четырёх коней» или «Гамбит Эванса». Сыграй его ходы сам, соперник отвечает по теории.',
+    rules: ['Выбери группу дебютов: открытые, полуоткрытые, закрытые или все.', 'Сверху написано, какой дебют разыграть и за какой цвет. Нажми на свою фигуру, потом на поле.', 'Если ход не из этого дебюта, он не засчитывается и фигура вернётся.', 'Кнопка «Подсказка» спрятана: она подскажет, какой фигурой ходить. За дебют с подсказкой бонус не даётся.', 'Соперник отвечает сам, по теории дебюта.'],
     start: function (ctx) {
-      var pos, sel = -1, k = 0, busy = false;
-      function restart() { pos = E.fromFEN('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'); k = 0; sel = -1; busy = false; ctx.S.pos = pos; ctx.S.sel = null; ctx.S.targets = []; ctx.S.last = null; ctx.S.mark = {}; ctx.draw(); prompt(); }
-      function prompt() { ctx.prompt('Ход ' + (k + 1) + ' из ' + STEPS.length + ': <b>' + STEPS[k].p + '</b>'); }
-      function reply() {
-        var legal = E.legal(pos), want = BLACK[k], m = legal.filter(function (x) { return uci(x) === want; })[0];
-        if (m) { pos = E.make(pos, m); ctx.S.pos = pos; ctx.S.last = { f: m.f, t: m.t }; }
-        k++; busy = false; ctx.draw();
-        if (k >= STEPS.length) { ctx.bonus(30, 'Дебют построен! Все фигуры в игре.'); ctx.later(restart, 1800); return; }
+      var o, pos, sel = -1, k = 0, busy = false, err = 0, prev = null, hinted = false, box;
+      function pickNew() { var p = pool(), i; do { i = rnd(p.length); } while (p[i] === prev && p.length > 1); prev = o = p[i]; restart(); }
+      function restart() {
+        pos = E.fromFEN(START); k = 0; sel = -1; busy = false; err = 0; hinted = false;
+        ctx.S.pos = pos; ctx.S.flip = o.side === -1; ctx.S.sel = null; ctx.S.targets = []; ctx.S.last = null; ctx.S.mark = {}; ctx.draw();
+        box = ctx.extra(chooser('<p style="text-align:center"><button class="btn alt" id="opHint">💡 Подсказка</button></p>'));
+        bindChooser(box, function () { ctx.later(pickNew, 50); });
+        var hb = box.querySelector('#opHint'); if (hb) hb.onclick = function () { if (!myTurn() || busy) return; hinted = true; var w = o.m[k]; ctx.msg('Подсказка: ходи фигурой с поля ' + w.slice(0, 2) + '.'); };
         prompt();
+        if (o.side === -1) { busy = true; ctx.later(function () { advance(); busy = false; }, 600); }
       }
+      function prompt() { ctx.prompt('Разыграй: <b>' + o.n + '</b> ' + sideName(o) + '. Ход ' + (Math.floor(k / 2) + 1) + '.'); }
+      function advance() {
+        var m = E.legal(pos).filter(function (x) { return uci(x) === o.m[k]; })[0];
+        if (m) { pos = E.make(pos, m); ctx.S.pos = pos; ctx.S.last = { f: m.f, t: m.t }; }
+        k++; ctx.draw(); if (k < o.m.length) prompt();
+      }
+      function myTurn() { return (k % 2 === 0) === (o.side === 1); }
+      function done() { if (hinted) ctx.msg(o.n + ' сыгран! ' + o.d); else ctx.bonus(30, o.n + ' сыгран! ' + o.d); ctx.later(pickNew, 2600); }
       ctx.click = function (i) {
-        if (busy) return; var S = ctx.S, legal = E.legal(pos), v = pos.b[i];
+        if (busy || !myTurn()) return; var S = ctx.S, legal = E.legal(pos), v = pos.b[i];
         if (sel >= 0) {
           var ms = legal.filter(function (m) { return m.f === sel && m.t === i; });
           if (ms.length) {
             var m = ms[0], u = uci(m); sel = -1; S.sel = null; S.targets = [];
-            if (STEPS[k].ok.indexOf(u) >= 0) { pos = E.make(pos, m); S.pos = pos; S.last = { f: m.f, t: m.t }; busy = true; ctx.ok(STEPS[k].g); ctx.draw(); ctx.later(reply, 900); }
-            else { ctx.bad('Так ходить можно, но сейчас нужен другой ход.'); ctx.draw(); }
+            if (u === o.m[k]) {
+              pos = E.make(pos, m); S.pos = pos; S.last = { f: m.f, t: m.t }; err = 0; k++; ctx.ok('Верно!'); ctx.draw();
+              if (k >= o.m.length) { busy = true; done(); return; }
+              busy = true; ctx.later(function () { advance(); busy = false; if (k >= o.m.length) { busy = true; done(); } }, 800);
+            } else {
+              err++; ctx.bad('Это не ход из дебюта «' + o.n + '». Подумай ещё!');
+              if (err >= 3) { var w = o.m[k]; ctx.msg('Нужный ход: ' + w.slice(0, 2) + '–' + w.slice(2, 4) + '. Сыграй его.'); }
+              ctx.draw();
+            }
             return;
           }
         }
-        if (v > 0) { sel = i; S.sel = i; S.targets = legal.filter(function (m) { return m.f === i; }).map(function (m) { return m.t; }); }
+        if ((o.side === 1 && v > 0) || (o.side === -1 && v < 0)) { sel = i; S.sel = i; S.targets = legal.filter(function (m) { return m.f === i; }).map(function (m) { return m.t; }); }
         else { sel = -1; S.sel = null; S.targets = []; }
         ctx.draw();
       };
-      restart();
+      pickNew();
+    }
+  });
+
+  GK.add({
+    id: 'odetect', group: 'think', ic: '🔎', t: 'Угадай дебют',
+    d: 'Смотри на позицию после первых ходов и выбирай название дебюта. Потом покажем, как он разыгрывается.',
+    rules: ['Выбери группу дебютов: открытые, полуоткрытые, закрытые или все.', 'На доске позиция из дебюта. Выбери правильное название.', 'Кнопка «Подсказка» спрятана: она подскажет идею дебюта.', 'После верного ответа дебют разыгрывается на доске от начала.'],
+    start: function (ctx) {
+      var prev = null, hintUsed = false;
+      function next() {
+        var p = pool(), o, i; do { i = rnd(p.length); } while (p[i] === prev && p.length > 1); prev = o = p[i]; hintUsed = false;
+        var lv = ctx.level(), n = lv === 1 ? 3 : 4, src = p.length >= n ? p : OPEN, others = shuffle(src.filter(function (x) { return x !== o; })).slice(0, n - 1), opts = shuffle(others.concat([o]));
+        var cut = Math.min(o.m.length, 16), r = playTo(o, cut);
+        ctx.S.pos = r.pos; ctx.S.last = r.last; ctx.S.flip = false; ctx.S.sel = null; ctx.S.targets = []; ctx.S.mark = {}; ctx.draw();
+        ctx.prompt('Какой это дебют?');
+        var box = ctx.extra(chooser('<div class="gp-opts">' + opts.map(function (x, j) { return '<button class="btn gp-opt" data-j="' + j + '" style="min-width:220px">' + x.n + '</button>'; }).join('') + '</div><p style="text-align:center"><button class="btn alt" id="odHint">💡 Подсказка</button></p>'));
+        bindChooser(box, function () { ctx.later(next, 50); });
+        ctx.msg('Выбери название.');
+        ctx.click = function () {};
+        box.querySelector('#odHint').onclick = function () { hintUsed = true; ctx.msg('Подсказка: ' + o.d); };
+        Array.prototype.forEach.call(box.querySelectorAll('[data-j]'), function (b) {
+          b.onclick = function () {
+            if (opts[+b.dataset.j] === o) {
+              ctx.ok('Верно! Это ' + o.n + '. Смотри, как он разыгрывается.');
+              Array.prototype.forEach.call(box.querySelectorAll('button'), function (x) { x.disabled = true; });
+              var steps = Math.min(o.m.length, 24), q;
+              ctx.S.pos = E.fromFEN(START); ctx.S.last = null; ctx.draw();
+              for (q = 1; q <= steps; q++) (function (qq) { ctx.later(function () { var rr = playTo(o, qq); ctx.S.pos = rr.pos; ctx.S.last = rr.last; ctx.draw(); }, 500 + qq * 600); })(q);
+              ctx.later(function () { ctx.msg(o.n + '. ' + o.d); }, 600 + steps * 600);
+              ctx.later(next, 3200 + steps * 600);
+            } else { b.classList.add('gone'); ctx.bad('Нет, это не ' + opts[+b.dataset.j].n + '. Подумай ещё!'); }
+          };
+        });
+      }
+      next();
     }
   });
 })();
 
-// «Раскрась шахматный мир»: раскраски на экране
+// «Раскрась шахматный мир»: раскраски на экране и задания по доске
 (function () {
   var GK = window.__gk;
-  var PAL = ['#d7261e', '#f08a00', '#ffc21a', '#9bd66b', '#2f9e44', '#4fc3f7', '#1e66d0', '#8e44ad', '#f48fb1', '#8d5524', '#2b2b2b', '#bdbdbd'];
+  var PAL = ['#d7261e', '#f08a00', '#ffc21a', '#9bd66b', '#2f9e44', '#00b8a9', '#4fc3f7', '#1e66d0', '#8e44ad', '#f48fb1', '#8d5524', '#2b2b2b'];
   var ST = ' stroke="#222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
   function R(id, tag, attrs, fill) { return '<' + tag + ' data-r="' + id + '" data-d="' + (fill || '#fff') + '" fill="' + (fill || '#fff') + '"' + ST + ' ' + attrs + '/>'; }
+  var BG = function (p) { return R(p + 'bg', 'rect', 'x="0" y="0" width="300" height="260"'); };
+
+  /* ----- фигуры (рисуются в рамке 300×260, по центру x=150) ----- */
+  function base(p) { return R(p + 'b1', 'rect', 'x="84" y="204" width="132" height="18" rx="6"') + R(p + 'b2', 'rect', 'x="68" y="222" width="164" height="24" rx="8"'); }
+  var PIECE = {
+    pawn: function (p) { return R(p + 'head', 'circle', 'cx="150" cy="74" r="30"') + R(p + 'collar', 'rect', 'x="122" y="104" width="56" height="13" rx="6"') + R(p + 'body', 'path', 'd="M130 117 Q134 164 102 204 H198 Q166 164 170 117 Z"') + base(p); },
+    king: function (p) { return R(p + 'cross', 'path', 'd="M143 14 h14 v10 h10 v14 h-10 v12 h-14 v-12 h-10 v-14 h10 z"') + R(p + 'crown', 'path', 'd="M116 92 L118 64 L135 78 L150 58 L165 78 L182 64 L184 92 Z"') + R(p + 'collar', 'ellipse', 'cx="150" cy="98" rx="40" ry="9"') + R(p + 'body', 'path', 'd="M120 104 Q114 152 94 204 H206 Q186 152 180 104 Z"') + base(p); },
+    queen: function (p) { return R(p + 'ball', 'circle', 'cx="150" cy="30" r="9"') + R(p + 'crown', 'path', 'd="M112 98 L104 58 L128 78 L140 48 L150 74 L160 48 L172 78 L196 58 L188 98 Z"') + R(p + 'b3', 'circle', 'cx="104" cy="52" r="6"') + R(p + 'b4', 'circle', 'cx="196" cy="52" r="6"') + R(p + 'collar', 'ellipse', 'cx="150" cy="104" rx="44" ry="9"') + R(p + 'body', 'path', 'd="M118 110 Q112 158 92 204 H208 Q188 158 182 110 Z"') + base(p); },
+    rook: function (p) { return R(p + 'top', 'path', 'd="M104 50 H124 V68 H140 V50 H160 V68 H176 V50 H196 V98 H104 Z"') + R(p + 'collar', 'rect', 'x="98" y="98" width="104" height="14" rx="4"') + R(p + 'body', 'path', 'd="M112 112 L106 204 H194 L188 112 Z"') + base(p); },
+    bishop: function (p) { return R(p + 'ball', 'circle', 'cx="150" cy="34" r="9"') + R(p + 'head', 'path', 'd="M150 46 Q190 70 185 108 Q183 120 170 122 H130 Q117 120 115 108 Q110 70 150 46 Z"') + '<path d="M146 74 L162 92" fill="none"' + ST + '/>' + R(p + 'collar', 'rect', 'x="110" y="122" width="80" height="13" rx="6"') + R(p + 'body', 'path', 'd="M126 135 Q122 172 98 204 H202 Q178 172 174 135 Z"') + base(p); },
+    knight: function (p) { return R(p + 'head', 'path', 'd="M200 204 H100 Q104 160 128 132 Q112 130 98 140 L82 128 Q90 100 116 82 L126 54 L142 70 Q150 58 162 54 Q208 72 214 140 Q218 176 200 204 Z"') + R(p + 'mane', 'path', 'd="M162 54 Q208 72 214 140 Q218 176 200 204 L184 204 Q198 170 192 140 Q184 92 148 72 Z"') + R(p + 'eye', 'circle', 'cx="122" cy="98" r="5"', '#fff') + R(p + 'nose', 'circle', 'cx="92" cy="130" r="3"', '#222') + R(p + 'b1', 'rect', 'x="84" y="204" width="132" height="18" rx="6"') + R(p + 'b2', 'rect', 'x="68" y="222" width="164" height="24" rx="8"'); }
+  };
+  function single(k) { return function () { return BG('bg') + PIECE[k]('p'); }; }
+  function at(k, p, x, y, s) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' + PIECE[k](p) + '</g>'; }
+
   var SC = {
-    castle: { t: '🏰 Замок', body: function () {
+    kingdom: { t: '🏰 Королевство', body: function () {
+      var h = BG('') + R('sun', 'circle', 'cx="252" cy="44" r="24"') + R('cl1', 'ellipse', 'cx="64" cy="40" rx="32" ry="14"') + R('cl2', 'ellipse', 'cx="104" cy="52" rx="26" ry="11"') + R('hill', 'path', 'd="M0 190 Q70 150 140 185 T300 175 L300 260 L0 260Z"') +
+        R('tL', 'rect', 'x="74" y="96" width="42" height="104"') + R('tR', 'rect', 'x="184" y="96" width="42" height="104"') + R('keep', 'rect', 'x="116" y="116" width="68" height="84"') +
+        R('rL', 'polygon', 'points="66,96 95,56 124,96"') + R('rR', 'polygon', 'points="176,96 205,56 234,96"') + R('rK', 'polygon', 'points="116,116 150,78 184,116"') +
+        R('door', 'path', 'd="M136 200 V168 Q150 148 164 168 V200Z"') + R('wL', 'rect', 'x="88" y="120" width="14" height="24"') + R('wR', 'rect', 'x="198" y="120" width="14" height="24"') + '<line x1="150" y1="78" x2="150" y2="48"' + ST + '/>' + R('flag', 'polygon', 'points="150,48 180,58 150,68"') +
+        R('trL', 'rect', 'x="28" y="150" width="12" height="46"', '#fff') + R('trLc', 'circle', 'cx="34" cy="138" r="24"') + R('trR', 'rect', 'x="262" y="150" width="12" height="46"') + R('trRc', 'circle', 'cx="268" cy="138" r="24"');
+      for (var i = 0; i < 10; i++) h += R('k' + i, 'rect', 'x="' + (30 + i * 24) + '" y="208" width="24" height="40"', i % 2 ? '#d9d9d9' : '#fff');
+      return h;
+    } },
+    castle: { t: '🏯 Замок', body: function () {
       return R('sky', 'rect', 'x="0" y="0" width="300" height="260"') + R('sun', 'circle', 'cx="248" cy="46" r="24"') + R('hill', 'path', 'd="M0 210 Q80 170 160 205 T300 195 L300 260 L0 260Z"') +
         R('towerL', 'rect', 'x="55" y="90" width="45" height="125"') + R('towerR', 'rect', 'x="200" y="90" width="45" height="125"') + R('keep', 'rect', 'x="100" y="110" width="100" height="105"') +
         R('roofL', 'polygon', 'points="48,90 77,48 107,90"') + R('roofR', 'polygon', 'points="193,90 222,48 252,90"') + R('roofK', 'polygon', 'points="100,110 150,68 200,110"') +
         R('door', 'path', 'd="M128 215 V172 Q150 145 172 172 V215Z"') + R('winL', 'rect', 'x="68" y="120" width="18" height="28"') + R('winR', 'rect', 'x="214" y="120" width="18" height="28"') + R('winK', 'circle', 'cx="150" cy="132" r="11"') +
         '<line x1="150" y1="68" x2="150" y2="36"' + ST + '/>' + R('flag', 'polygon', 'points="150,36 184,47 150,58"');
     } },
-    king: { t: '♚ Король', body: function () {
-      return R('bg', 'rect', 'x="0" y="0" width="300" height="260"') + R('cross', 'path', 'd="M143 14 h14 v10 h10 v14 h-10 v12 h-14 v-12 h-10 v-14 h10 z"') + R('crown', 'path', 'd="M116 92 L118 64 L135 78 L150 58 L165 78 L182 64 L184 92 Z"') +
-        R('collar', 'ellipse', 'cx="150" cy="98" rx="40" ry="9"') + R('body', 'path', 'd="M120 104 Q114 152 94 202 H206 Q186 152 180 104 Z"') + R('base1', 'rect', 'x="84" y="202" width="132" height="18" rx="6"') + R('base2', 'rect', 'x="68" y="220" width="164" height="24" rx="8"');
-    } },
-    pawn: { t: '♟ Пешка', body: function () {
-      return R('bg', 'rect', 'x="0" y="0" width="300" height="260"') + R('head', 'circle', 'cx="130" cy="78" r="30"') + R('collar', 'rect', 'x="102" y="108" width="56" height="13" rx="6"') + R('body', 'path', 'd="M110 121 Q114 166 84 204 H176 Q146 166 150 121 Z"') +
-        R('base1', 'rect', 'x="76" y="204" width="108" height="18" rx="6"') + R('base2', 'rect', 'x="62" y="222" width="136" height="24" rx="8"') + R('arrow', 'path', 'd="M246 96 L276 132 H260 V204 H232 V132 H216 Z"');
-    } },
-    board: { t: '🏁 Доска', body: function () {
-      var h = R('frame', 'rect', 'x="14" y="4" width="272" height="252" rx="10"', '#fff');
-      for (var y = 0; y < 6; y++) for (var x = 0; x < 6; x++) h += R('s' + y + x, 'rect', 'x="' + (30 + x * 40) + '" y="' + (12 + y * 38) + '" width="40" height="38"', (x + y) % 2 ? '#d9d9d9' : '#fff');
+    queen: { t: '♛ Ферзь', body: single('queen') },
+    king: { t: '♚ Король', body: single('king') },
+    rook: { t: '♜ Ладья', body: single('rook') },
+    bishop: { t: '♝ Слон', body: single('bishop') },
+    knight: { t: '♞ Конь', body: single('knight') },
+    pawn: { t: '♟ Пешка', body: function () { return BG('bg') + PIECE.pawn('p').replace('cx="150" cy="74"', 'cx="130" cy="74"').replace(/(<[^>]*data-r="p(?!head)[^"]*"[^>]*>)/g, '$1') + R('arrow', 'path', 'd="M246 96 L276 132 H260 V204 H232 V132 H216 Z"'); } },
+    team: { t: '👥 Команда фигур', body: function () {
+      var h = BG('') + R('floor', 'rect', 'x="0" y="196" width="300" height="64"') + R('sun', 'circle', 'cx="262" cy="30" r="18"'), ks = ['pawn', 'knight', 'bishop', 'rook', 'queen', 'king'], i;
+      for (i = 0; i < 6; i++) h += at(ks[i], 'm' + i, i * 48 - 21, 110, 0.34);
       return h;
-    } }
+    } },
+    board: { t: '🏁 Доска 8×8', body: function () { return boardSvg({}, 'free'); } }
   };
-  var ORDER = ['castle', 'king', 'pawn', 'board'];
+  SC.pawn.body = function () { return BG('bg') + '<g transform="translate(-20 0)">' + PIECE.pawn('p') + '</g>' + R('arrow', 'path', 'd="M246 96 L276 132 H260 V204 H232 V132 H216 Z"'); };
+  var ORDER = ['kingdom', 'castle', 'queen', 'king', 'rook', 'bishop', 'knight', 'pawn', 'team', 'board'];
+
+  /* ----- доска 8×8 ----- */
+  var CS = 28, X0 = 40, Y0 = 8;
+  function sqName(i) { return 'abcdefgh'[i & 7] + (8 - (i >> 3)); }
+  function boardSvg(opt, mode) {
+    var h = '<rect x="' + (X0 - 3) + '" y="' + (Y0 - 3) + '" width="' + (CS * 8 + 6) + '" height="' + (CS * 8 + 6) + '" fill="#fff" stroke="#222" stroke-width="3"/>';
+    for (var i = 0; i < 64; i++) {
+      var x = i & 7, y = i >> 3, d = (x + y) % 2 ? '#c9c9c9' : '#fff';
+      h += '<rect data-r="s' + i + '" data-d="' + d + '" data-sq="' + i + '" fill="' + d + '" stroke="#555" stroke-width="1" x="' + (X0 + x * CS) + '" y="' + (Y0 + y * CS) + '" width="' + CS + '" height="' + CS + '"/>';
+    }
+    for (var k = 0; k < 8; k++) {
+      h += '<text x="' + (X0 + k * CS + CS / 2) + '" y="' + (Y0 + CS * 8 + 15) + '" font-size="12" font-weight="700" text-anchor="middle" fill="#222">' + 'abcdefgh'[k] + '</text>';
+      h += '<text x="' + (X0 - 11) + '" y="' + (Y0 + k * CS + CS / 2 + 4) + '" font-size="12" font-weight="700" text-anchor="middle" fill="#222">' + (8 - k) + '</text>';
+    }
+    if (opt.pieces) opt.pieces.forEach(function (p) { h += '<use href="#pw' + p[1] + '" x="' + (X0 + (p[0] & 7) * CS + 1) + '" y="' + (Y0 + (p[0] >> 3) * CS + 1) + '" width="' + (CS - 2) + '" height="' + (CS - 2) + '" style="pointer-events:none"/>'; });
+    return h;
+  }
+  function sq(n) { return 'abcdefgh'.indexOf(n[0]) + (8 - +n[1]) * 8; }
+  function range(f) { var o = []; for (var i = 0; i < 64; i++) if (f(i & 7, i >> 3, i)) o.push(i); return o; }
+  function slide(from, dirs, limit) { var o = [], f = sq(from); dirs.forEach(function (d) { var x = (f & 7) + d[0], y = (f >> 3) + d[1]; while (x >= 0 && x < 8 && y >= 0 && y < 8) { o.push(y * 8 + x); if (limit) break; x += d[0]; y += d[1]; } }); return o; }
+  var TASKS = [
+    { t: 'Раскрась вертикаль e: все 8 клеток снизу доверху.', set: range(function (x) { return x === 4; }) },
+    { t: 'Раскрась горизонталь 4: все 8 клеток слева направо.', set: range(function (x, y) { return y === 4; }) },
+    { t: 'Раскрась диагональ от a1 до h8.', set: range(function (x, y) { return x === 7 - y; }) },
+    { t: 'Раскрась диагональ от h1 до a8.', set: range(function (x, y) { return x === y; }) },
+    { t: 'Раскрась четыре угла доски: a1, a8, h1 и h8.', set: [sq('a1'), sq('a8'), sq('h1'), sq('h8')] },
+    { t: 'Раскрась центр доски: четыре клетки d4, e4, d5 и e5.', set: [sq('d4'), sq('e4'), sq('d5'), sq('e5')] },
+    { t: 'Раскрась вторую горизонталь, на которой стоят белые пешки.', set: range(function (x, y) { return y === 6; }) },
+    { t: 'Раскрась первую горизонталь, где стоят белые фигуры.', set: range(function (x, y) { return y === 7; }) },
+    { t: 'Раскрась вертикали a и h, где в начале стоят ладьи.', set: range(function (x) { return x === 0 || x === 7; }) },
+    { t: 'Раскрась клетку g5.', set: [sq('g5')] },
+    { t: 'Раскрась большой центр: квадрат 4×4, это клетки от c3 до f6.', set: range(function (x, y) { return x >= 2 && x <= 5 && y >= 2 && y <= 5; }) },
+    { t: 'Раскрась горизонтали 1 и 8: там стоят фигуры.', set: range(function (x, y) { return y === 0 || y === 7; }) },
+    { t: 'Конь стоит на e4. Раскрась все клетки, куда он может пойти.', pieces: [[sq('e4'), 2]], set: [sq('c3'), sq('c5'), sq('d2'), sq('d6'), sq('f2'), sq('f6'), sq('g3'), sq('g5')] },
+    { t: 'Король стоит на e4. Раскрась все клетки, куда он может пойти.', pieces: [[sq('e4'), 6]], set: [sq('d3'), sq('e3'), sq('f3'), sq('d4'), sq('f4'), sq('d5'), sq('e5'), sq('f5')] },
+    { t: 'Пешка стоит на e2. Раскрась клетки, куда она может пойти.', pieces: [[sq('e2'), 1]], set: [sq('e3'), sq('e4')] },
+    { t: 'Ладья стоит на a1. Раскрась все клетки, куда она может пойти.', pieces: [[sq('a1'), 4]], set: slide('a1', [[1, 0], [0, -1]]) },
+    { t: 'Слон стоит на d4. Раскрась все клетки, куда он может пойти.', pieces: [[sq('d4'), 3]], set: slide('d4', [[1, 1], [1, -1], [-1, 1], [-1, -1]]) },
+    { t: 'Ферзь стоит на d4. Раскрась клетки на его вертикали и горизонтали (без самой клетки d4).', pieces: [[sq('d4'), 5]], set: slide('d4', [[1, 0], [-1, 0], [0, 1], [0, -1]]) }
+  ];
+
+  /* ----- хранилище ----- */
   function load() { var o = lsGet('ukc_color', null); return o && typeof o === 'object' ? o : {}; }
+  function tdone() { var o = lsGet('ukc_color_tasks', null); return o && typeof o === 'object' ? o : {}; }
+  function palHTML() {
+    return '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0">' + PAL.map(function (c, i) { return '<button class="clc" data-c="' + c + '" aria-label="Цвет ' + (i + 1) + '" style="width:42px;height:42px;border-radius:50%;border:4px solid ' + (i === 0 ? '#222' : '#fff') + ';background:' + c + ';box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer"></button>'; }).join('') +
+      '<button class="clc" data-c="" aria-label="Ластик" style="width:42px;height:42px;border-radius:50%;border:4px solid #fff;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer;font-size:20px">🧽</button></div>';
+  }
+  function bindPal(setCur) { Array.prototype.forEach.call(document.querySelectorAll('.clc'), function (b) { b.onclick = function () { setCur(b.dataset.c); Array.prototype.forEach.call(document.querySelectorAll('.clc'), function (x) { x.style.borderColor = '#fff'; }); b.style.borderColor = '#222'; }; }); }
+  var SVGCSS = 'width:100%;height:auto;background:#fff;border-radius:14px;border:3px solid #f5b800;touch-action:manipulation';
+  function menu(id, tasks) {
+    return '<p>' + ORDER.map(function (k) { return '<a class="btn' + (!tasks && k === id ? '' : ' alt') + '" href="#games/color/' + k + '">' + SC[k].t + '</a>'; }).join(' ') + ' <a class="btn' + (tasks ? '' : ' alt') + '" href="#games/color/tasks">📝 Задания по доске</a></p>';
+  }
+
+  /* ----- свободная раскраска ----- */
   function page(id) {
     var o = load(), cur = PAL[0], sc = SC[id], map = o[id] || {};
-    var h = '<div class="ctr-top"><a class="btn alt" href="#games">← Игротека</a></div><h2>🎨 Раскрась шахматный мир</h2><p class="note">Выбери цвет внизу и нажимай на части рисунка. Можно раскрасить замок, короля, пешку со стрелкой или шахматную доску.</p>';
-    h += '<p>' + ORDER.map(function (k) { return '<a class="btn' + (k === id ? '' : ' alt') + '" href="#games/color/' + k + '">' + SC[k].t + '</a>'; }).join(' ') + '</p>';
-    h += '<div style="max-width:520px;margin:8px auto"><svg id="clSvg" viewBox="0 0 300 260" style="width:100%;height:auto;background:#fff;border-radius:14px;border:3px solid #f5b800;touch-action:manipulation" role="img" aria-label="Раскраска">' + sc.body() + '</svg></div>';
-    h += '<div id="clPal" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0">' + PAL.map(function (c, i) { return '<button class="clc" data-c="' + c + '" aria-label="Цвет ' + (i + 1) + '" style="width:44px;height:44px;border-radius:50%;border:4px solid ' + (i === 0 ? '#222' : '#fff') + ';background:' + c + ';box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer"></button>'; }).join('') + '<button class="clc" data-c="" aria-label="Ластик" style="width:44px;height:44px;border-radius:50%;border:4px solid #fff;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer;font-size:20px">🧽</button></div>';
+    var h = '<div class="ctr-top"><a class="btn alt" href="#games">← Игротека</a></div><h2>🎨 Раскрась шахматный мир</h2><p class="note">Выбери цвет внизу и нажимай на части рисунка. Картинок много: королевство, замок, все фигуры, команда фигур и доска. А ещё есть «Задания по доске».</p>' + menu(id, false);
+    h += '<div style="max-width:520px;margin:8px auto"><svg id="clSvg" viewBox="0 0 300 260" style="' + SVGCSS + '" role="img" aria-label="Раскраска">' + sc.body() + '</svg></div>' + palHTML();
     h += '<p style="text-align:center"><button class="btn alt" id="clReset">🔄 Начать сначала</button> <button class="btn" id="clSave">💾 Сохранить картинку</button></p>';
     view.innerHTML = h;
     var svg = document.getElementById('clSvg');
     Array.prototype.forEach.call(svg.querySelectorAll('[data-r]'), function (e) { if (map[e.dataset.r]) e.setAttribute('fill', map[e.dataset.r]); });
-    Array.prototype.forEach.call(document.querySelectorAll('.clc'), function (b) { b.onclick = function () { cur = b.dataset.c; Array.prototype.forEach.call(document.querySelectorAll('.clc'), function (x) { x.style.borderColor = '#fff'; }); b.style.borderColor = '#222'; }; });
+    bindPal(function (c) { cur = c; });
     svg.onclick = function (ev) {
       var e = ev.target.closest ? ev.target.closest('[data-r]') : null; if (!e) return;
-      var c = cur || e.dataset.d; e.setAttribute('fill', c); var o2 = load(); o2[id] = o2[id] || {}; if (cur) o2[id][e.dataset.r] = cur; else delete o2[id][e.dataset.r]; lsSet('ukc_color', o2); if (window.sfx) try { sfx('move'); } catch (x) {}
+      var c = cur || e.dataset.d; e.setAttribute('fill', c); var o2 = load(); o2[id] = o2[id] || {}; if (cur) o2[id][e.dataset.r] = cur; else delete o2[id][e.dataset.r]; lsSet('ukc_color', o2); try { sfx('move'); } catch (x) {}
     };
     document.getElementById('clReset').onclick = function () { var o2 = load(); delete o2[id]; lsSet('ukc_color', o2); page(id); };
     document.getElementById('clSave').onclick = function () {
@@ -13367,8 +13546,51 @@ GROUPS.forEach(function (g) { g.ids = g.ids.filter(function (id) { return id !==
       } catch (e) {}
     };
   }
-  GK.color = function (parts) { var id = parts && parts[2]; page(SC[id] ? id : 'castle'); };
-  GK.colorCard = function () { return '<section class="course"><div class="lgrid"><a class="lcard" href="#games/color"><span class="big">🎨 Раскрась шахматный мир</span><p>Раскраски на экране: замок, король, пешка со стрелкой и шахматная доска. Выбирай цвета и нажимай.</p></a></div></section>'; };
+
+  /* ----- задания по доске ----- */
+  function tasksHub() {
+    var d = tdone(), n = Object.keys(d).length;
+    var h = '<div class="ctr-top"><a class="btn alt" href="#games">← Игротека</a></div><h2>📝 Задания по доске</h2><p class="note">Раскрась то, что просят: линию, угол, центр или ходы фигуры. Сайт проверит, всё ли верно. Выполнено: <b>' + n + '</b> из ' + TASKS.length + '.</p>' + menu('', true);
+    h += '<div class="lgrid">' + TASKS.map(function (t, i) { return '<a class="lcard" href="#games/color/tasks/' + (i + 1) + '"><span class="big">' + (d[i] ? '✅' : '🎨') + ' Задание ' + (i + 1) + '</span><p>' + t.t + '</p></a>'; }).join('') + '</div>';
+    view.innerHTML = h;
+  }
+  function task(i) {
+    var T = TASKS[i], cur = PAL[0], tg = {}, painted = {};
+    T.set.forEach(function (s) { tg[s] = 1; });
+    var h = '<div class="ctr-top"><a class="btn alt" href="#games/color/tasks">← Все задания</a></div><h2>📝 Задание ' + (i + 1) + ' из ' + TASKS.length + '</h2><p class="gk-hint" style="font-size:19px;font-weight:700">' + T.t + '</p>';
+    h += '<div style="max-width:520px;margin:8px auto"><svg id="clSvg" viewBox="0 0 300 260" style="' + SVGCSS + '" role="img" aria-label="Шахматная доска 8 на 8">' + boardSvg({ pieces: T.pieces }, 'task') + '</svg></div>' + palHTML();
+    h += '<div class="msg" id="tkMsg" role="status" aria-live="polite" style="text-align:center;font-weight:700"></div><p style="text-align:center"><button class="btn" id="tkCheck">✔ Проверить</button> <button class="btn alt" id="tkReset">🔄 Начать сначала</button></p><p style="text-align:center" id="tkNext"></p>';
+    view.innerHTML = h;
+    var svg = document.getElementById('clSvg'), msg = document.getElementById('tkMsg');
+    bindPal(function (c) { cur = c; });
+    svg.onclick = function (ev) {
+      var e = ev.target.closest ? ev.target.closest('[data-sq]') : null; if (!e) return;
+      var s = +e.dataset.sq; e.removeAttribute('stroke-dasharray'); e.setAttribute('stroke', '#555'); e.setAttribute('stroke-width', '1');
+      if (cur) { e.setAttribute('fill', cur); painted[s] = 1; } else { e.setAttribute('fill', e.dataset.d); delete painted[s]; }
+      msg.textContent = ''; try { sfx('move'); } catch (x) {}
+    };
+    document.getElementById('tkReset').onclick = function () { task(i); };
+    document.getElementById('tkCheck').onclick = function () {
+      var miss = [], extra = [], k;
+      T.set.forEach(function (s) { if (!painted[s]) miss.push(s); });
+      for (k in painted) if (!tg[k]) extra.push(+k);
+      if (!miss.length && !extra.length) {
+        msg.style.color = '#2a8a2a'; msg.textContent = '🎉 Верно! Молодец! Всё раскрашено правильно.'; try { sfx('good'); } catch (x) {}
+        var d = tdone(); d[i] = 1; lsSet('ukc_color_tasks', d);
+        document.getElementById('tkNext').innerHTML = (i + 1 < TASKS.length ? '<a class="btn" href="#games/color/tasks/' + (i + 2) + '">Следующее задание →</a> ' : '') + '<a class="btn alt" href="#games/color/tasks">Все задания</a>';
+      } else {
+        msg.style.color = '#d7261e';
+        msg.textContent = (extra.length ? 'Лишние клетки: ' + extra.length + '. ' : '') + (miss.length ? 'Не хватает клеток: ' + miss.length + '. ' : '') + 'Исправь и проверь ещё раз.'; try { sfx('bad'); } catch (x) {}
+        extra.forEach(function (s) { var e = svg.querySelector('[data-sq="' + s + '"]'); if (e) { e.setAttribute('stroke', '#d7261e'); e.setAttribute('stroke-width', '3'); } });
+      }
+    };
+  }
+  GK.color = function (parts) {
+    var id = parts && parts[2];
+    if (id === 'tasks') { var n = parseInt(parts[3], 10); if (n >= 1 && n <= TASKS.length) return task(n - 1); return tasksHub(); }
+    page(SC[id] ? id : 'kingdom');
+  };
+  GK.colorCard = function () { return '<section class="course"><div class="lgrid"><a class="lcard" href="#games/color"><span class="big">🎨 Раскрась шахматный мир</span><p>Раскраски: королевство, замок, все фигуры, доска 8×8. И задания: раскрась вертикаль, диагональ, углы, центр, ходы коня.</p></a></div></section>'; };
 })();
 
 // «Спаси шахматное королевство»: пять испытаний, собранных из игр Игротеки
