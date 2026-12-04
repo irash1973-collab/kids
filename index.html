@@ -11867,8 +11867,8 @@ L.slides=slides;
   /* ================= Найди пару ================= */
   GK.add({
     id: 'pairs', group: 'mem', ic: '🃏', t: 'Найди пару',
-    d: 'Переворачивай карточки и ищи одинаковые пары. Фигуры, названия и поля доски.',
-    rules: ['Нажми на карточку, потом на вторую. Если это пара, она останется открытой.', 'Не пара — карточки закроются, запоминай, где что лежит.', 'Сначала пары простые: белая и чёрная фигура. Потом: фигура и её название, поле и его картинка на доске.', 'Открыл все пары — получаешь бонус времени и новые карточки.'],
+    d: 'Запомни, где лежат карточки, а потом найди одинаковые пары по памяти. Фигуры, названия и поля доски.',
+    rules: ['Сначала все карточки открыты. У тебя 30 секунд, чтобы запомнить, где что лежит. Запомнил раньше? Нажми «Запомнил».', 'Потом карточки закроются. Нажимай на две карточки и ищи пары по памяти. Если это пара, она останется открытой.', 'Сначала пары простые: белая и чёрная фигура. Потом: фигура и её название, поле и его картинка на доске.', 'Ошибаться можно только несколько раз. Нашёл все пары: бонус времени и уровень выше. Нашёл не все: карточки покажут ещё раз, и ты попробуешь снова.'],
     start: function (ctx) {
       noBoard(); var round = 0;
       function pool(r) {
@@ -11883,22 +11883,52 @@ L.slides=slides;
         return shuffle(P);
       }
       function next() {
-        var P = pool(Math.min(round, 3)), n = P.length, cols = n <= 6 ? 3 : n === 8 ? 4 : n === 10 ? 5 : 4, open = [], left = n / 2, busy = false;
+        var P = pool(Math.min(round, 3)), n = P.length, cols = n <= 6 ? 3 : n === 8 ? 4 : n === 10 ? 5 : 4, open = [], pairs = n / 2, left = pairs, busy = true, phase = 0, miss = 0, maxMiss = pairs;
+        var memSec = round < 3 ? 30 : Math.max(15, 30 - 5 * (round - 2)), memMs = memSec * 1000, lvl = round + 1;
         var h = '<div class="gk-cards" style="grid-template-columns:repeat(' + cols + ',1fr)">';
-        P.forEach(function (p, i) { h += '<button class="gk-card" data-i="' + i + '" aria-label="Карточка">❓</button>'; }); h += '</div>';
-        ctx.prompt('Найди все пары. Осталось пар: <b id="gkLeft">' + left + '</b>'); ctx.msg(round === 0 ? 'Белая и чёрная одинаковые фигуры — это пара.' : round === 1 ? 'Фигура и её название — это пара.' : 'Поле на картинке и его название — это пара.');
-        var box = ctx.extra(h), cards = box.querySelectorAll('.gk-card');
+        P.forEach(function (p, i) { h += '<button class="gk-card up" data-i="' + i + '" aria-label="Карточка">' + p[1] + '</button>'; }); h += '</div>';
+        h += '<p style="text-align:center;margin-top:12px"><button class="btn" id="gkMemGo">✔ Запомнил! Закрыть карточки</button></p>';
+        ctx.prompt('Уровень ' + lvl + '. Запоминай! Карточки закроются через <b id="gkMem">' + memSec + '</b> сек');
+        ctx.msg('Смотри внимательно и запоминай, где какая карточка. Потом они закроются, и пары нужно будет найти по памяти.');
+        var box = ctx.extra(h), cards = box.querySelectorAll('.gk-card'), goBtn = document.getElementById('gkMemGo');
+        function status() {
+          ctx.prompt('Уровень ' + lvl + '. Найди все пары. Осталось пар: <b id="gkLeft">' + left + '</b> · Можно ошибиться ещё: <b id="gkMiss">' + (maxMiss - miss) + '</b>');
+        }
+        function closeCards() {
+          if (phase !== 0) return; phase = 1; busy = false;
+          Array.prototype.forEach.call(cards, function (c) { c.classList.remove('up'); c.innerHTML = '❓'; });
+          if (goBtn && goBtn.parentNode) goBtn.parentNode.style.display = 'none';
+          status(); ctx.msg(lvl === 1 ? 'Нажми на две карточки. Белая и чёрная одинаковые фигуры — это пара.' : round === 1 ? 'Фигура и её название — это пара.' : 'Нажимай на карточки и вспоминай, где что лежало.');
+        }
+        goBtn.onclick = closeCards;
+        // пока идёт запоминание, общее время игры стоит на месте
+        var ms = memMs;
+        (function memTick() {
+          if (phase !== 0) return;
+          ctx.addTime(100); ms -= 100;
+          var e = document.getElementById('gkMem'); if (e) e.textContent = Math.max(0, Math.ceil(ms / 1000));
+          if (ms <= 0) return closeCards();
+          ctx.later(memTick, 100);
+        })();
+        function endRound() {
+          busy = true; phase = 2;
+          ctx.prompt('Уровень ' + lvl + '. Найдено пар: <b>' + (pairs - left) + '</b> из ' + pairs + '. Вот где лежали остальные:');
+          ctx.msg('Ошибиться можно было ' + maxMiss + ' раз. Смотри и запоминай, сейчас попробуем ещё раз!');
+          Array.prototype.forEach.call(cards, function (c) { if (!c.classList.contains('done')) { c.classList.add('up'); c.innerHTML = P[+c.dataset.i][1]; } });
+          ctx.later(next, 4000);
+        }
         Array.prototype.forEach.call(cards, function (c) {
           c.onclick = function () {
-            if (busy || c.classList.contains('done') || c.classList.contains('up')) return;
+            if (phase !== 1 || busy || c.classList.contains('done') || c.classList.contains('up')) return;
             var i = +c.dataset.i; c.classList.add('up'); c.innerHTML = P[i][1]; open.push(i);
             if (open.length < 2) return;
             var a = open[0], b = open[1]; open = [];
             if (P[a][0] === P[b][0]) {
-              cards[a].classList.add('done'); cards[b].classList.add('done'); left--; document.getElementById('gkLeft').textContent = left; ctx.ok('Пара!');
-              if (!left) { ctx.addTime(5000); ctx.bonus(10, 'Все пары найдены! +5 секунд'); round++; busy = true; ctx.later(next, 1000); }
+              cards[a].classList.add('done'); cards[b].classList.add('done'); left--; ctx.ok('Пара!'); status();
+              if (!left) { ctx.addTime(5000); ctx.bonus(10, 'Все пары найдены! +5 секунд. Уровень выше!'); round++; busy = true; phase = 2; ctx.later(next, 1200); }
             } else {
-              busy = true; ctx.fail('Не пара. Запоминай!');
+              miss++; busy = true; ctx.fail('Не пара.'); status();
+              if (miss >= maxMiss) { ctx.later(function () { [a, b].forEach(function (k) { cards[k].classList.remove('up'); cards[k].innerHTML = '❓'; }); endRound(); }, 900); return; }
               ctx.later(function () { [a, b].forEach(function (k) { cards[k].classList.remove('up'); cards[k].innerHTML = '❓'; }); busy = false; }, 900);
             }
           };
@@ -13081,25 +13111,38 @@ GROUPS.forEach(function (g) { g.ids = g.ids.filter(function (id) { return id !==
   /* ---------- Король судоку ---------- */
   GK.add({
     id: 'sudoku', group: 'think', ic: '🧩', t: 'Король судоку',
-    d: 'Мини-судоку с фигурами: в каждой строке и в каждом столбце квадрата 4×4 должны быть конь, слон, ладья и ферзь, по одному разу.',
-    rules: ['Играем в квадрате 4×4 в центре доски.', 'Нажимай на пустую клетку — на ней по очереди появляются конь, слон, ладья и ферзь.', 'В каждой строке и каждом столбце фигуры не должны повторяться.', 'Серые подсказки с самого начала менять нельзя.'],
+    d: 'Заполни квадрат 4×4 фигурами: в каждой строке и в каждом столбце должны быть конь, слон, ладья и ферзь, и ни одна не повторяется.',
+    rules: ['Перед тобой квадрат из 16 клеток. В некоторых клетках фигуры уже стоят: они с жёлтой рамкой, их менять нельзя.', 'Внизу выбери фигуру: конь, слон, ладья или ферзь. Потом нажми на пустую клетку, и фигура встанет туда. Нажми на неё ещё раз, и она уберётся.', 'Главное правило: в каждой строке (слева направо) и в каждом столбце (сверху вниз) должны стоять все четыре разные фигуры. Повторяться нельзя.', 'Если фигура повторилась, обе клетки станут красными. Исправь их.', 'Подсказка: сначала ищи строку или столбец, где не хватает всего одной фигуры.'],
     start: function (ctx) {
-      var cur, TY = [2, 3, 4, 5];
+      Array.prototype.forEach.call(document.querySelectorAll('#bt,.bsize,.boardbox'), function (e) { e.style.display = 'none'; });
+      var cur, sel = 2, TY = [2, 3, 4, 5], NM = { 2: 'конь', 3: 'слон', 4: 'ладья', 5: 'ферзь' }, box;
       function latin() { var sol = null; (function go(c) { if (sol) return; if (c === 16) { sol = c; return; } })(0); var g = [], r, k; function ok(i, v) { var y = i >> 2, x = i & 3, k; for (k = 0; k < 4; k++) { if (k !== x && g[y * 4 + k] === v) return false; if (k !== y && g[k * 4 + x] === v) return false; } return true; } var res = null; (function go(i) { if (res) return; if (i === 16) { res = g.slice(); return; } shuf(TY).forEach(function (v) { if (res) return; if (ok(i, v)) { g[i] = v; go(i + 1); g[i] = 0; } }); })(0); return res; }
-      function sq(i) { return (2 + (i >> 2)) * 8 + 2 + (i & 3); }
-      function conflicts() { var h = {}, i, j; for (i = 0; i < 16; i++) { if (!cur.g[i]) continue; for (j = i + 1; j < 16; j++) { if (cur.g[j] === cur.g[i] && ((i >> 2) === (j >> 2) || (i & 3) === (j & 3))) { h[sq(i)] = 1; h[sq(j)] = 1; } } } return h; }
-      function show() {
-        var S = ctx.S, b = new Int8Array(64), i; for (i = 0; i < 16; i++) if (cur.g[i]) b[sq(i)] = cur.g[i]; setB(S, b);
-        for (i = 0; i < 16; i++) if (cur.fx[i]) S.mark[sq(i)] = 'e:📌'; S.hl = conflicts(); ctx.draw();
-        ctx.prompt('Расставь фигуры: в каждой строке и столбце — конь, слон, ладья и ферзь по одному разу.');
+      function pc(t) { return '<svg class="pcs w" viewBox="0 0 45 45" aria-hidden="true" style="width:100%;height:100%"><use href="#pw' + t + '"/></svg>'; }
+      function conflicts() { var h = {}, i, j; for (i = 0; i < 16; i++) { if (!cur.g[i]) continue; for (j = i + 1; j < 16; j++) { if (cur.g[j] === cur.g[i] && ((i >> 2) === (j >> 2) || (i & 3) === (j & 3))) { h[i] = 1; h[j] = 1; } } } return h; }
+      function draw() {
+        var bad = conflicts(), h = '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:300px;margin:8px auto;padding:6px;background:#5b4a3a;border-radius:12px">', i;
+        for (i = 0; i < 16; i++) {
+          var y = i >> 2, x = i & 3, bg = bad[i] ? '#ffb3b3' : ((x + y) % 2 ? '#e8cf9c' : '#fff6e0'), bd = cur.fx[i] ? '3px solid #f5b800' : '2px solid transparent';
+          h += '<button class="gk-sd" data-i="' + i + '" aria-label="Клетка" style="aspect-ratio:1;padding:4px;border-radius:8px;border:' + bd + ';background:' + bg + ';cursor:' + (cur.fx[i] ? 'default' : 'pointer') + '">' + (cur.g[i] ? pc(cur.g[i]) : '') + '</button>';
+        }
+        h += '</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0">';
+        TY.forEach(function (t) { h += '<button class="gk-pal" data-t="' + t + '" style="width:70px;padding:4px 2px;border-radius:12px;border:3px solid ' + (sel === t ? '#f5b800' : '#ccc') + ';background:' + (sel === t ? '#fff3c4' : '#fff') + ';cursor:pointer"><span style="display:block;width:44px;height:44px;margin:0 auto">' + pc(t) + '</span><span style="font-size:13px;font-weight:700">' + NM[t] + '</span></button>'; });
+        h += '</div>';
+        box = ctx.extra(h);
+        Array.prototype.forEach.call(box.querySelectorAll('.gk-pal'), function (b) { b.onclick = function () { sel = +b.dataset.t; draw(); }; });
+        Array.prototype.forEach.call(box.querySelectorAll('.gk-sd'), function (b) { b.onclick = function () { tap(+b.dataset.i); }; });
+        ctx.prompt('В каждой строке и в каждом столбце должны быть конь, слон, ладья и ферзь. Без повторов! Выбрана: <b>' + NM[sel] + '</b>');
       }
-      function next() { var sol = latin(), lv = ctx.level(), keep = lv === 1 ? 9 : lv === 2 ? 7 : 5; var idx = shuf([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]).slice(0, keep); cur = { g: [], fx: {}, sol: sol }; for (var i = 0; i < 16; i++) cur.g[i] = 0; idx.forEach(function (i) { cur.g[i] = sol[i]; cur.fx[i] = 1; }); show(); ctx.msg('Нажимай на пустые клетки.'); }
-      ctx.click = function (s) {
-        if (!cur || cur.busy) return; var y = (s >> 3) - 2, x = (s & 7) - 2; if (y < 0 || y > 3 || x < 0 || x > 3) return;
-        var i = y * 4 + x; if (cur.fx[i]) { ctx.msg('Эта фигура стоит по условию.'); return; }
-        var k = TY.indexOf(cur.g[i]); cur.g[i] = k === 3 ? 0 : TY[k + 1]; show();
-        if (cur.g.every(function (v) { return v; }) && !Object.keys(conflicts()).length) { cur.busy = true; ctx.ok('Судоку решено! 🧩'); ctx.later(next, 1300); }
-      };
+      function tap(i) {
+        if (!cur || cur.busy) return;
+        if (cur.fx[i]) { ctx.msg('Эта фигура стоит с начала, её менять нельзя.'); return; }
+        cur.g[i] = cur.g[i] === sel ? 0 : sel;
+        var bad = conflicts(), n = Object.keys(bad).length;
+        draw();
+        if (n) ctx.msg('Красные клетки: фигура повторяется в строке или столбце.'); else ctx.msg('Хорошо! Выбирай фигуру внизу и ставь в пустые клетки.');
+        if (cur.g.every(function (v) { return v; }) && !n) { cur.busy = true; ctx.ok('Судоку решено! 🧩'); ctx.later(next, 1500); }
+      }
+      function next() { var sol = latin(), lv = ctx.level(), keep = lv === 1 ? 10 : lv === 2 ? 8 : 6; var idx = shuf([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]).slice(0, keep); cur = { g: [], fx: {}, sol: sol }; for (var i = 0; i < 16; i++) cur.g[i] = 0; idx.forEach(function (i) { cur.g[i] = sol[i]; cur.fx[i] = 1; }); draw(); ctx.msg('Выбери фигуру внизу и нажми на пустую клетку.'); }
       next();
     }
   });
@@ -13469,6 +13512,39 @@ GROUPS.forEach(function (g) { g.ids = g.ids.filter(function (id) { return id !==
     board: { t: '🏁 Доска 8×8', body: function () { return boardSvg({}, 'free'); } }
   };
   SC.pawn.body = function () { return BG('bg') + '<g transform="translate(-20 0)">' + PIECE.pawn('p') + '</g>' + R('arrow', 'path', 'd="M246 96 L276 132 H260 V204 H232 V132 H216 Z"'); };
+
+  /* ----- ещё картинки: у каждой темы их несколько ----- */
+  function star(id, x, y, r) { var pts = [], i; for (i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; pts.push((x + rr * Math.cos(a)).toFixed(1) + ',' + (y + rr * Math.sin(a)).toFixed(1)); } return R(id, 'polygon', 'points="' + pts.join(' ') + '"'); }
+  function flower(x, y) { var p = 'fl' + x + '_' + y, h = '<line x1="' + x + '" y1="' + (y + 8) + '" x2="' + x + '" y2="' + (y + 42) + '"' + ST + '/>'; [[-9, 0], [9, 0], [0, -9], [0, 9]].forEach(function (d, i) { h += R(p + i, 'circle', 'cx="' + (x + d[0]) + '" cy="' + (y + d[1]) + '" r="7"'); }); return h + R(p + 'c', 'circle', 'cx="' + x + '" cy="' + y + '" r="5"'); }
+  function butterfly(x, y) { var p = 'bf' + x + '_' + y; return R(p + 'a', 'ellipse', 'cx="' + (x - 9) + '" cy="' + (y - 5) + '" rx="10" ry="7"') + R(p + 'b', 'ellipse', 'cx="' + (x + 9) + '" cy="' + (y - 5) + '" rx="10" ry="7"') + R(p + 'c', 'ellipse', 'cx="' + (x - 7) + '" cy="' + (y + 6) + '" rx="7" ry="5"') + R(p + 'd', 'ellipse', 'cx="' + (x + 7) + '" cy="' + (y + 6) + '" rx="7" ry="5"') + R(p + 'e', 'ellipse', 'cx="' + x + '" cy="' + y + '" rx="2.6" ry="9"', '#555'); }
+  function sceneDay(p, low) { var dy = low ? 54 : 0; return BG(p + 'bg') + R(p + 'sun', 'circle', 'cx="252" cy="' + (42 + dy) + '" r="' + (low ? 18 : 22) + '"') + R(p + 'c1', 'ellipse', 'cx="60" cy="' + (38 + dy) + '" rx="' + (low ? 26 : 30) + '" ry="' + (low ? 11 : 13) + '"') + R(p + 'c2', 'ellipse', 'cx="96" cy="' + (48 + dy) + '" rx="' + (low ? 20 : 24) + '" ry="' + (low ? 9 : 10) + '"') + R(p + 'h1', 'path', 'd="M0 200 Q80 160 160 195 T300 185 L300 260 L0 260Z"') + R(p + 'h2', 'path', 'd="M0 225 Q90 200 180 222 T300 215 L300 260 L0 260Z"'); }
+  function sceneNight(p) { var h = BG(p + 'bg') + R(p + 'moon', 'path', 'd="M246 26 A26 26 0 1 0 270 72 A21 21 0 1 1 246 26 Z"'); [[36, 34, 9], [92, 62, 7], [140, 26, 8], [198, 56, 7], [58, 104, 6], [214, 100, 8]].forEach(function (a, i) { h += star(p + 's' + i, a[0], a[1], a[2]); }); return h; }
+  function floorRow(p) { var h = '', i; for (i = 0; i < 10; i++) h += R(p + 'fk' + i, 'rect', 'x="' + (i * 30) + '" y="232" width="30" height="28"', i % 2 ? '#d9d9d9' : '#fff'); return h; }
+  function bunting(p) { var h = '<path d="M0 26 Q150 74 300 26" fill="none"' + ST + '/>', i; for (i = 0; i < 6; i++) { var x = 25 + i * 50, t = x / 300, y = 26 + 96 * t * (1 - t); h += R(p + 'g' + i, 'polygon', 'points="' + (x - 11) + ',' + y.toFixed(1) + ' ' + (x + 11) + ',' + y.toFixed(1) + ' ' + x + ',' + (y + 26).toFixed(1) + '"'); } return h; }
+  function castleG(p) { return R(p + 'towerL', 'rect', 'x="55" y="90" width="45" height="125"') + R(p + 'towerR', 'rect', 'x="200" y="90" width="45" height="125"') + R(p + 'keep', 'rect', 'x="100" y="110" width="100" height="105"') + R(p + 'roofL', 'polygon', 'points="48,90 77,48 107,90"') + R(p + 'roofR', 'polygon', 'points="193,90 222,48 252,90"') + R(p + 'roofK', 'polygon', 'points="100,110 150,68 200,110"') + R(p + 'door', 'path', 'd="M128 215 V172 Q150 145 172 172 V215Z"') + R(p + 'winL', 'rect', 'x="68" y="120" width="18" height="28"') + R(p + 'winR', 'rect', 'x="214" y="120" width="18" height="28"') + R(p + 'winK', 'circle', 'cx="150" cy="132" r="11"') + '<line x1="150" y1="68" x2="150" y2="36"' + ST + '/>' + R(p + 'flag', 'polygon', 'points="150,36 184,47 150,58"'); }
+  function ring(p, cx, cy, r1, r2) { return R(p, 'path', 'd="M' + (cx - r1) + ' ' + cy + ' A' + r1 + ' ' + r1 + ' 0 0 1 ' + (cx + r1) + ' ' + cy + ' L' + (cx + r2) + ' ' + cy + ' A' + r2 + ' ' + r2 + ' 0 0 0 ' + (cx - r2) + ' ' + cy + ' Z"'); }
+  var KS = ['pawn', 'knight', 'bishop', 'rook', 'queen', 'king'];
+  function garden(k) { return function () { return sceneDay('g') + flower(34, 196) + flower(266, 196) + flower(64, 214) + butterfly(236, 96) + butterfly(54, 118) + '<g transform="translate(22.5 31) scale(.85)">' + PIECE[k]('gp') + '</g>'; }; }
+  function night(k) { return function () { return sceneNight('n') + '<g transform="translate(22.5 22.9) scale(.85)">' + PIECE[k]('np') + '</g>' + floorRow('n'); }; }
+  var VARS = {
+    kingdom: [null,
+      function () { var h = sceneDay('pr', 1) + bunting('pr'), i; for (i = 0; i < 6; i++) h += at(KS[i], 'pm' + i, i * 48 - 21, 128, 0.34); return h; },
+      function () { return sceneNight('kn') + '<g transform="translate(45 74.5) scale(.7)">' + castleG('kc') + '</g>' + R('knh', 'path', 'd="M0 214 Q75 194 150 211 T300 204 L300 260 L0 260Z"') + flower(40, 226) + flower(262, 224); }],
+    castle: [null,
+      function () { var h = BG('rb') + ring('rb1', 150, 215, 150, 132) + ring('rb2', 150, 215, 132, 114) + ring('rb3', 150, 215, 114, 96) + ring('rb4', 150, 215, 96, 78); return h + R('rbc1', 'ellipse', 'cx="30" cy="214" rx="34" ry="14"') + R('rbc2', 'ellipse', 'cx="272" cy="214" rx="34" ry="14"') + R('rbh', 'path', 'd="M0 218 Q150 196 300 218 L300 260 L0 260Z"') + '<g transform="translate(57 81.7) scale(.62)">' + castleG('rk') + '</g>'; },
+      function () { return BG('sea') + R('seasun', 'circle', 'cx="48" cy="44" r="22"') + R('seac1', 'ellipse', 'cx="200" cy="40" rx="32" ry="13"') + R('seac2', 'ellipse', 'cx="238" cy="52" rx="24" ry="10"') + R('seaw', 'path', 'd="M0 200 Q25 190 50 200 T100 200 T150 200 T200 200 T250 200 T300 200 L300 260 L0 260Z"') + R('seai', 'path', 'd="M60 214 Q90 190 120 198 L180 198 Q210 190 240 214 Z"') + '<g transform="translate(67.5 76.75) scale(.55)">' + castleG('sk') + '</g>' + R('boat', 'path', 'd="M24 232 H84 L74 250 H34 Z"') + '<line x1="54" y1="232" x2="54" y2="196"' + ST + '/>' + R('sail1', 'polygon', 'points="56,198 56,230 84,230"') + R('sail2', 'polygon', 'points="52,206 52,230 32,230"'); }],
+    team: [null,
+      function () { var h = sceneDay('tp', 1) + bunting('tp'), i; for (i = 0; i < 6; i++) h += at(KS[i], 'tm' + i, i * 48 - 21, 128, 0.34); return h; },
+      function () { var h = sceneNight('tn'), i; for (i = 0; i < 6; i++) h += at(KS[i], 'tq' + i, i * 48 - 21, 148, 0.34); return h + floorRow('tn'); }],
+    board: [null,
+      function () { var pcs = [], i, ST8 = [4, 2, 3, 5, 6, 3, 2, 4]; for (i = 0; i < 8; i++) { pcs.push([56 + i, ST8[i]], [48 + i, 1], [i, ST8[i], 'b'], [8 + i, 1, 'b']); } return boardSvg({ pieces: pcs }, 'free'); },
+      function () { var pcs = [], i; for (i = 0; i < 8; i++) { pcs.push([48 + i, 1], [8 + i, 1, 'b']); } return boardSvg({ pieces: pcs }, 'free'); }]
+  };
+  ['queen', 'king', 'rook', 'bishop', 'knight', 'pawn'].forEach(function (k) { VARS[k] = [null, garden(k), night(k)]; });
+  function bodies(id) { var a = VARS[id] || [null]; return a.map(function (f, i) { return i === 0 ? SC[id].body : f; }); }
+  function vkey(id, v) { return v ? id + '~' + v : id; }
+  function getV(id) { var o = lsGet('ukc_color_v', null), v = o && typeof o === 'object' ? (+o[id] || 0) : 0; return v < bodies(id).length ? v : 0; }
+  function setV(id, v) { var o = lsGet('ukc_color_v', null); if (!o || typeof o !== 'object') o = {}; o[id] = v; lsSet('ukc_color_v', o); }
   var ORDER = ['kingdom', 'castle', 'queen', 'king', 'rook', 'bishop', 'knight', 'pawn', 'team', 'board'];
 
   /* ----- доска 8×8 ----- */
@@ -13484,7 +13560,7 @@ GROUPS.forEach(function (g) { g.ids = g.ids.filter(function (id) { return id !==
       h += '<text x="' + (X0 + k * CS + CS / 2) + '" y="' + (Y0 + CS * 8 + 15) + '" font-size="12" font-weight="700" text-anchor="middle" fill="#222">' + 'abcdefgh'[k] + '</text>';
       h += '<text x="' + (X0 - 11) + '" y="' + (Y0 + k * CS + CS / 2 + 4) + '" font-size="12" font-weight="700" text-anchor="middle" fill="#222">' + (8 - k) + '</text>';
     }
-    if (opt.pieces) opt.pieces.forEach(function (p) { h += '<use href="#pw' + p[1] + '" x="' + (X0 + (p[0] & 7) * CS + 1) + '" y="' + (Y0 + (p[0] >> 3) * CS + 1) + '" width="' + (CS - 2) + '" height="' + (CS - 2) + '" style="pointer-events:none"/>'; });
+    if (opt.pieces) opt.pieces.forEach(function (p) { h += '<use href="#p' + (p[2] === 'b' ? 'b' : 'w') + p[1] + '" x="' + (X0 + (p[0] & 7) * CS + 1) + '" y="' + (Y0 + (p[0] >> 3) * CS + 1) + '" width="' + (CS - 2) + '" height="' + (CS - 2) + '" style="pointer-events:none"/>'; });
     return h;
   }
   function sq(n) { return 'abcdefgh'.indexOf(n[0]) + (8 - +n[1]) * 8; }
@@ -13521,28 +13597,31 @@ GROUPS.forEach(function (g) { g.ids = g.ids.filter(function (id) { return id !==
   function bindPal(setCur) { Array.prototype.forEach.call(document.querySelectorAll('.clc'), function (b) { b.onclick = function () { setCur(b.dataset.c); Array.prototype.forEach.call(document.querySelectorAll('.clc'), function (x) { x.style.borderColor = '#fff'; }); b.style.borderColor = '#222'; }; }); }
   var SVGCSS = 'width:100%;height:auto;background:#fff;border-radius:14px;border:3px solid #f5b800;touch-action:manipulation';
   function menu(id, tasks) {
-    return '<p>' + ORDER.map(function (k) { return '<a class="btn' + (!tasks && k === id ? '' : ' alt') + '" href="#games/color/' + k + '">' + SC[k].t + '</a>'; }).join(' ') + ' <a class="btn' + (tasks ? '' : ' alt') + '" href="#games/color/tasks">📝 Задания по доске</a></p>';
+    return '<div style="display:flex;flex-wrap:wrap;gap:12px 10px;justify-content:center;margin:14px 0 18px">' + ORDER.map(function (k) { return '<a class="btn' + (!tasks && k === id ? '' : ' alt') + '" style="display:inline-block;white-space:nowrap;text-decoration:none" href="#games/color/' + k + '">' + SC[k].t + '</a>'; }).join('') + '<a class="btn' + (tasks ? '' : ' alt') + '" style="display:inline-block;white-space:nowrap;text-decoration:none" href="#games/color/tasks">📝 Задания по доске</a></div>';
   }
 
   /* ----- свободная раскраска ----- */
-  function page(id) {
-    var o = load(), cur = PAL[0], sc = SC[id], map = o[id] || {};
-    var h = '<div class="ctr-top"><a class="btn alt" href="#games">← Игротека</a></div><h2>🎨 Раскрась шахматный мир</h2><p class="note">Выбери цвет внизу и нажимай на части рисунка. Картинок много: королевство, замок, все фигуры, команда фигур и доска. А ещё есть «Задания по доске».</p>' + menu(id, false);
-    h += '<div style="max-width:520px;margin:8px auto"><svg id="clSvg" viewBox="0 0 300 260" style="' + SVGCSS + '" role="img" aria-label="Раскраска">' + sc.body() + '</svg></div>' + palHTML();
-    h += '<p style="text-align:center"><button class="btn alt" id="clReset">🔄 Начать сначала</button> <button class="btn" id="clSave">💾 Сохранить картинку</button></p>';
+  function page(id, fresh) {
+    var o = load(), cur = PAL[0], sc = SC[id], BD = bodies(id), n = BD.length, v = getV(id);
+    if (fresh && n > 1 && !Object.keys(o[vkey(id, v)] || {}).length) { var v2 = GK.rnd(n); if (v2 !== v) { v = v2; setV(id, v); } }
+    var key = vkey(id, v), map = o[key] || {};
+    var h = '<div class="ctr-top"><a class="btn alt" href="#games">← Игротека</a></div><h2>🎨 Раскрась шахматный мир</h2><p class="note">Выбери цвет внизу и нажимай на части рисунка. У каждой темы несколько картинок: нажми «Другая картинка». А ещё есть «Задания по доске».</p>' + menu(id, false);
+    h += '<div style="max-width:520px;margin:8px auto"><svg id="clSvg" viewBox="0 0 300 260" style="' + SVGCSS + '" role="img" aria-label="Раскраска">' + BD[v]() + '</svg></div>' + palHTML();
+    h += '<p style="text-align:center" class="gk-btns">' + (n > 1 ? '<button class="btn alt" id="clNext">🔀 Другая картинка (' + (v + 1) + ' из ' + n + ')</button> ' : '') + '<button class="btn alt" id="clReset">🔄 Начать сначала</button> <button class="btn" id="clSave">💾 Сохранить картинку</button></p>';
     view.innerHTML = h;
     var svg = document.getElementById('clSvg');
     Array.prototype.forEach.call(svg.querySelectorAll('[data-r]'), function (e) { if (map[e.dataset.r]) e.setAttribute('fill', map[e.dataset.r]); });
     bindPal(function (c) { cur = c; });
     svg.onclick = function (ev) {
       var e = ev.target.closest ? ev.target.closest('[data-r]') : null; if (!e) return;
-      var c = cur || e.dataset.d; e.setAttribute('fill', c); var o2 = load(); o2[id] = o2[id] || {}; if (cur) o2[id][e.dataset.r] = cur; else delete o2[id][e.dataset.r]; lsSet('ukc_color', o2); try { sfx('move'); } catch (x) {}
+      var c = cur || e.dataset.d; e.setAttribute('fill', c); var o2 = load(); o2[key] = o2[key] || {}; if (cur) o2[key][e.dataset.r] = cur; else delete o2[key][e.dataset.r]; lsSet('ukc_color', o2); try { sfx('move'); } catch (x) {}
     };
-    document.getElementById('clReset').onclick = function () { var o2 = load(); delete o2[id]; lsSet('ukc_color', o2); page(id); };
+    var nb = document.getElementById('clNext'); if (nb) nb.onclick = function () { setV(id, (v + 1) % n); page(id); };
+    document.getElementById('clReset').onclick = function () { var o2 = load(); delete o2[key]; lsSet('ukc_color', o2); page(id); };
     document.getElementById('clSave').onclick = function () {
       try {
         var xml = new XMLSerializer().serializeToString(svg), img = new Image();
-        img.onload = function () { var cv = document.createElement('canvas'); cv.width = 900; cv.height = 780; var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, 900, 780); cx.drawImage(img, 0, 0, 900, 780); cv.toBlob(function (bl) { var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'raskraska-' + id + '.png'; document.body.appendChild(a); a.click(); a.remove(); }, 'image/png'); };
+        img.onload = function () { var cv = document.createElement('canvas'); cv.width = 900; cv.height = 780; var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, 900, 780); cx.drawImage(img, 0, 0, 900, 780); cv.toBlob(function (bl) { var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'raskraska-' + id + '-' + (v + 1) + '.png'; document.body.appendChild(a); a.click(); a.remove(); }, 'image/png'); };
         img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
       } catch (e) {}
     };
@@ -13589,9 +13668,9 @@ GROUPS.forEach(function (g) { g.ids = g.ids.filter(function (id) { return id !==
   GK.color = function (parts) {
     var id = parts && parts[2];
     if (id === 'tasks') { var n = parseInt(parts[3], 10); if (n >= 1 && n <= TASKS.length) return task(n - 1); return tasksHub(); }
-    page(SC[id] ? id : 'kingdom');
+    page(SC[id] ? id : 'kingdom', true);
   };
-  GK.colorCard = function () { return '<section class="course"><div class="lgrid"><a class="lcard" href="#games/color"><span class="big">🎨 Раскрась шахматный мир</span><p>Раскраски: королевство, замок, все фигуры, доска 8×8. И задания: раскрась вертикаль, диагональ, углы, центр, ходы коня.</p></a></div></section>'; };
+  GK.colorCard = function () { return '<section class="course"><div class="lgrid"><a class="lcard" href="#games/color"><span class="big">🎨 Раскрась шахматный мир</span><p>Раскраски: королевство, замок, все фигуры, доска 8×8, у каждой темы несколько картинок. И задания: раскрась вертикаль, диагональ, углы, центр, ходы коня.</p></a></div></section>'; };
 })();
 
 // «Спаси шахматное королевство»: пять испытаний, собранных из игр Игротеки
