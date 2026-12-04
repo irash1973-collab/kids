@@ -11414,6 +11414,8 @@ L.slides=slides;
     var di = GK.dailyInfo ? GK.dailyInfo() : { streak: 0, today: '' };
     h += '<section class="course"><div class="lgrid"><a class="lcard" href="#y2/tourney"><span class="big">🏆 Сыграй в турнире</span><p>20 участников, настоящая жеребьёвка, часы и таблица. Попробуй свои силы!</p></a></div></section>';
     if (GK.questCard) h += GK.questCard();
+    if (GK.teamCard) h += GK.teamCard();
+    if (GK.colorCard) h += GK.colorCard();
     h += '<section class="course"><div class="lgrid"><a class="lcard" href="#games/daily"><span class="big">📅 Ежедневная задача</span><p>Одна новая задача в день. Решай каждый день — серия растёт!</p><small class="note">🔥 Серия: ' + di.streak + (di.today === 'ok' ? ' · сегодня решено ✅' : '') + '</small></a></div></section>';
     h += '<section class="course"><h3>Найди поле <small class="note">координаты доски</small></h3><div class="lgrid">' +
       '<a class="lcard" href="#coords/find"><span class="big">🎯 Найди поле</span><p>Назови поле, которое просят, пока идёт время.</p></a>' +
@@ -11464,6 +11466,8 @@ L.slides=slides;
     if (id === 'awards') return awards();
     if (id === 'daily' && GK.daily) return GK.daily();
     if (id === 'quest' && GK.quest) return GK.quest(parts);
+    if (id === 'team' && GK.team) return GK.team(parts);
+    if (id === 'color' && GK.color) return GK.color(parts);
     var g = id && GK.byId(id);
     if (!g) return hub();
     if (parts[2] === 'go') return play(g, minCfg(g));
@@ -13211,6 +13215,162 @@ GROUPS.forEach(function (g) { g.ids = g.ids.filter(function (id) { return id !==
   });
 })();
 
+// Новые игры Игротеки: «Угадай фигуру» и «Построй дебют»
+(function () {
+  var GK = window.__gk, E = GK.E, rnd = GK.rnd;
+  function noBoard() { Array.prototype.forEach.call(document.querySelectorAll('#bt,.bsize,.boardbox'), function (e) { e.style.display = 'none'; }); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  var st = document.createElement('style');
+  st.textContent = '.gp-sil{width:150px;height:150px;display:block;margin:6px auto;filter:brightness(0);opacity:.88}.gp-hint{font-size:20px;font-weight:700;text-align:center;margin:10px 8px;line-height:1.3}' +
+    '.gp-opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}.gp-opt{min-width:130px;font-size:19px}.gp-pic{width:84px;height:84px;border:3px solid #f5b800;border-radius:14px;background:#fff;cursor:pointer;padding:2px}.gp-pic .pcs{width:100%;height:100%}.gp-opts .gone{opacity:.3;pointer-events:none}';
+  document.head.appendChild(st);
+
+  /* ---------- Угадай фигуру ---------- */
+  var NM = { 1: 'Пешка', 2: 'Конь', 3: 'Слон', 4: 'Ладья', 5: 'Ферзь', 6: 'Король' };
+  var HINT = {
+    1: ['Я хожу вперёд на одну клетку, а бью по диагонали.', 'Если я дойду до конца доски, то стану ферзём.', 'Со своего места я могу шагнуть на две клетки вперёд.'],
+    2: ['Я хожу буквой «Г».', 'Я умею перепрыгивать через другие фигуры.', 'Мой ход: две клетки в одну сторону и одна в сторону.'],
+    3: ['Я хожу только по диагоналям.', 'Я всю партию стою на клетках одного цвета.', 'Нас у каждого игрока двое: один белопольный, другой чернопольный.'],
+    4: ['Я хожу по вертикали и по горизонтали.', 'Меня ставят в угол доски, и я участвую в рокировке.', 'Я похожа на башню замка.'],
+    5: ['Я самая сильная фигура: хожу и по прямой, и по диагонали.', 'Меня называют королевой доски.', 'Я хожу как ладья и слон вместе.'],
+    6: ['Я хожу на одну клетку в любую сторону.', 'Если мне поставили мат, партия проиграна.', 'Самая важная фигура: меня нужно беречь.']
+  };
+  function pic(t) { return '<svg class="pcs w" viewBox="0 0 45 45" aria-hidden="true"><use href="#pw' + t + '"/></svg>'; }
+  GK.add({
+    id: 'gpiece', group: 'mem', ic: '👤', t: 'Угадай фигуру',
+    d: 'Узнай фигуру по тёмному силуэту или по подсказке: «Я хожу буквой Г…».',
+    rules: ['Смотри на силуэт или читай подсказку.', 'Нажми на правильное название или картинку.', 'Чем больше верных ответов подряд, тем сложнее вопросы.'],
+    start: function (ctx) {
+      noBoard(); var last = 0;
+      function next() {
+        var lv = ctx.level(), t; do { t = 1 + rnd(6); } while (t === last); last = t;
+        var mode = lv === 1 ? 0 : lv === 2 ? rnd(2) : rnd(3), h = '', opts;
+        if (mode === 0) { // силуэт -> название
+          var n = lv === 1 ? 3 : lv === 2 ? 4 : 6, o = shuffle([1, 2, 3, 4, 5, 6].filter(function (x) { return x !== t; })).slice(0, n - 1); o.push(t); opts = shuffle(o);
+          ctx.prompt('Какая это фигура?'); h = '<svg class="gp-sil" viewBox="0 0 45 45" aria-hidden="true"><use href="#pw' + t + '"/></svg><div class="gp-opts">' + opts.map(function (x) { return '<button class="btn gp-opt" data-t="' + x + '">' + NM[x] + '</button>'; }).join('') + '</div>';
+        } else if (mode === 1) { // подсказка -> картинка
+          var o2 = shuffle([1, 2, 3, 4, 5, 6].filter(function (x) { return x !== t; })).slice(0, 3); o2.push(t); opts = shuffle(o2);
+          ctx.prompt('Угадай фигуру по подсказке'); h = '<p class="gp-hint">«' + HINT[t][rnd(HINT[t].length)] + '»</p><div class="gp-opts">' + opts.map(function (x) { return '<button class="gp-pic" data-t="' + x + '" aria-label="' + NM[x] + '">' + pic(x) + '</button>'; }).join('') + '</div>';
+        } else { // подсказка -> название, все шесть
+          opts = shuffle([1, 2, 3, 4, 5, 6]); ctx.prompt('Кто это? Назови фигуру'); h = '<p class="gp-hint">«' + HINT[t][rnd(HINT[t].length)] + '»</p><div class="gp-opts">' + opts.map(function (x) { return '<button class="btn gp-opt" data-t="' + x + '">' + NM[x] + '</button>'; }).join('') + '</div>';
+        }
+        var box = ctx.extra(h); ctx.msg('Выбирай!');
+        Array.prototype.forEach.call(box.querySelectorAll('[data-t]'), function (b) {
+          b.onclick = function () {
+            if (+b.dataset.t === t) { ctx.ok('Верно! Это ' + NM[t].toLowerCase() + '.'); Array.prototype.forEach.call(box.querySelectorAll('[data-t]'), function (x) { x.disabled = true; }); ctx.later(next, 800); }
+            else { b.classList.add('gone'); ctx.bad('Не то. Подумай ещё!'); }
+          };
+        });
+      }
+      next();
+    }
+  });
+
+  /* ---------- Построй дебют ---------- */
+  function uci(m) { return 'abcdefgh'[m.f & 7] + (8 - (m.f >> 3)) + 'abcdefgh'[m.t & 7] + (8 - (m.t >> 3)); }
+  var STEPS = [
+    { p: 'Займи центр: пойди пешкой e2–e4.', ok: ['e2e4'], g: 'Центр! Пешка на e4 открывает дорогу слону и ферзю.' },
+    { p: 'Выведи коня у короля: g1–f3.', ok: ['g1f3'], g: 'Конь вышел к центру и смотрит на пешку e5.' },
+    { p: 'Выведи слона к центру: на c4, b5, e2 или d3.', ok: ['f1c4', 'f1b5', 'f1e2', 'f1d3'], g: 'Слон вышел на диагональ. Теперь королю освободилось место.' },
+    { p: 'Спрячь короля: сделай рокировку (король на g1).', ok: ['e1g1'], g: 'Король в безопасности, а ладья вышла в игру!' },
+    { p: 'Выведи второго коня: b1–c3.', ok: ['b1c3'], g: 'Оба коня развиты и защищают центр.' },
+    { p: 'Помоги центру и слону: d2–d3.', ok: ['d2d3'], g: 'Пешка d3 защищает e4 и открывает слона c1.' },
+    { p: 'Выведи последнего слона: на e3, f4 или g5.', ok: ['c1e3', 'c1f4', 'c1g5'], g: 'Все фигуры развиты, ладьи могут соединиться!' }
+  ];
+  var BLACK = ['e7e5', 'b8c6', 'f8e7', 'd7d6', 'g8f6', 'e8g8', 'c8e6'];
+  GK.add({
+    id: 'opening', group: 'think', ic: '🏗️', t: 'Построй дебют',
+    d: 'Сделай правильные первые ходы: центр, кони и слоны, рокировка. Чёрные отвечают.',
+    rules: ['Нажми на свою фигуру, потом на поле, куда она пойдёт.', 'Подсказка сверху говорит, какой ход нужен.', 'Дебют из семи ходов: центр, кони, слоны, рокировка.', 'Фигуры чёрных ходят сами.'],
+    start: function (ctx) {
+      var pos, sel = -1, k = 0, busy = false;
+      function restart() { pos = E.fromFEN('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'); k = 0; sel = -1; busy = false; ctx.S.pos = pos; ctx.S.sel = null; ctx.S.targets = []; ctx.S.last = null; ctx.S.mark = {}; ctx.draw(); prompt(); }
+      function prompt() { ctx.prompt('Ход ' + (k + 1) + ' из ' + STEPS.length + ': <b>' + STEPS[k].p + '</b>'); }
+      function reply() {
+        var legal = E.legal(pos), want = BLACK[k], m = legal.filter(function (x) { return uci(x) === want; })[0];
+        if (m) { pos = E.make(pos, m); ctx.S.pos = pos; ctx.S.last = { f: m.f, t: m.t }; }
+        k++; busy = false; ctx.draw();
+        if (k >= STEPS.length) { ctx.bonus(30, 'Дебют построен! Все фигуры в игре.'); ctx.later(restart, 1800); return; }
+        prompt();
+      }
+      ctx.click = function (i) {
+        if (busy) return; var S = ctx.S, legal = E.legal(pos), v = pos.b[i];
+        if (sel >= 0) {
+          var ms = legal.filter(function (m) { return m.f === sel && m.t === i; });
+          if (ms.length) {
+            var m = ms[0], u = uci(m); sel = -1; S.sel = null; S.targets = [];
+            if (STEPS[k].ok.indexOf(u) >= 0) { pos = E.make(pos, m); S.pos = pos; S.last = { f: m.f, t: m.t }; busy = true; ctx.ok(STEPS[k].g); ctx.draw(); ctx.later(reply, 900); }
+            else { ctx.bad('Так ходить можно, но сейчас нужен другой ход.'); ctx.draw(); }
+            return;
+          }
+        }
+        if (v > 0) { sel = i; S.sel = i; S.targets = legal.filter(function (m) { return m.f === i; }).map(function (m) { return m.t; }); }
+        else { sel = -1; S.sel = null; S.targets = []; }
+        ctx.draw();
+      };
+      restart();
+    }
+  });
+})();
+
+// «Раскрась шахматный мир»: раскраски на экране
+(function () {
+  var GK = window.__gk;
+  var PAL = ['#d7261e', '#f08a00', '#ffc21a', '#9bd66b', '#2f9e44', '#4fc3f7', '#1e66d0', '#8e44ad', '#f48fb1', '#8d5524', '#2b2b2b', '#bdbdbd'];
+  var ST = ' stroke="#222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+  function R(id, tag, attrs, fill) { return '<' + tag + ' data-r="' + id + '" data-d="' + (fill || '#fff') + '" fill="' + (fill || '#fff') + '"' + ST + ' ' + attrs + '/>'; }
+  var SC = {
+    castle: { t: '🏰 Замок', body: function () {
+      return R('sky', 'rect', 'x="0" y="0" width="300" height="260"') + R('sun', 'circle', 'cx="248" cy="46" r="24"') + R('hill', 'path', 'd="M0 210 Q80 170 160 205 T300 195 L300 260 L0 260Z"') +
+        R('towerL', 'rect', 'x="55" y="90" width="45" height="125"') + R('towerR', 'rect', 'x="200" y="90" width="45" height="125"') + R('keep', 'rect', 'x="100" y="110" width="100" height="105"') +
+        R('roofL', 'polygon', 'points="48,90 77,48 107,90"') + R('roofR', 'polygon', 'points="193,90 222,48 252,90"') + R('roofK', 'polygon', 'points="100,110 150,68 200,110"') +
+        R('door', 'path', 'd="M128 215 V172 Q150 145 172 172 V215Z"') + R('winL', 'rect', 'x="68" y="120" width="18" height="28"') + R('winR', 'rect', 'x="214" y="120" width="18" height="28"') + R('winK', 'circle', 'cx="150" cy="132" r="11"') +
+        '<line x1="150" y1="68" x2="150" y2="36"' + ST + '/>' + R('flag', 'polygon', 'points="150,36 184,47 150,58"');
+    } },
+    king: { t: '♚ Король', body: function () {
+      return R('bg', 'rect', 'x="0" y="0" width="300" height="260"') + R('cross', 'path', 'd="M143 14 h14 v10 h10 v14 h-10 v12 h-14 v-12 h-10 v-14 h10 z"') + R('crown', 'path', 'd="M116 92 L118 64 L135 78 L150 58 L165 78 L182 64 L184 92 Z"') +
+        R('collar', 'ellipse', 'cx="150" cy="98" rx="40" ry="9"') + R('body', 'path', 'd="M120 104 Q114 152 94 202 H206 Q186 152 180 104 Z"') + R('base1', 'rect', 'x="84" y="202" width="132" height="18" rx="6"') + R('base2', 'rect', 'x="68" y="220" width="164" height="24" rx="8"');
+    } },
+    pawn: { t: '♟ Пешка', body: function () {
+      return R('bg', 'rect', 'x="0" y="0" width="300" height="260"') + R('head', 'circle', 'cx="130" cy="78" r="30"') + R('collar', 'rect', 'x="102" y="108" width="56" height="13" rx="6"') + R('body', 'path', 'd="M110 121 Q114 166 84 204 H176 Q146 166 150 121 Z"') +
+        R('base1', 'rect', 'x="76" y="204" width="108" height="18" rx="6"') + R('base2', 'rect', 'x="62" y="222" width="136" height="24" rx="8"') + R('arrow', 'path', 'd="M246 96 L276 132 H260 V204 H232 V132 H216 Z"');
+    } },
+    board: { t: '🏁 Доска', body: function () {
+      var h = R('frame', 'rect', 'x="14" y="4" width="272" height="252" rx="10"', '#fff');
+      for (var y = 0; y < 6; y++) for (var x = 0; x < 6; x++) h += R('s' + y + x, 'rect', 'x="' + (30 + x * 40) + '" y="' + (12 + y * 38) + '" width="40" height="38"', (x + y) % 2 ? '#d9d9d9' : '#fff');
+      return h;
+    } }
+  };
+  var ORDER = ['castle', 'king', 'pawn', 'board'];
+  function load() { var o = lsGet('ukc_color', null); return o && typeof o === 'object' ? o : {}; }
+  function page(id) {
+    var o = load(), cur = PAL[0], sc = SC[id], map = o[id] || {};
+    var h = '<div class="ctr-top"><a class="btn alt" href="#games">← Игротека</a></div><h2>🎨 Раскрась шахматный мир</h2><p class="note">Выбери цвет внизу и нажимай на части рисунка. Можно раскрасить замок, короля, пешку со стрелкой или шахматную доску.</p>';
+    h += '<p>' + ORDER.map(function (k) { return '<a class="btn' + (k === id ? '' : ' alt') + '" href="#games/color/' + k + '">' + SC[k].t + '</a>'; }).join(' ') + '</p>';
+    h += '<div style="max-width:520px;margin:8px auto"><svg id="clSvg" viewBox="0 0 300 260" style="width:100%;height:auto;background:#fff;border-radius:14px;border:3px solid #f5b800;touch-action:manipulation" role="img" aria-label="Раскраска">' + sc.body() + '</svg></div>';
+    h += '<div id="clPal" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0">' + PAL.map(function (c, i) { return '<button class="clc" data-c="' + c + '" aria-label="Цвет ' + (i + 1) + '" style="width:44px;height:44px;border-radius:50%;border:4px solid ' + (i === 0 ? '#222' : '#fff') + ';background:' + c + ';box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer"></button>'; }).join('') + '<button class="clc" data-c="" aria-label="Ластик" style="width:44px;height:44px;border-radius:50%;border:4px solid #fff;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer;font-size:20px">🧽</button></div>';
+    h += '<p style="text-align:center"><button class="btn alt" id="clReset">🔄 Начать сначала</button> <button class="btn" id="clSave">💾 Сохранить картинку</button></p>';
+    view.innerHTML = h;
+    var svg = document.getElementById('clSvg');
+    Array.prototype.forEach.call(svg.querySelectorAll('[data-r]'), function (e) { if (map[e.dataset.r]) e.setAttribute('fill', map[e.dataset.r]); });
+    Array.prototype.forEach.call(document.querySelectorAll('.clc'), function (b) { b.onclick = function () { cur = b.dataset.c; Array.prototype.forEach.call(document.querySelectorAll('.clc'), function (x) { x.style.borderColor = '#fff'; }); b.style.borderColor = '#222'; }; });
+    svg.onclick = function (ev) {
+      var e = ev.target.closest ? ev.target.closest('[data-r]') : null; if (!e) return;
+      var c = cur || e.dataset.d; e.setAttribute('fill', c); var o2 = load(); o2[id] = o2[id] || {}; if (cur) o2[id][e.dataset.r] = cur; else delete o2[id][e.dataset.r]; lsSet('ukc_color', o2); if (window.sfx) try { sfx('move'); } catch (x) {}
+    };
+    document.getElementById('clReset').onclick = function () { var o2 = load(); delete o2[id]; lsSet('ukc_color', o2); page(id); };
+    document.getElementById('clSave').onclick = function () {
+      try {
+        var xml = new XMLSerializer().serializeToString(svg), img = new Image();
+        img.onload = function () { var cv = document.createElement('canvas'); cv.width = 900; cv.height = 780; var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, 900, 780); cx.drawImage(img, 0, 0, 900, 780); cv.toBlob(function (bl) { var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'raskraska-' + id + '.png'; document.body.appendChild(a); a.click(); a.remove(); }, 'image/png'); };
+        img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+      } catch (e) {}
+    };
+  }
+  GK.color = function (parts) { var id = parts && parts[2]; page(SC[id] ? id : 'castle'); };
+  GK.colorCard = function () { return '<section class="course"><div class="lgrid"><a class="lcard" href="#games/color"><span class="big">🎨 Раскрась шахматный мир</span><p>Раскраски на экране: замок, король, пешка со стрелкой и шахматная доска. Выбирай цвета и нажимай.</p></a></div></section>'; };
+})();
+
 // «Спаси шахматное королевство»: пять испытаний, собранных из игр Игротеки
 (function () {
   var GK = window.__gk;
@@ -13282,6 +13442,217 @@ GROUPS.forEach(function (g) { g.ids = g.ids.filter(function (id) { return id !==
     if (parts[3] === 'go') return run(i);
     intro(i);
   };
+})();
+
+// «Командные игры для урока»: две команды на одном экране, игры собраны из заданий Игротеки
+(function () {
+  var GK = window.__gk;
+  var COL = ['#d7261e', '#2b2b2b'];
+  var EASY = ['hang', 'safe'], MID = ['eat', 'fork'], HARD = ['mate1', 'guess'];
+  var S = null, iv = null, keyH = null;
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function pool(lv) { return lv === 1 ? EASY : lv === 2 ? MID : HARD; }
+  function cfg() { var c = lsGet('ukc_team', null); if (!c || !c.n || !c.p) c = { n: ['Белые', 'Чёрные'], p: [4, 4] }; return c; }
+  function fmt(ms) { var s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function stopClock() { if (iv) clearInterval(iv); iv = null; }
+  function clock(fn) { stopClock(); var f = function () { var e = document.getElementById('tmClock'); if (!e) return stopClock(); e.textContent = fn(); }; f(); iv = setInterval(f, 250); }
+  function unkey() { if (keyH) document.removeEventListener('keydown', keyH); keyH = null; }
+
+  var st = document.createElement('style');
+  st.textContent = '.tm-bar{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}.tm-chip{flex:1;min-width:130px;padding:8px 12px;border-radius:14px;color:#fff;font-weight:800;border:4px solid transparent;opacity:.6;box-sizing:border-box}' +
+    '.tm-chip.on{opacity:1;border-color:#ffc21a;box-shadow:0 0 0 3px rgba(255,194,26,.35)}.tm-chip b{float:right;font-size:22px}.tm-clock{font-weight:800;font-size:17px;flex:none}' +
+    '.tm-ov{position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(255,255,255,.72);display:flex;gap:10px;align-items:center;padding:10px;z-index:5;border-radius:12px;box-sizing:border-box}' +
+    '.tm-buz{flex:1;height:34%;min-height:64px;font-size:19px;font-weight:800;color:#fff;border:0;border-radius:16px;cursor:pointer}' +
+    '.tm-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:520px;margin:10px auto}.tm-cell{aspect-ratio:1;border:0;border-radius:8px;font-size:18px;font-weight:800;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center}' +
+    '.tm-cell.l1{background:#8fcf8f;color:#134}.tm-cell.l2{background:#f7d764;color:#432}.tm-cell.l3{background:#ee8d70;color:#fff}.tm-cell.own{cursor:default}' +
+    '.tm-tab{width:100%;border-collapse:collapse;margin:10px 0}.tm-tab td,.tm-tab th{border:1px solid #e3d3a8;padding:6px 8px;text-align:center}.tm-in{padding:8px 10px;border:2px solid #ffc21a;border-radius:10px;font-size:16px;width:100%;box-sizing:border-box}' +
+    '.tm-row{display:flex;gap:10px;flex-wrap:wrap}.tm-row>div{flex:1;min-width:150px}';
+  document.head.appendChild(st);
+
+  function chips(extra) {
+    var c = cfg();
+    return '<div class="tm-bar">' + [0, 1].map(function (i) { return '<span class="tm-chip' + (S && S.turn === i ? ' on' : '') + '" style="background:' + COL[i] + '">' + esc(c.n[i]) + '<b>' + (S ? S.sc[i] : 0) + '</b></span>'; }).join('') + '<span class="tm-clock" id="tmClock"></span></div>';
+  }
+  function topLink() { return '<div class="ctr-top"><a class="btn alt" href="#games/team">← Командные игры</a></div>'; }
+  function refreshBar() { var b = view.querySelector('.tm-bar'); if (b) b.outerHTML = chips(); }
+  function who(side) { var c = cfg(); return '<b>' + esc(c.n[side]) + '</b>, игрок № ' + ((S.used[side] % c.p[side]) + 1); }
+
+  // одно задание из Игротеки; cb(win, ошибок)
+  function task(gid, lv, goal, lives, cb) {
+    clearTimers(); unkey();
+    var g = GK.byId(gid); if (!g) { cb(true, 0); return; }
+    GK.playQuest(g, { goal: goal, lives: lives, level: lv, done: function (win, ok, bad) { clearTimers(); cb(win, bad); } });
+    view.insertAdjacentHTML('afterbegin', chips());
+  }
+
+  function endScreen(title, extra) {
+    stopClock(); unkey(); var c = cfg(), a = S.sc[0], b = S.sc[1], w = a > b ? 0 : b > a ? 1 : -1;
+    if (w < 0 && S.tie != null) w = S.tie;
+    view.innerHTML = topLink() + '<div class="ctr-res"><h2>' + esc(title) + '</h2><p class="gk-big">' + (w < 0 ? '🤝' : '🏆') + '</p><p class="ctr-big">' + esc(c.n[0]) + ' ' + a + ' : ' + b + ' ' + esc(c.n[1]) + '</p><p><b>' + (w < 0 ? 'Ничья! Обе команды молодцы!' : 'Победила команда «' + esc(c.n[w]) + '»! Поздравляем!') + '</b></p>' + (extra || '') +
+      '<p><a class="btn" href="#games/team/' + S.g + '">Ещё раз</a> <a class="btn alt" href="#games/team">Командные игры</a></p></div>';
+    sfx('good');
+  }
+
+  /* ---------- 1. Эстафета ---------- */
+  var STAGES = [
+    { gid: 'hang', lv: 1, t: 'Кто висит?' }, { gid: 'safe', lv: 1, t: 'Безопасный ход' }, { gid: 'eat', lv: 2, t: 'Съешь незащищённую' }, { gid: 'fork', lv: 2, t: 'Вилка' }, { gid: 'mate1', lv: 2, t: 'Мат в один ход' }
+  ];
+  function adj(side, k) { var r = S.res[side][k]; return r ? r.ms + 5000 * r.bad : 0; }
+  function relayTable() {
+    var c = cfg(), h = '<table class="tm-tab"><tr><th>' + (S.g === 'champ' ? 'Раунд' : 'Этап') + '</th><th>' + esc(c.n[0]) + '</th><th>' + esc(c.n[1]) + '</th></tr>';
+    for (var k = 0; k < S.stages.length; k++) {
+      var a = S.res[0][k], b = S.res[1][k]; if (!a && !b) break;
+      function cell(r, side) { return r ? fmt(r.ms) + (r.bad ? ' <small>(+' + r.bad + ' ош.)</small>' : '') + (S.res[1 - side][k] && adj(side, k) < adj(1 - side, k) ? ' ⭐' : '') : '…'; }
+      h += '<tr><td>' + (k + 1) + '. ' + esc(S.stages[k].t) + '</td><td>' + cell(a, 0) + '</td><td>' + cell(b, 1) + '</td></tr>';
+    }
+    return h + '</table><p class="note">Каждая ошибка добавляет к времени 5 секунд. Быстрее на этапе — ⭐ и очко.</p>';
+  }
+  var CHAMP = [{ gid: 'hang', lv: 1, t: 'Кто висит?' }, { gid: 'safe', lv: 1, t: 'Безопасный ход' }, { gid: 'eat', lv: 2, t: 'Съешь незащищённую' }, { gid: 'fork', lv: 2, t: 'Вилка' }, { gid: 'guess', lv: 2, t: 'Угадай ход' }, { gid: 'mate1', lv: 2, t: 'Мат в один ход' }, { gid: 'mate1', lv: 3, t: 'Финал: мат в один ход' }];
+  function relayStart() { S = { g: 'relay', stages: STAGES, pw: 1, title: 'Эстафета окончена!', stage: 0, turn: 0, sc: [0, 0], res: [[], []], used: [0, 0] }; relayStep(); }
+  function champStart() { S = { g: 'champ', stages: CHAMP, pw: 2, title: 'Турнир чемпионов окончен!', stage: 0, turn: 0, sc: [0, 0], res: [[], []], used: [0, 0] }; relayStep(); }
+  function relayStep() {
+    stopClock();
+    if (S.stage >= S.stages.length) {
+      var t0 = 0, t1 = 0; for (var k = 0; k < S.stages.length; k++) { t0 += adj(0, k); t1 += adj(1, k); }
+      S.tie = t0 < t1 ? 0 : t1 < t0 ? 1 : null;
+      return endScreen(S.title, relayTable() + '<p>Общее время с ошибками: <b>' + fmt(t0) + '</b> и <b>' + fmt(t1) + '</b>.' + (S.sc[0] === S.sc[1] ? ' Очков поровну, победу определило общее время.' : '') + '</p>');
+    }
+    var st = S.stages[S.stage], side = S.turn;
+    view.innerHTML = topLink() + chips() + '<div class="ctr-res"><h2>' + (S.g === 'champ' ? 'Раунд ' : 'Этап ') + (S.stage + 1) + ' из ' + S.stages.length + ': ' + esc(st.t) + '</h2><p>К экрану выходит ' + who(side) + '.</p><p><button class="btn" id="tmGo">▶ Старт</button></p></div>' + relayTable();
+    document.getElementById('tmGo').onclick = function () {
+      var t0 = Date.now(), stage = S.stage;
+      task(st.gid, st.lv, 1, 99, function (win, bad) {
+        S.res[side][stage] = { ms: Date.now() - t0, bad: bad }; S.used[side]++;
+        if (side === 0) S.turn = 1;
+        else { var a = adj(0, stage), b = adj(1, stage); if (a <= b) S.sc[0] += S.pw; if (b <= a) S.sc[1] += S.pw; S.turn = 0; S.stage++; }
+        sfx('good'); relayStep();
+      });
+      clock(function () { return '⏱ ' + fmt(Date.now() - t0); });
+    };
+  }
+
+  /* ---------- 2. Кто быстрее ---------- */
+  var ROUNDS = 10;
+  function buzzStart() { S = { g: 'buzz', round: 0, turn: -1, sc: [0, 0], used: [0, 0] }; buzzRound(); }
+  function buzzRound() {
+    if (S.round >= ROUNDS) return endScreen('Игра окончена!');
+    var lv = S.round < 3 ? 1 : S.round < 7 ? 2 : 3, c = cfg(); S.turn = -1; S.buzzed = -1;
+    task(pick(pool(lv)), lv, 1, 1, function (win) { var b = S.buzzed; if (b < 0) b = 0; if (win) S.sc[b]++; else S.sc[1 - b]++; S.round++; buzzRound(); });
+    clock(function () { return 'Раунд ' + (S.round + 1) + ' из ' + ROUNDS; });
+    var bb = view.querySelector('.boardbox'); if (!bb) return;
+    bb.style.position = 'relative';
+    bb.insertAdjacentHTML('beforeend', '<div class="tm-ov" id="tmOv">' + [0, 1].map(function (i) { return '<button class="tm-buz" data-s="' + i + '" style="background:' + COL[i] + '">' + esc(c.n[i]) + ' отвечает<br><small>(клавиша ' + (i ? 'P' : 'Q') + ')</small></button>'; }).join('') + '</div>');
+    function buzz(side) { var ov = document.getElementById('tmOv'); if (!ov) return; ov.remove(); unkey(); S.buzzed = side; S.turn = side; refreshBar(); clock(function () { return 'Отвечает «' + c.n[side] + '»'; }); sfx('move'); }
+    Array.prototype.forEach.call(bb.querySelectorAll('.tm-buz'), function (b) { b.onclick = function () { buzz(+b.dataset.s); }; });
+    keyH = function (e) { var k = (e.key || '').toLowerCase(); if (k === 'q' || k === 'й') buzz(0); else if (k === 'p' || k === 'з') buzz(1); };
+    document.addEventListener('keydown', keyH);
+  }
+
+  /* ---------- 3. Захват территории ---------- */
+  function cellLv(i) { var x = i & 7, y = i >> 3, d = Math.min(x, 7 - x, y, 7 - y); return d === 0 ? 1 : d <= 1 ? 2 : 3; }
+  function capStart() { var o = []; for (var i = 0; i < 64; i++) o.push(-1); S = { g: 'cap', own: o, turn: 0, sc: [0, 0], att: 0, used: [0, 0] }; capView(''); }
+  function capView(msg) {
+    stopClock(); unkey();
+    var h = topLink() + chips() + '<p class="note">' + (msg ? '<b>' + msg + '</b> ' : '') + 'Ход: ' + who(S.turn) + '. Выберите клетку: <b style="color:#3a8a3a">зелёные</b> — лёгкие, <b style="color:#b58900">жёлтые</b> — средние, <b style="color:#d7261e">красные</b> — трудные (если решите, получите ещё одну клетку рядом). Ходов: ' + S.att + ' из 28.</p><div class="tm-grid">';
+    for (var i = 0; i < 64; i++) {
+      if (S.own[i] >= 0) h += '<span class="tm-cell own" style="background:' + COL[S.own[i]] + '">♟</span>';
+      else h += '<button class="tm-cell l' + cellLv(i) + '" data-i="' + i + '" aria-label="Клетка ' + 'abcdefgh'[i & 7] + (8 - (i >> 3)) + '">' + 'abcdefgh'[i & 7] + (8 - (i >> 3)) + '</button>';
+    }
+    h += '</div><p><button class="btn alt" id="tmEnd">Закончить игру</button></p>';
+    view.innerHTML = h;
+    document.getElementById('tmEnd').onclick = function () { endScreen('Захват территории окончен!'); };
+    Array.prototype.forEach.call(view.querySelectorAll('button.tm-cell'), function (b) {
+      b.onclick = function () {
+        var i = +b.dataset.i, lv = cellLv(i), side = S.turn;
+        task(pick(pool(lv)), lv, 1, 1, function (win) {
+          var msg = 'Не получилось, клетка остаётся свободной.';
+          if (win) {
+            S.own[i] = side; S.sc[side]++; msg = 'Клетка захвачена!';
+            if (lv === 3) { var x = i & 7, y = i >> 3, nb = []; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var nx = x + d[0], ny = y + d[1]; if (nx >= 0 && nx < 8 && ny >= 0 && ny < 8 && S.own[ny * 8 + nx] < 0) nb.push(ny * 8 + nx); }); if (nb.length) { var j = pick(nb); S.own[j] = side; S.sc[side]++; msg = 'Трудная клетка! Захвачены две клетки!'; } }
+          }
+          S.used[side]++; S.att++; S.turn = 1 - side;
+          if (S.att >= 28 || S.own.every(function (v) { return v >= 0; })) return endScreen('Захват территории окончен!');
+          capView(msg);
+        });
+      };
+    });
+  }
+
+  /* ---------- 4. Командный марафон ---------- */
+  function marStart(min) { S = { g: 'mar', turn: 0, sc: [0, 0], used: [0, 0], min: min, end: Date.now() + min * 60000 }; marPick(''); }
+  function marPick(msg) {
+    unkey();
+    if (Date.now() >= S.end) return endScreen('Время вышло!');
+    view.innerHTML = topLink() + chips() + '<div class="ctr-res"><h2>' + (msg ? esc(msg) : 'Выбирайте задание') + '</h2><p>Отвечает ' + who(S.turn) + '.</p><p><button class="btn" data-p="1">1 балл · лёгкое</button> <button class="btn" data-p="3">3 балла · среднее</button> <button class="btn" data-p="5">5 баллов · сложное</button></p></div>';
+    clock(function () { return '⏱ осталось ' + fmt(S.end - Date.now()); });
+    Array.prototype.forEach.call(view.querySelectorAll('[data-p]'), function (b) {
+      b.onclick = function () {
+        var p = +b.dataset.p, lv = p === 1 ? 1 : p === 3 ? 2 : 3, side = S.turn;
+        task(pick(pool(lv)), lv, 1, 1, function (win) {
+          if (win) S.sc[side] += p; S.used[side]++; S.turn = 1 - side;
+          marPick(win ? 'Верно! +' + p : 'Не получилось.');
+        });
+        clock(function () { return '⏱ осталось ' + fmt(S.end - Date.now()); });
+      };
+    });
+  }
+
+  /* ---------- Аукцион ---------- */
+  var AROUNDS = 8;
+  function aucStart() { S = { g: 'auc', turn: -1, sc: [100, 100], used: [0, 0], round: 0, last: 1 }; aucBid(''); }
+  function aucBid(msg) {
+    stopClock(); unkey();
+    if (S.round >= AROUNDS || (S.sc[0] <= 0 && S.sc[1] <= 0)) return endScreen('Аукцион окончен!');
+    var c = cfg(), lv = S.round < 3 ? 1 : S.round < 6 ? 2 : 3, nm = ['лёгкая', 'средняя', 'трудная'][lv - 1];
+    var h = topLink() + chips() + '<div class="ctr-res"><h2>' + (msg ? esc(msg) + ' ' : '') + 'Лот ' + (S.round + 1) + ' из ' + AROUNDS + '</h2><p>Задача: <b>' + nm + '</b>. Сколько монет вы готовы поставить на её решение? Кто поставит больше, тот и решает. Верно — монеты удваиваются, ошибка — ставка сгорает.</p><div class="tm-row">';
+    [0, 1].forEach(function (i) { h += '<div><b>' + esc(c.n[i]) + '</b><br><small>монет: ' + S.sc[i] + '</small><br>' + (S.sc[i] > 0 ? '<input type="number" class="tm-in" id="tmB' + i + '" min="1" max="' + S.sc[i] + '" value="' + Math.min(10, S.sc[i]) + '">' : '<small>монет нет</small>') + '</div>'; });
+    h += '</div><p><button class="btn" id="tmDone">🔨 Торги закрыты</button></p><p class="note">Ставьте честно: договоритесь в команде. Реальные деньги не используются, это игровые монеты.</p></div>';
+    view.innerHTML = h;
+    document.getElementById('tmDone').onclick = function () {
+      var b = [0, 1].map(function (i) { var e = document.getElementById('tmB' + i); return e ? Math.max(1, Math.min(S.sc[i], Math.floor(+e.value) || 1)) : 0; });
+      var w = b[0] > b[1] ? 0 : b[1] > b[0] ? 1 : 1 - S.last, bid = b[w];
+      S.turn = w; S.last = w;
+      task(pick(pool(lv)), lv, 1, 1, function (win) {
+        S.used[w]++; S.round++;
+        if (win) S.sc[w] += bid; else S.sc[w] -= bid;
+        S.turn = -1; aucBid(win ? 'Верно! «' + c.n[w] + '» получает +' + bid + '.' : 'Ошибка. Ставка ' + bid + ' сгорела.');
+      });
+      clock(function () { return 'Ставка: ' + bid; });
+    };
+  }
+
+  /* ---------- страницы ---------- */
+  var DEFS = {
+    champ: { ic: '🏆', t: 'Турнир чемпионов', d: 'Белые против чёрных: семь раундов разных заданий. За выигранный раунд 2 очка. В конце определяется чемпион.',
+      rules: ['Семь раундов, задания разные: от «Кто висит?» до финального мата.', 'В каждом раунде к экрану выходит новый игрок. Сначала играет одна команда, потом другая.', 'Быстрее и с меньшим числом ошибок — выиграл раунд и получил 2 очка (при равенстве по очку каждой).', 'Каждая ошибка добавляет 5 секунд. Чемпионом становится команда с большим числом очков.'], run: champStart },
+    relay: { ic: '🏃', t: 'Эстафета', d: 'Пять этапов, у каждого этапа своё задание. Команды выходят по очереди, выигрывает та, что быстрее и с меньшим числом ошибок.',
+      rules: ['На каждом этапе к экрану выходит новый игрок команды.', 'Сначала играет первая команда, потом вторая. Задания одного типа, но позиции разные.', 'Время считается от нажатия «Старт» до верного решения.', 'Каждая ошибка добавляет 5 секунд. Быстрее на этапе — очко и ⭐.'], run: relayStart },
+    buzz: { ic: '⚡', t: 'Кто быстрее', d: 'Одна задача для обеих команд. Кто первым нажал свою кнопку, тот и отвечает. Верно — очко ему, ошибка — очко соперникам.',
+      rules: ['Десять раундов, задачи от лёгких к трудным.', 'Покажется позиция. Кто первым нажмёт свою кнопку (или клавишу Q и P), тот отвечает.', 'У отвечающей команды одна попытка.', 'Верно — очко ей. Ошибка — очко другой команде.'], run: buzzStart },
+    cap: { ic: '🗺️', t: 'Захват территории', d: 'Поле 8×8. Решил задачу и закрасил клетку своим цветом. Трудные клетки в центре дают сразу две.',
+      rules: ['Команды ходят по очереди и выбирают любую свободную клетку.', 'Чем ближе к центру клетка, тем труднее задача.', 'Решили — клетка ваша. Ошиблись — клетка остаётся свободной, ход переходит.', 'Игра идёт 28 ходов или пока поле не заполнится. Побеждает команда с большей территорией.'], run: capStart },
+    mar: { ic: '🏁', t: 'Командный марафон', d: 'Решайте задачи на время. Лёгкая даёт 1 балл, средняя 3, сложная 5. Команда сама выбирает, что брать.',
+      rules: ['Команды отвечают по очереди, каждый раз выходит новый игрок.', 'Перед ходом выберите сложность: 1, 3 или 5 баллов.', 'Верно — баллы команде. Ошибка — ноль.', 'Когда время выйдет, задачу в работе можно закончить. Побеждает команда с большим счётом.'], run: marStart, mins: [5, 10, 15] },
+    auc: { ic: '🔨', t: 'Аукцион', d: 'У каждой команды 100 монет. Ставьте монеты на решение задачи: верно — выигрыш, ошибка — ставка сгорает.',
+      rules: ['У каждой команды 100 игровых монет. Реальные деньги не используются.', 'Восемь лотов, задачи от лёгких к трудным.', 'Команды тайно договариваются и называют ставку. Кто поставил больше, решает задачу.', 'Решили верно — получаете ставку сверху. Ошиблись — ставка сгорает. Побеждает команда с большим числом монет.'], run: aucStart }
+  };
+  function hub() {
+    var c = cfg(), h = '<div class="ctr-top"><a class="btn alt" href="#games">← Игротека</a></div><h2>👥 Командные игры для урока</h2><p class="note">Разделите детей на две команды. Играйте на одном экране или на проекторе: сайт ведёт очередь, время и счёт.</p>';
+    h += '<section class="course"><div class="tm-row">' + [0, 1].map(function (i) { return '<div><label><b>Команда ' + (i + 1) + '</b></label><input class="tm-in" id="tmN' + i + '" value="' + esc(c.n[i]) + '" maxlength="20" style="border-color:' + COL[i] + '"><label class="note">Игроков: <input type="number" min="1" max="10" id="tmP' + i + '" value="' + c.p[i] + '" style="width:60px"></label></div>'; }).join('') + '</div></section>';
+    h += '<div class="lgrid">' + Object.keys(DEFS).map(function (k) { var d = DEFS[k]; return '<a class="lcard" href="#games/team/' + k + '"><span class="big">' + d.ic + ' ' + esc(d.t) + '</span><p>' + esc(d.d) + '</p></a>'; }).join('') + '</div>';
+    view.innerHTML = h;
+    function save() { var o = { n: [document.getElementById('tmN0').value.trim() || 'Команда 1', document.getElementById('tmN1').value.trim() || 'Команда 2'], p: [Math.max(1, Math.min(10, +document.getElementById('tmP0').value || 4)), Math.max(1, Math.min(10, +document.getElementById('tmP1').value || 4))] }; lsSet('ukc_team', o); }
+    ['tmN0', 'tmN1', 'tmP0', 'tmP1'].forEach(function (id) { document.getElementById(id).oninput = save; });
+  }
+  function rules(k) {
+    var d = DEFS[k], h = topLink() + '<h2>' + d.ic + ' ' + esc(d.t) + '</h2><p>' + esc(d.d) + '</p><div class="gk-rules"><h3>Правила</h3><ul>' + d.rules.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></div>';
+    h += d.mins ? '<p><b>Время игры:</b> ' + d.mins.map(function (m) { return '<button class="btn" data-m="' + m + '">' + m + ' мин</button>'; }).join(' ') + '</p>' : '<p><button class="btn" id="tmStart">▶ Начать игру</button></p>';
+    view.innerHTML = h;
+    var go = document.getElementById('tmStart'); if (go) go.onclick = function () { d.run(); };
+    Array.prototype.forEach.call(view.querySelectorAll('[data-m]'), function (b) { b.onclick = function () { d.run(+b.dataset.m); }; });
+  }
+  GK.team = function (parts) { stopClock(); unkey(); var k = parts && parts[2]; if (k && DEFS[k]) return rules(k); hub(); };
+  GK.teamCard = function () { return '<section class="course"><div class="lgrid"><a class="lcard" href="#games/team"><span class="big">👥 Командные игры для урока</span><p>Две команды на одном экране: эстафета, кто быстрее, захват территории, марафон. Для занятия с тренером.</p></a></div></section>'; };
 })();
 
 // «Ежедневная задача»: одна новая задача в день, серия дней подряд, значки
