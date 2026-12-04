@@ -970,14 +970,14 @@ body.y2 #prof { display: none; }
 .ctr-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2e9e4f,#f2b705);transition:width .1s linear}
 .ctr-stat{display:flex;gap:14px;flex-wrap:wrap;font-size:18px;margin:4px 0}
 .ctr-stat .ok{color:#2e7d32}.ctr-stat .no{color:#c62828}
-.ctr-prompt{font-size:24px;margin:8px 0}.ctr-prompt b{font-size:34px;color:#d6246e}
+.ctr-prompt{font-size:24px;margin:8px 0}.ctr-prompt b{font-size:34px;color:#d6246e}@media(max-width:700px){.cols:has(#gkX .gp-opts){display:flex;flex-direction:column}.cols:has(#gkX .gp-opts) .colT,.cols:has(#gkX .gp-opts) .colB{display:contents}.cols:has(#gkX .gp-opts) .colT>*{order:1}.cols:has(#gkX .gp-opts) .colB>*{order:4}.cols:has(#gkX .gp-opts) .colB>.boardbox{order:2}.cols:has(#gkX .gp-opts) .colT>#gkX{order:3}#gkX [data-cat]{font-size:13px;padding:5px 9px;min-width:0;border-width:2px}#gkX .gp-opts{gap:6px;margin:4px 0}#opHint,#odHint{font-size:13px;padding:5px 12px}.ctr-prompt{font-size:18px;margin:4px 0}.ctr-prompt b{font-size:22px}}
 .boardbox{position:relative}
 .ctr-obj{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:5;line-height:1}
 .ctr-obj .oi{font-size:1em;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 .ctr-obj .ol{font:800 .38em/1 system-ui,sans-serif;background:#222;color:#fff;border-radius:6px;padding:2px 5px;margin-top:2px}
 .ctr-obj.landed{animation:ctrpop .5s}.ctr-obj.gone{opacity:0;transition:opacity .3s}
 @keyframes ctrpop{50%{transform:scale(1.3)}}
-.ctr-res{text-align:center;padding:24px 0}.ctr-big{font-size:64px;margin:8px 0}
+.gk-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}.gk-btns .btn{margin:0;white-space:nowrap}.ctr-res{text-align:center;padding:24px 0}.ctr-big{font-size:64px;margin:8px 0}
 .gk-big{font-size:42px;margin:6px 0;color:#d9a300;letter-spacing:4px}.gk-big small{font-size:18px;color:#888}
 .gk-rules{background:#fff8e6;border-radius:14px;padding:6px 16px;margin:12px 0}.gk-rules h3{margin:8px 0}.gk-rules li{margin:4px 0}
 .gk-tbl{display:grid;gap:6px;margin:12px 0}.gk-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:6px;align-items:center;padding:8px 12px;background:#fff;border-radius:12px;text-decoration:none;color:inherit;box-shadow:0 1px 4px rgba(0,0,0,.08)}
@@ -11375,7 +11375,7 @@ L.slides=slides;
         (sNow > sPrev ? '<p><b>⭐ Новая награда: ' + starStr(sNow) + ' за ' + min + ' мин!</b></p>' : '') +
         '<p>' + (rec ? '<b>🎉 Новый личный рекорд: ' + pts + '!</b>' : 'Твой личный рекорд: <b>' + prev + '</b> очков.') + '</p>' +
         '<p class="note">Звёзды: 1★ — от ' + thrOf(g, min)[0] + ' очков, 2★ — от ' + thrOf(g, min)[1] + ', 3★ — от ' + thrOf(g, min)[2] + ' (за ' + min + ' мин).</p>' +
-        '<p><a class="btn" href="#games/' + g.id + '" id="gkAgain">Ещё раз</a> <a class="btn alt" href="#games">В Игротеку</a> <a class="btn alt" href="#games/awards">Мои награды</a></p></div>';
+        '<div class="gk-btns"><a class="btn" href="#games/' + g.id + '" id="gkAgain">Ещё раз</a> <a class="btn alt" href="#games">В Игротеку</a> <a class="btn alt" href="#games/awards">Мои награды</a></div></div>';
       document.getElementById('gkAgain').onclick = function (e) { e.preventDefault(); play(g, min); };
     }
     function tick() { if (over) return; t -= 100; hud(); if (t <= 0) { t = 0; hud(); return end(); } later(tick, 100); }
@@ -13393,6 +13393,7 @@ GROUPS.forEach(function (g) { g.ids = g.ids.filter(function (id) { return id !==
         ctx.S.pos = r.pos; ctx.S.last = r.last; ctx.S.flip = false; ctx.S.sel = null; ctx.S.targets = []; ctx.S.mark = {}; ctx.draw();
         ctx.prompt('Какой это дебют?');
         var box = ctx.extra(chooser('<div class="gp-opts">' + opts.map(function (x, j) { return '<button class="btn gp-opt" data-j="' + j + '" style="min-width:220px">' + x.n + '</button>'; }).join('') + '</div><p style="text-align:center"><button class="btn alt" id="odHint">💡 Подсказка</button></p>'));
+       
         bindChooser(box, function () { ctx.later(next, 50); });
         ctx.msg('Выбери название.');
         ctx.click = function () {};
