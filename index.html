@@ -10213,7 +10213,21 @@ if (typeof module !== 'undefined') module.exports = Eng;
   /* ---------- Stockfish: сильный движок, грузится при первом использовании ---------- */
   var SF = (function () {
     var BASE = 'https://unpkg.com/stockfish@17.1.0/src/', JS = 'stockfish-17.1-lite-single-03e3232.js', WASM = 'stockfish-17.1-lite-single-03e3232.wasm';
-    var w = null, state = 'idle', loadP = null, queue = [], cur = null, uciOk = false;
+    /* старые компьютеры (Windows 7 и старше, мало памяти, нет WebAssembly SIMD): лёгкий Stockfish 10 (0,4 МБ, без нейросети);
+       если и он не подходит или в адресе есть ?lite — встроенный движок */
+    var NOWASM = false, OLDPC = (function () {
+      try {
+        if (/[?&]lite\b/.test(location.search)) { NOWASM = true; return true; }
+        if (typeof WebAssembly !== 'object' || !WebAssembly.validate) { NOWASM = true; return true; }
+        var ua = navigator.userAgent || '';
+        if (/Windows NT (5|6\.0|6\.1)/.test(ua)) return true;
+        if (navigator.deviceMemory && navigator.deviceMemory <= 2) return true;
+        if (!WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]))) return true;
+      } catch (e) { NOWASM = true; return true; }
+      return false;
+    })();
+    if (OLDPC && !NOWASM) { BASE = 'https://cdn.jsdelivr.net/npm/stockfish@10.0.2/src/'; JS = 'stockfish.js'; WASM = 'stockfish.wasm'; }
+    var w = null, state = NOWASM ? 'fail' : 'idle', loadP = null, queue = [], cur = null, uciOk = false;
     function parse(line, job) {
       if (line.indexOf('info') === 0 && line.indexOf(' pv ') > 0) {
         var m = line.match(/multipv (\d+)/), k = m ? +m[1] : 1, sc = line.match(/score (cp|mate) (-?\d+)/), pv = line.match(/ pv (.+)$/), d = line.match(/depth (\d+)/);
@@ -10227,9 +10241,13 @@ if (typeof module !== 'undefined') module.exports = Eng;
       cur = queue.shift();
       var j = cur; j.lines = [];
       w.postMessage('setoption name MultiPV value ' + (j.multipv || 1));
-      w.postMessage('setoption name Skill Level value ' + (j.skill != null ? j.skill : 20));
-      if (j.elo) { w.postMessage('setoption name UCI_LimitStrength value true'); w.postMessage('setoption name UCI_Elo value ' + j.elo); }
-      else w.postMessage('setoption name UCI_LimitStrength value false');
+      if (OLDPC && j.elo) { /* в Stockfish 10 нет UCI_Elo: переводим рейтинг в уровень Skill Level */
+        w.postMessage('setoption name Skill Level value ' + Math.max(0, Math.min(20, Math.round((j.elo - 1100) / 70))));
+      } else {
+        w.postMessage('setoption name Skill Level value ' + (j.skill != null ? j.skill : 20));
+        if (j.elo) { w.postMessage('setoption name UCI_LimitStrength value true'); w.postMessage('setoption name UCI_Elo value ' + j.elo); }
+        else w.postMessage('setoption name UCI_LimitStrength value false');
+      }
       w.postMessage('position fen ' + j.fen);
       w.postMessage('go ' + (j.depth ? 'depth ' + j.depth : '') + (j.ms ? ' movetime ' + j.ms : ''));
     }
@@ -10254,7 +10272,7 @@ if (typeof module !== 'undefined') module.exports = Eng;
         loadP.res = res; state = 'loading';
         var to = setTimeout(function () { if (state !== 'ready') { state = 'fail'; try { w && w.terminate(); } catch (e) {} res(false); } }, 40000);
         var origRes = res; loadP.res = function (v) { clearTimeout(to); origRes(v); };
-        var BASES = [BASE, 'https://cdn.jsdelivr.net/npm/stockfish@17.1.0/src/'], usedBase = BASE;
+        var BASES = OLDPC ? [BASE, 'https://unpkg.com/stockfish@10.0.2/src/'] : [BASE, 'https://cdn.jsdelivr.net/npm/stockfish@17.1.0/src/'], usedBase = BASE;
         function tryFetch(i) { return fetch(BASES[i] + JS).then(function (r) { if (!r.ok) throw new Error('http'); usedBase = BASES[i]; return r.text(); }).catch(function (e) { if (i + 1 < BASES.length) return tryFetch(i + 1); throw e; }); }
         tryFetch(0).then(function (txt) {
           var url = URL.createObjectURL(new Blob([txt], { type: 'text/javascript' })) + '#' + usedBase + WASM;
