@@ -10221,7 +10221,7 @@ if (typeof module !== 'undefined') module.exports = Eng;
         if (/[?&]lite\b/.test(location.search)) { NOWASM = true; return true; }
         if (typeof WebAssembly !== 'object' || !WebAssembly.validate) { NOWASM = true; return true; }
         var ua = navigator.userAgent || '';
-        if (/Windows NT (5|6\.0|6\.1)/.test(ua) && !/[?&]sf\b/.test(location.search)) { NOWASM = true; return true; }
+        if (/Windows NT (5|6\.0|6\.1)/.test(ua) && /YaBrowser|Yowser/.test(ua) && !/[?&]sf\b/.test(location.search)) { NOWASM = true; return true; } /* старый Яндекс.Браузер падает со Stockfish: там встроенный движок */
         if (/Windows NT (5|6\.0|6\.1)/.test(ua)) return true;
         if (navigator.deviceMemory && navigator.deviceMemory <= 2) return true;
         if (!WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]))) return true;
