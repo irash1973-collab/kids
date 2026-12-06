@@ -332,6 +332,7 @@ body { background: linear-gradient(180deg, #a9ddff 0%, #d9f1ff 34%, #fff6d6 100%
 .wrap { position: relative; z-index: 1; }
 #sky { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 #sky span { position: absolute; color: rgba(255, 255, 255, .75); line-height: 1; animation: drift linear infinite; will-change: transform; }
+@media (hover: none) and (pointer: coarse) { body { background-attachment: scroll; } #sky { display: none; } } /* iPad/планшеты: фиксированный фон и плавающие облака заставляли страницу дрожать */
 @keyframes drift { from { transform: translateY(110vh) rotate(0deg); } to { transform: translateY(-20vh) rotate(360deg); } }
 .top { background: #fff; border-radius: 28px; padding: 10px 16px; box-shadow: 0 6px 0 rgba(215, 38, 30, .25); border: 3px solid #fff; }
 .brand { font-size: 24px; }
@@ -521,7 +522,7 @@ body { padding-bottom: 96px; }
 .fc i::after { content: ''; position: absolute; width: 45%; height: 45%; background: #111; border-radius: 50%; left: 35%; top: 35%; }
 .fc b { width: 40%; height: 6px; border-bottom: 2.5px solid #e0343b; border-radius: 0 0 20px 20px; flex-basis: 100%; margin: 1px auto 0; max-width: 40%; }
 @keyframes blink { 0%, 92%, 100% { transform: translateX(-50%) scaleY(1); } 95% { transform: translateX(-50%) scaleY(.1); } }
-.pcs.bob { animation: bobpc 2.4s ease-in-out infinite; transform-origin: 50% 90%; }
+.pcs.bob { animation: none; transform-origin: 50% 90%; } /* покачивание фигур убрано: на планшетах доска дрожала */
 @keyframes bobpc { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-3%) rotate(1.5deg); } }
 .pcs.mvpc.bob { animation: slidepc .6s cubic-bezier(.3, .7, .3, 1); }
 @media (prefers-reduced-motion: reduce) { .pcs.bob, .fc { animation: none; } }
@@ -565,6 +566,8 @@ body { padding-bottom: 96px; }
   .cols { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 22px; align-items: start; }
   .colB { position: sticky; top: 6px; }
   .cols .boardbox { width: var(--bwu, clamp(320px, calc(100vh - 90px), 760px)); }
+  @supports (height: 100svh) { .cols .boardbox { width: var(--bwu, clamp(320px, calc(100svh - 90px), 760px)); } }
+  @media (hover: none) { .colB { position: static; } .boardbox { touch-action: manipulation; } }
   .colT .bsize { justify-content: flex-start; margin: 14px 0 0; }
   .wrap:has(.cols) { max-width: min(1360px, 98vw); }
   .colT .snav { position: static; background: none; justify-content: flex-start; padding: 10px 0; }
@@ -1584,6 +1587,23 @@ body.home .hero p.motto { max-width: 37%; }
   <p class="site-link">© 2026 Ирана Топчиева, UpGrade Chess Club. Тексты уроков, задачи, позиции и мультфильмы защищены авторским правом; копировать и использовать их без письменного разрешения автора нельзя.<br>Фигуры: Colin M. L. Burnett, CC BY-SA 3.0. Это детский раздел <a href="https://www.upgradechessclub.com">UpGrade Chess Club</a>. Бесплатно.</p>
 </div>
 
+<script>
+/* защита от вылетов (старые Windows/Яндекс): если страница прошлый раз упала, отключаем голос браузера */
+(function () {
+  try {
+    var q = location.search, ls = window.localStorage, ss = window.sessionStorage;
+    if (/[?&]nosafe\b/.test(q)) { ls.removeItem('ukc_safe'); }
+    if (/[?&]safe\b/.test(q)) ls.setItem('ukc_safe', '1');
+    if (ss.getItem('ukc_alive') === '1') ls.setItem('ukc_safe', '1');
+    ss.setItem('ukc_alive', '1');
+    window.addEventListener('pagehide', function () { try { ss.removeItem('ukc_alive'); } catch (e) {} });
+    if (ls.getItem('ukc_safe') === '1') {
+      window.__SAFE = true;
+      try { Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true }); } catch (e) {}
+    }
+  } catch (e) {}
+})();
+</script>
 <script>
 var Eng = (function () {
   var P = 1, N = 2, B = 3, R = 4, Q = 5, K = 6;
@@ -10242,7 +10262,8 @@ if (typeof module !== 'undefined') module.exports = Eng;
         if (/[?&]lite\b/.test(location.search)) { NOWASM = true; return true; }
         if (typeof WebAssembly !== 'object' || !WebAssembly.validate) { NOWASM = true; return true; }
         var ua = navigator.userAgent || '';
-        if (/Windows NT (5|6\.0|6\.1)/.test(ua) && /YaBrowser|Yowser/.test(ua) && !/[?&]sf\b/.test(location.search)) { NOWASM = true; return true; } /* старый Яндекс.Браузер падает со Stockfish: там встроенный движок */
+        try { if (/[?&]lite\b/.test(location.search)) localStorage.setItem('ukc_lite', '1'); if (/[?&]nolite\b/.test(location.search)) localStorage.removeItem('ukc_lite'); if (localStorage.getItem('ukc_lite') === '1') { NOWASM = true; return true; } } catch (e) {}
+        if (/Windows NT (5|6\.0|6\.1)/.test(ua) && /YaBrowser|Yowser|Chrome|OPR/.test(ua) && !/[?&]sf\b/.test(location.search)) { NOWASM = true; return true; } /* старые Windows + Chromium-браузеры (Яндекс, Chrome, Opera) падают со Stockfish: встроенный движок */ /* старый Яндекс.Браузер падает со Stockfish: там встроенный движок */
         if (/Windows NT (5|6\.0|6\.1)/.test(ua)) return true;
         if (navigator.deviceMemory && navigator.deviceMemory <= 2) return true;
         if (!WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]))) return true;
