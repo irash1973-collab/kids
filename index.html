@@ -2659,6 +2659,36 @@ if (typeof module !== 'undefined') module.exports = Eng;
     return null;
   }
   window.__enFb = enFallback;
+  /* ===== «↶ Назад» в заданиях с ходами: задание сохраняет состояние перед каждым ходом ученика ===== */
+  function genericBack() {
+    var H = window.__gh, S = H && H.S; if (!S || !document.getElementById('board')) return false;
+    var me = S.flip ? -1 : 1, cur = S.pos; if (cur.turn !== me) return false;
+    var st = E.status(cur); if (st === 'mate' || st === 'stalemate') return false;
+    var ck = E.key(cur);
+    for (var i = H.st.length - 1; i >= 0; i--) {
+      var x = H.st[i];
+      if (x.k !== ck && x.turn === me) {
+        S.pos = x.pos; S.last = x.last; S.sel = null; S.targets = []; S.hint = null; S.anim = null; S.hh.length = x.n; if (x.keys) S.keys = x.keys;
+        H.st.length = i + 1; drawBoard(S, H.click); return true;
+      }
+    }
+    return false;
+  }
+  window.__mkUndo = function (S, snap, restore, redraw, blocked) {
+    var st = [], bd = document.getElementById('board');
+    var U = {
+      save: function () { try { st.push(snap()); if (st.length > 80) st.shift(); } catch (e) {} },
+      back: function () { if (!st.length || (blocked && blocked())) return false; restore(st.pop()); S.sel = null; S.targets = []; S.hint = null; S.anim = null; redraw(); return true; },
+      alive: function () { return !!bd && document.body.contains(bd); }
+    };
+    window.__undo = U; return U;
+  };
+  window.__undoBack = function () {
+    var U = window.__undo, m = document.getElementById('msg') || document.getElementById('sm'), ok = false;
+    try { ok = !!(U && U.alive() && U.back()); } catch (e) {}
+    if (!ok) { try { ok = genericBack(); } catch (e) {} }
+    if (m) { m.className = 'msg'; m.textContent = ok ? 'Ход возвращён. Попробуй ещё раз.' : (window.__gh || (U && U.alive && U.alive())) ? 'Сейчас нечего возвращать.' : 'Здесь ход один: неверный ход сам вернётся назад. Чтобы начать сначала, нажми «Заново».'; }
+  };
   var INS = { 1: 'пешкой', 2: 'конём', 3: 'слоном', 4: 'ладьёй', 5: 'ферзём', 6: 'королём' };
   var lastEv = '', lastEvT = 0;
   function speakEvent(txt) {
@@ -2699,6 +2729,13 @@ if (typeof module !== 'undefined') module.exports = Eng;
   }
   function drawBoard(S, onClick) {
     if (window.__auditPos && S && S.pos) window.__auditPos(S.pos);
+    try { /* история позиций для «↶ Назад» в играх, где всё состояние лежит в самой доске (S.hh) */
+      if (S && S.hh && S.pos && S.pos.b && !S.raw) {
+        var H = window.__gh; if (!H || H.S !== S) H = window.__gh = { S: S, st: [], click: onClick }; H.click = onClick;
+        var gk = E.key(S.pos), gt = H.st[H.st.length - 1];
+        if (!gt || gt.k !== gk) { H.st.push({ k: gk, pos: S.pos, last: S.last, n: S.hh.length, keys: S.keys ? JSON.parse(JSON.stringify(S.keys)) : null, turn: S.pos.turn }); if (H.st.length > 200) H.st.shift(); }
+      } else window.__gh = null;
+    } catch (e) {}
     if (S && S.pos && S.pos.b && typeof badPos === 'function' && !S.raw && badPos(S.pos)) {
       var bb = new Int8Array(S.pos.b); decoFix(bb); var np = {}; for (var kk in S.pos) np[kk] = S.pos[kk]; np.b = bb;
       var S2 = {}; for (var k2 in S) S2[k2] = S[k2]; S2.pos = np; S = S2;
@@ -6585,8 +6622,9 @@ if (typeof module !== 'undefined') module.exports = Eng;
       var msg = document.getElementById('msg'), cur = pos;
       function sm(t, k) { msg.className = 'msg' + (k ? ' ' + k : ''); msg.textContent = t; }
       function draw() { drawBoard(S, click); }
+      var U = window.__mkUndo(S, function () { return { c: cur, s: step, l: S.last }; }, function (x) { cur = x.c; S.pos = x.c; step = x.s; S.last = x.l; }, draw, function () { return busy || done; });
       function play(m) {
-        var before = cur, np = E.make(before, m); moveSound(before, m, np); S.last = { f: m.f, t: m.t }; S.anim = animOf(before, m);
+        U.save(); var before = cur, np = E.make(before, m); moveSound(before, m, np); S.last = { f: m.f, t: m.t }; S.anim = animOf(before, m);
         if (step === 1) {
           if (!sols.some(function (s) { return same(s, m); })) { mist++; sfx('bad'); S.pos = np; S.sel = null; S.targets = []; draw(); sm('Не получается: у соперника есть защита. Попробуй другой первый ход.', 'bad'); busy = true; later(function () { S.pos = cur; S.last = null; busy = false; draw(); }, 1600); return; }
           cur = np; S.pos = np; S.sel = null; S.targets = []; draw(); busy = true; sm('Хороший ход! Соперник отвечает…');
@@ -6634,10 +6672,11 @@ if (typeof module !== 'undefined') module.exports = Eng;
         if (moves >= c.lim && who === 'b') { done = true; draw(); sfx('bad'); sm('Слишком много ходов. Нажми «Заново» и попробуй короче.', 'bad'); return true; }
         return false;
       }
+      var U = window.__mkUndo(S, function () { return { c: cur, mv: moves, l: S.last, h: hh.length }; }, function (x) { cur = x.c; S.pos = x.c; moves = x.mv; S.last = x.l; hh.length = x.h; done = false; }, draw, function () { return busy || done; });
       function click(i) {
         if (busy || done) return; var v = cur.b[i];
         if (S.sel != null && S.targets.indexOf(i) >= 0) {
-          var cs = movesFrom(cur, S.sel).filter(function (x) { return x.t === i; }), m = cs[0], b0 = cur;
+          U.save(); var cs = movesFrom(cur, S.sel).filter(function (x) { return x.t === i; }), m = cs[0], b0 = cur;
           cur = E.make(cur, m); moves++; S.pos = cur; S.last = { f: m.f, t: m.t }; S.anim = animOf(b0, m); S.sel = null; S.targets = []; hh.push(E.hashOf(cur)); moveSound(b0, m, cur); draw();
           if (check('w')) return;
           busy = true; sm('Компьютер думает…');
@@ -7545,11 +7584,12 @@ if (typeof module !== 'undefined') module.exports = Eng;
         sm(E.inCheck(cur) ? 'Тебе шах!' : 'Твой ход.', E.inCheck(cur) ? 'bad' : '');
       }, 450);
     }
+    var U = window.__mkUndo(S, function () { return { c: cur, n: mv, l: S.last, h: hh.length }; }, function (x) { cur = x.c; S.pos = x.c; mv = x.n; S.last = x.l; hh.length = x.h; done = false; }, draw, function () { return busy; });
     function click(i) {
       if (busy || done) return; var v = cur.b[i];
       if (S.sel != null && S.targets.indexOf(i) >= 0) {
         var cs = movesFrom(cur, S.sel).filter(function (x) { return x.t === i; }), m = cs.filter(function (x) { return x.p === 5; })[0] || cs[0], b0 = cur;
-        cur = E.make(cur, m); mv++; S.pos = cur; S.last = { f: m.f, t: m.t }; S.anim = animOf(b0, m); S.sel = null; S.targets = []; hh.push(E.hashOf(cur)); moveSound(b0, m, cur); draw();
+        U.save(); cur = E.make(cur, m); mv++; S.pos = cur; S.last = { f: m.f, t: m.t }; S.anim = animOf(b0, m); S.sel = null; S.targets = []; hh.push(E.hashOf(cur)); moveSound(b0, m, cur); draw();
         if (over(E.status(cur), 'me')) return;
         if (g.a && mv >= g.lim) { done = true; sm('Не успел за ' + g.lim + ' ходов. Нажми «Заново».', 'bad'); sfx('bad'); return; }
         comp(); return;
@@ -7824,8 +7864,9 @@ if (typeof module !== 'undefined') module.exports = Eng;
       var el = document.getElementById('promo'); el.hidden = false; el.innerHTML = '<span>Выбери фигуру:</span> ' + [5, 4, 3, 2].map(function (c) { return '<button data-p="' + c + '">' + { 5: 'Ферзь', 4: 'Ладья', 3: 'Слон', 2: 'Конь' }[c] + '</button>'; }).join('');
       el.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; el.hidden = true; cb(ms.filter(function (x) { return x.p === +b.dataset.p; })[0]); };
     }
+    var U = window.__mkUndo(S, function () { return { c: cur, n: mv, l: S.last, h: hh.length }; }, function (x) { cur = x.c; S.pos = x.c; mv = x.n; S.last = x.l; hh.length = x.h; done = false; }, draw, function () { return busy; });
     function after(m) {
-      var b0 = cur; cur = E.make(cur, m); mv++; S.pos = cur; S.last = { f: m.f, t: m.t }; S.anim = animOf(b0, m); S.sel = null; S.targets = []; hh.push(E.hashOf(cur)); moveSound(b0, m, cur); draw();
+      U.save(); var b0 = cur; cur = E.make(cur, m); mv++; S.pos = cur; S.last = { f: m.f, t: m.t }; S.anim = animOf(b0, m); S.sel = null; S.targets = []; hh.push(E.hashOf(cur)); moveSound(b0, m, cur); draw();
       if (m.p) { var s = E.status(cur); if (s === 'stalemate') { lose('Это пат: ничья! Выбери другую фигуру.'); return; } done = true; sm('Пешка превратилась! Ты победил!', 'good'); sfx('good'); finish(3); return; }
       if (E.status(cur) === 'stalemate') { lose('Пат: ничья.'); return; }
       if (mv >= g.lim) { lose('Не успел за ' + g.lim + ' ходов.'); return; }
@@ -15418,11 +15459,12 @@ window.__PZ = { M: [["5rk1/7p/2R3p1/3p4/1P3q2/P3b3/6PP/3Q1R1K b - - 0 1", ["f4f1
       if (moves >= 50 && who === 'b') { done = true; draw(); sm('Прошло 50 ходов, а мата нет: по правилам это ничья.', 'bad'); return true; }
       return false;
     }
+    var U = window.__mkUndo(S, function () { return { c: cur, n: moves, l: S.last, h: hh.length }; }, function (x) { cur = x.c; S.pos = x.c; moves = x.n; S.last = x.l; hh.length = x.h; done = false; }, draw, function () { return busy || (done && E.status(cur) === 'mate'); });
     function click(i) {
       if (busy || done) return; var v = cur.b[i];
       if (S.sel != null && S.targets.indexOf(i) >= 0) {
         var m = movesFrom(cur, S.sel).filter(function (x) { return x.t === i; })[0], b0 = cur;
-        cur = E.make(cur, m); moves++; S.pos = cur; S.last = { f: m.f, t: m.t }; S.sel = null; S.targets = []; hh.push(E.hashOf(cur)); moveSound(b0, m, cur); draw();
+        U.save(); cur = E.make(cur, m); moves++; S.pos = cur; S.last = { f: m.f, t: m.t }; S.sel = null; S.targets = []; hh.push(E.hashOf(cur)); moveSound(b0, m, cur); draw();
         if (check('w')) return; busy = true; sm('Компьютер думает…');
         later(function () {
           var bm = E.bestMove(cur, 26, hh), b1 = cur; if (!bm) { var lg = E.legal(cur); bm = lg[0]; } if (!bm) { busy = false; return; }
@@ -15920,7 +15962,7 @@ window.__ED={"qn":[[15,2,55,47],[1,15,57,50],[13,3,53,60],[51,57,35,36],[30,62,4
       function sm(t, k) { msg.className = 'msg' + (k ? ' ' + k : ''); msg.textContent = t; }
       function draw() { document.getElementById('cnt').textContent = 'Ход ' + moves + (cfg.limit ? ' из ' + cfg.limit : ''); drawBoard(S, click); }
       function fail(t) { done = true; draw(); sfx('bad'); sm(t + ' Нажми «Новая позиция» и попробуй ещё раз.', 'bad'); }
-      function win(t) { done = true; try { window.__TT.stop(); } catch (e) { } draw(); sm(t, 'good'); finish(3); }
+      function win(t) { done = true; won = true; try { window.__TT.stop(); } catch (e) { } draw(); sm(t, 'good'); finish(3); }
       function check(afterBlack) {
         var r = cfg.judge(cur, moves, hh); if (r) { if (r.win) win(r.msg); else fail(r.msg); return true; }
         var rep = 0; hh.forEach(function (h) { if (h === hh[hh.length - 1]) rep++; }); if (rep >= 3) { fail('Позиция повторилась три раза: это ничья.'); return true; }
@@ -15928,11 +15970,12 @@ window.__ED={"qn":[[15,2,55,47],[1,15,57,50],[13,3,53,60],[51,57,35,36],[30,62,4
         if (cfg.limit && moves >= cfg.limit && afterBlack) { fail('Прошло ' + cfg.limit + ' ходов: ничья.'); return true; }
         return false;
       }
+      var won = false, U = window.__mkUndo(S, function () { return { c: cur, n: moves, l: S.last, h: hh.length }; }, function (x) { cur = x.c; S.pos = x.c; moves = x.n; S.last = x.l; hh.length = x.h; done = false; }, draw, function () { return busy || won; });
       function click(i) {
         if (busy || done) return; var v = cur.b[i];
         if (S.sel != null && S.targets.indexOf(i) >= 0) {
           var cs = movesFrom(cur, S.sel).filter(function (x) { return x.t === i; }), m = cs.filter(function (x) { return x.p === 5; })[0] || cs[0], b0 = cur;
-          cur = E.make(cur, m); moves++; S.pos = cur; S.last = { f: m.f, t: m.t }; S.sel = null; S.targets = []; hh.push(E.hashOf(cur)); moveSound(b0, m, cur); draw();
+          U.save(); cur = E.make(cur, m); moves++; S.pos = cur; S.last = { f: m.f, t: m.t }; S.sel = null; S.targets = []; hh.push(E.hashOf(cur)); moveSound(b0, m, cur); draw();
           var jr = cfg.afterWhite ? cfg.afterWhite(b0, m, cur) : null; if (jr) { if (jr.win) win(jr.msg); else fail(jr.msg); return; }
           if (check(false)) return; busy = true; sm('Компьютер думает…');
           later(function () {
@@ -20263,6 +20306,7 @@ var ABOUT_HTML = "<h2>ШАХМАТЫ — ПУТЬ К РАЗВИТИЮ, МЫШЛ�
     var f = document.createElement('button'); f.className = 'btn alt'; f.type = 'button'; f.textContent = 'Перевернуть доску';
     f.onclick = function () { pop.hidden = true; if (window.__curFlip) window.__curFlip(); else { var b = document.getElementById('flipBtn') || document.getElementById('flB'); if (b) b.click(); } };
     if (document.getElementById('flipBtn') || document.getElementById('flB') || window.__curFlip) pop.appendChild(f);
+    var ug = document.createElement('button'); ug.className = 'btn alt'; ug.type = 'button'; ug.textContent = '↶ Назад (вернуть ход)'; ug.onclick = function () { pop.hidden = true; if (window.__undoBack) window.__undoBack(); }; pop.appendChild(ug);
     var lb = document.querySelector('.lvbar .lvic');
     if (lb) { lb.appendChild(g); lb.parentNode.parentNode.insertBefore(pop, lb.parentNode.nextSibling); } else { row.insertBefore(g, row.firstChild); row.parentNode.insertBefore(pop, row.nextSibling); }
     g.onclick = function (e) { e.stopPropagation(); pop.hidden = !pop.hidden; };
@@ -21090,6 +21134,7 @@ var ABOUT_HTML = "<h2>ШАХМАТЫ — ПУТЬ К РАЗВИТИЮ, МЫШЛ�
           document.addEventListener('click', function (e) { if (pp.classList.contains('on') && !pp.contains(e.target) && e.target !== gb) pp.classList.remove('on'); });
         }
         var pop = B && B.querySelector('.cfgPop');
+        if (pop && !pop.querySelector('.undoB')) { var ub = document.createElement('button'); ub.type = 'button'; ub.className = 'btn alt undoB'; ub.textContent = '↶ Назад (вернуть ход)'; ub.onclick = function () { pop.classList.remove('on'); if (window.__undoBack) window.__undoBack(); }; pop.insertBefore(ub, pop.firstChild); }
         if (pop && T) {
           var bz0 = T.querySelector(':scope > .bsize'); if (bz0) pop.appendChild(bz0);
           var hb = Array.prototype.slice.call(T.querySelectorAll('button')).filter(function (x) { return /Подсветка/.test(x.textContent); })[0];
