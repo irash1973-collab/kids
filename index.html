@@ -4113,6 +4113,13 @@ if (typeof module !== 'undefined') module.exports = Eng;
       var again = box.querySelector('#again'); again.onclick = function (e) { e.preventDefault(); lessonPage(id, lv); };
     };
     L.run(host, L, lv, finish);
+    /* кнопка «Заново» в каждом задании: начать это же задание сначала (например, после ошибки) */
+    try {
+      if (!host.querySelector('#resB, #redoB, #tReset')) {
+        host.insertAdjacentHTML('beforeend', '<div class="row"><button class="btn alt" id="redoB" type="button" data-keep="1">↺ Заново</button></div>');
+        var rb = host.querySelector('#redoB'); if (rb) rb.onclick = function (e) { e.preventDefault(); lessonPage(id, lv); };
+      }
+    } catch (e) { }
   }
   function lessonMedal() { return []; }
 
@@ -5712,7 +5719,7 @@ if (typeof module !== 'undefined') module.exports = Eng;
         };
         drawBoard(S, cl4);
       } else if (t.mode === 'setup') {
-        var left = {}, selV = null, total = Object.keys(t.need).length, put = 0;
+        var left = {}, selV = null, total = Object.keys(t.need).length, put = 0; var stk = [];
         t.tray.forEach(function (x) { left[x.v] = x.n; });
         function tray() {
           document.getElementById('tray').innerHTML = t.tray.map(function (x) { return '<button class="tcell' + (selV === x.v ? ' sel' : '') + (left[x.v] ? '' : ' empty') + '" data-v="' + x.v + '" aria-label="' + (x.v > 0 ? 'белая ' : 'чёрная ') + PN[Math.abs(x.v)] + ', осталось ' + left[x.v] + '">' + pcHTML(x.v) + '<i>' + left[x.v] + '</i></button>'; }).join('');
@@ -5722,12 +5729,14 @@ if (typeof module !== 'undefined') module.exports = Eng;
           if (done) return;
           if (S.pos.b[i]) { return; }
           if (selV === null) { sm('Сначала выбери фигуру внизу.', 'bad'); return; }
-          if (t.need[i] === selV) { S.pos.b[i] = selV; left[selV]--; put++; sfx('move'); if (!left[selV]) selV = null; drawBoard(S, clS); tray(); sm('Поставлено: ' + put + ' из ' + total); if (put === total) win(); }
+          if (t.need[i] === selV) { S.pos.b[i] = selV; stk.push({ i: i, v: selV }); left[selV]--; put++; sfx('move'); if (!left[selV]) selV = null; drawBoard(S, clS); tray(); sm('Поставлено: ' + put + ' из ' + total); if (put === total) win(); }
           else badMsg('Здесь стоит другая фигура. Вспомни расстановку: ладьи в углах, ферзь любит свой цвет.');
         };
         document.getElementById('tray').onclick = function (e) { var b = e.target.closest('.tcell'); if (!b || done) return; var v = +b.dataset.v; if (!left[v]) return; selV = v; tray(); sm('Теперь нажми на клетку для этой фигуры.'); };
         var bx = document.querySelector('.boardbox'), tr0 = document.getElementById('tray'); if (bx && tr0) bx.appendChild(tr0);
         drawBoard(S, clS); tray();
+        host.insertAdjacentHTML('beforeend', '<div class="row"><button class="btn alt" id="undoB" type="button" data-keep="1">↶ Назад (убрать последнюю фигуру)</button></div>');
+        document.getElementById('undoB').onclick = function () { if (done || !stk.length) return; var u = stk.pop(); S.pos.b[u.i] = 0; left[u.v]++; put--; selV = null; sfx('move'); drawBoard(S, clS); tray(); sm('Фигура убрана. Поставлено: ' + put + ' из ' + total); };
       }
       host.insertAdjacentHTML('beforeend', '<div class="row"><button class="btn alt" id="ansBtn" data-keep="1" type="button">Показать правильный ответ</button></div>');
       document.getElementById('ansBtn').onclick = function () {
