@@ -2627,13 +2627,24 @@ if (typeof module !== 'undefined') module.exports = Eng;
     });
   }
   /* ---------- Голос: шах, мат, пат, ничья (во всех играх) ---------- */
+  /* нет русского голоса (старый Windows и т.п.): короткая фраза по-английски, полный текст остаётся на экране */
+  var EN_MAP = [[/^Привет/, 'Hello! I am Upi, the robot of UpGrade Chess Club!'], [/^Молодец/, 'Well done! Keep it up!'], [/^Хи-хи/, 'Ha ha ha! Chess is great!'], [/^Сначала/, 'Read the theory first, then solve the tasks!'], [/^Ты уже/, 'You already know a lot. Lets go on!'], [/^Мат/, 'Checkmate!'], [/^Шах/, 'Check!'], [/^Пат/, 'Stalemate. It is a draw.'], [/^Ничья/, 'It is a draw.']];
+  function enFallback(t) {
+    try {
+      var vs = window.speechSynthesis.getVoices(); if (!vs.length || vs.some(function (v) { return /^ru/i.test(v.lang); })) return null;
+      var en = vs.filter(function (v) { return /^en/i.test(v.lang); })[0]; if (!en) return null;
+      for (var i = 0; i < EN_MAP.length; i++) if (EN_MAP[i][0].test(t)) return { text: EN_MAP[i][1], voice: en };
+    } catch (e) {}
+    return null;
+  }
+  window.__enFb = enFallback;
   var INS = { 1: 'пешкой', 2: 'конём', 3: 'слоном', 4: 'ладьёй', 5: 'ферзём', 6: 'королём' };
   var lastEv = '', lastEvT = 0;
   function speakEvent(txt) {
     if (muted || !txt || typeof window.speechSynthesis === 'undefined') return;
     if (document.body.classList.contains('y2') && lsGet('ukc_y2opt', {}).voice === false) return;
     var now = Date.now(); if (txt === lastEv && now - lastEvT < 2500) return; lastEv = txt; lastEvT = now;
-    try { var ss = window.speechSynthesis; ss.cancel(); var u = new SpeechSynthesisUtterance(txt); u.lang = 'ru-RU'; u.rate = 0.92; var vs = ss.getVoices().filter(function (v) { return /^ru/i.test(v.lang); }); if (vs[0]) u.voice = vs[0]; ss.speak(u); } catch (e) {}
+    try { var ss = window.speechSynthesis; ss.cancel(); var fb = enFallback(txt); var u = new SpeechSynthesisUtterance(fb ? fb.text : txt); u.lang = fb ? 'en-US' : 'ru-RU'; u.rate = 0.92; if (fb) u.voice = fb.voice; else { var vs = ss.getVoices().filter(function (v) { return /^ru/i.test(v.lang); }); if (vs[0]) u.voice = vs[0]; } ss.speak(u); } catch (e) {}
   }
   function movedGivesCheck(b, t, ksq) {
     var v = b[t], a = Math.abs(v), tx = t % 8, ty = (t / 8) | 0, kx = ksq % 8, ky = (ksq / 8) | 0, dx = kx - tx, dy = ky - ty;
@@ -21166,8 +21177,8 @@ body.y2 .y2nav a.navtrn, body.y2 .y2nav a.navtrn:nth-child(n) { background: line
     if (!touched || !window.speechSynthesis) return;
     try {
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(t); u.lang = 'ru-RU'; u.rate = rate || 1; u.pitch = pitch || 1.5;
-      var v = speechSynthesis.getVoices().filter(function (x) { return /^ru/i.test(x.lang); })[0]; if (v) u.voice = v;
+      var fb = window.__enFb ? window.__enFb(t) : null; var u = new SpeechSynthesisUtterance(fb ? fb.text : t); u.lang = fb ? 'en-US' : 'ru-RU'; u.rate = rate || 1; u.pitch = pitch || 1.5;
+      var v = fb ? fb.voice : speechSynthesis.getVoices().filter(function (x) { return /^ru/i.test(x.lang); })[0]; if (v) u.voice = v;
       speechSynthesis.speak(u);
     } catch (e) {}
   }
