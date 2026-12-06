@@ -5671,7 +5671,7 @@ if (typeof module !== 'undefined') module.exports = Eng;
         function upd() { cnt.textContent = 'Найдено: ' + got + ' из ' + need; } upd();
         document.getElementById('scn').onclick = function (e) { var b = e.target.closest('.mit'); if (!b || done) return; var it = t.items[+b.dataset.i]; if (b.classList.contains('found')) return; if (it.tg) { b.classList.add('found'); got++; sfx('move'); upd(); if (got === need) win(); } else { b.classList.add('wrong'); setTimeout(function () { b.classList.remove('wrong'); }, 600); badMsg('Это не ' + NM[t.tc][0] + '. Ищем ' + NM[t.tc][2] + '.'); } };
       } else if (t.mode === 'board') {
-        S.pos.b = t.b.slice(); var need2 = Object.keys(t.want).length, got2 = 0, hit = {};
+        S.pos.b = t.b.slice(); S.raw = true; var need2 = Object.keys(t.want).length, got2 = 0, hit = {};
         var cl = function (i) { if (done || hit[i]) return; if (t.want[i]) { hit[i] = 1; got2++; S.hl = S.hl || {}; S.hl[i] = 1; sfx('move'); drawBoard(S, cl); sm('Найдено: ' + got2 + ' из ' + need2); if (got2 === need2) win(); } else badMsg(t.b[i] ? 'Здесь другая фигура.' : 'Здесь пусто.'); };
         drawBoard(S, cl);
       } else if (t.mode === 'seq') {
