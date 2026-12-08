@@ -1553,9 +1553,6 @@ body.home .hero p.motto { max-width: 37%; }
       <a href="#y2" data-r="y2">Второй год обучения</a>
       <a href="#y3" data-r="y3">Третий год обучения</a>
       <a href="#y4" data-r="y4">Четвёртый год обучения</a>
-      <a href="#puzzles" data-r="puzzles">Задачи</a>
-      <a href="#play" data-r="play">С роботом</a>
-      <a href="#live" data-r="live">С лицами</a>
       <a href="#board" data-r="board">Доска</a>
       <a href="#games" data-r="games">Игротека</a>
       <a href="#y2/tourney" class="navtrn">🏆 Турнир</a>
@@ -2838,13 +2835,11 @@ if (typeof module !== 'undefined') module.exports = Eng;
       '<a class="yrd y3" href="#y3"><span class="yrk">Третий год обучения · 3–2 разряд</span><b>Углублённая тактика и стратегия</b><p>Программа для шахматиста, который идёт от 3 к 2 разряду.</p><span class="yrgo">Перейти ▶</span></a><a class="yrd y4" href="#y4"><span class="yrk">Четвёртый год обучения · 2–1 разряд</span><b>Путь к первому разряду</b><p>Программа для шахматиста, который идёт от 2 к 1 разряду.</p><span class="yrgo">Перейти ▶</span></a></section>' +
       '<a class="trnban libban" href="#library"><span class="tbico">📚</span><span class="tbtx"><span class="tbnew">НОВОЕ</span><b>Шахматная библиотека и новости</b><small>Книги, шахматные новости и полезные сайты</small></span><span class="tbgo">Открыть ▶</span></a>' +
       '<a class="trnban pathban" href="#path"><span class="tbico">🗺</span><span class="tbtx"><span class="tbnew">ПЕРВЫЙ ГОД · ЦЕЛЬ</span><b>Путь чемпиона: от новичка к 4 разряду</b><small>Смотри, как ты идёшь к цели, и проходи уроки дальше</small></span><span class="tbgo">Смотреть ▶</span></a>' +
-      '<a class="trnban gmban" href="#games"><span class="tbico">🎮</span><span class="tbtx"><span class="tbnew">ИГРОТЕКА</span><b>Играй и тренируйся</b><small>Турниры, игры с роботами и соперниками, живые шахматы, тренажёры и игры</small></span><span class="tbgo">Открыть ▶</span></a>' +
+      '<a class="trnban gmban" href="#games"><span class="tbico">🎮</span><span class="tbtx"><span class="tbnew">ИГРОТЕКА</span><b>Играй и тренируйся</b><small>Игры, тренажёры, турниры, роботы и подарки</small></span><span class="tbgo">Открыть ▶</span></a>' +
       '<a class="trnban vidban" href="#film"><span class="tbico">🎬</span><span class="tbtx"><span class="tbnew">ВИДЕОТЕКА</span><b>Фильм месяца: Путь чемпиона</b><small>Смотри фильм, обсуждай и выполняй задание. Один фильм в месяц</small></span><span class="tbgo">Смотреть ▶</span></a>' +
       '<a class="trnban" href="#y2/tourney"><span class="tbico">🏆</span><span class="tbtx"><span class="tbnew">НОВОЕ · ТУРНИРЫ: 30 МИНУТ И 1 ЧАС</span><b>Сыграй в турнире! Попробуй свои силы, если готов</b><small>20 участников · таблица в реальном времени · кубки, салют и диплом победителям</small></span><span class="tbgo">Играть ▶</span></a>' +
       sayHero('king', 'За каждую победу тебя ждут звёзды и медали. Пройди все миры, и ты чемпион!', 'награды') +
       '<div class="cards">' +
-      '<a class="card" href="#play"><img class="ch" src="' + IMG.arni + '" alt=""><span class="big">Игра с роботами</span><p>10 миров, 200 уровней. Начни с пешек и дойди до гроссмейстеров.</p><span class="pill">Побед: ' + w + ' из ' + TOTAL + ' · ' + title + '</span></a>' +
-      '<a class="card" href="#puzzles"><img class="ch" src="' + IMG.fox + '" alt=""><span class="big">Задачи на мат</span><p>Мат ладьёй, ферзём, слоном, конём, пешкой. Задачи не кончаются.</p><span class="pill">Решено: ' + (pt + cnt(solved)) + '</span></a>' +
       '<a class="card" href="#awards"><img class="ch" src="' + IMG.king + '" alt=""><span class="big">Награды</span><p>Медали, кубки и звёзды за твои успехи.</p><span class="pill">Медалей: ' + got + ' из ' + mm.length + '</span></a>' +
       '<a class="card" href="#board"><img class="ch" src="' + IMG.tima + '" alt=""><span class="big">Доска и компьютер</span><p>Играй с другом на одном экране, расставляй позиции и разбирай партии: какие ходы были хорошие, а какие нет.</p><span class="pill">Друг против друга</span></a>' +
       '<a class="card" href="#games"><img class="ch" src="' + IMG.arni + '" alt=""><span class="big">Игротека</span><p>Игры и тренажёры: пазлы, найди пару, найди ошибку, пешечные бои, найди поле.</p><span class="pill">Играть ▶</span></a>' +
@@ -4100,7 +4095,11 @@ if (typeof module !== 'undefined') module.exports = Eng;
       });
       h += '</div></section>';
     });
-    view.innerHTML = '<h2>Уроки</h2>' + sayHero('prof', 'Идём по порядку: доска, история, фигуры, потом правила и тактика. За каждое упражнение ты получаешь баллы!', 'пройдено ' + st.done + ' из ' + st.total) + h;
+    view.innerHTML = '<h2>Уроки</h2>' + sayHero('prof', 'Идём по порядку: доска, история, фигуры, потом правила и тактика. За каждое упражнение ты получаешь баллы!', 'пройдено ' + st.done + ' из ' + st.total) +
+      '<section class="course"><h3>🎮 Играем и тренируемся <small class="note">Игры с роботами и задачи на мат.</small></h3><div class="lgrid">' +
+      '<a class="lcard" href="#play"><span class="big">🤖 Игры с роботами</span><p>10 миров, 200 уровней. Начни с пешек и дойди до гроссмейстеров.</p></a>' +
+      '<a class="lcard" href="#puzzles"><span class="big">🧩 Задачи на мат</span><p>Мат ладьёй, ферзём, слоном, конём, пешкой. Задачи не кончаются.</p></a>' +
+      '<a class="lcard" href="#live"><span class="big">😊 Шахматы с лицами</span><p>20 уровней: фигуры моргают, разговаривают и двигаются.</p></a></div></section>' + h;
   }
 
   function saveLv(L, lv, stars) {
@@ -11010,6 +11009,10 @@ lessons = function () {
   GROUPS.forEach(function (g) { g.ids.forEach(function (id) { var L = LESS[id], n = L.levels || 0; for (var i = 1; i <= n; i++) { tot++; if (lvDone(id, i)) dn++; } }); });
   var pc = tot ? Math.round(dn * 100 / tot) : 0, st = lessonStats();
   var h = '<h2>Содержание</h2><p class="note toclead"><b>Первый год обучения</b> рассчитан на ребёнка, который совсем не знает шахмат, и ведёт его от нуля примерно до 4 разряда. Лучше всего проходить программу вместе с тренером: он объяснит трудные темы и поможет разобрать ошибки.</p><div class="toc-top"><b>Пройдено ' + pc + '%</b><div class="bar" aria-hidden="true"><i style="width:' + pc + '%"></i></div><small class="note">Упражнений: ' + dn + ' из ' + tot + ' · уроков полностью: ' + st.done + ' из ' + st.total + '</small></div>';
+  h += '<section class="course"><h3>🎮 Играем и тренируемся <small class="note">Игры с роботами и задачи на мат.</small></h3><div class="lgrid">' +
+    '<a class="lcard" href="#play"><span class="big">🤖 Игры с роботами</span><p>10 миров, 200 уровней. Начни с пешек и дойди до гроссмейстеров.</p></a>' +
+    '<a class="lcard" href="#puzzles"><span class="big">🧩 Задачи на мат</span><p>Мат ладьёй, ферзём, слоном, конём, пешкой. Задачи не кончаются.</p></a>' +
+    '<a class="lcard" href="#live"><span class="big">😊 Шахматы с лицами</span><p>20 уровней: фигуры моргают, разговаривают и двигаются.</p></a></div></section>';
   h += '<div class="toc-tabs" role="tablist">' + [['t', '📖 Теория'], ['p', '✏️ Практика']].map(function (x) { return '<button type="button" role="tab" class="btn' + (tab === x[0] ? '' : ' alt') + '" data-tab="' + x[0] + '" aria-selected="' + (tab === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
   {
     h += '<p class="note">' + (tab === 't' ? 'Здесь объяснения: картинки, примеры и ходы по шагам. Выбери тему.' : 'Здесь только упражнения. Выбери тему и решай по порядку.') + '</p>';
@@ -11613,6 +11616,7 @@ L.slides=slides;
       ext('https://lichess.org/practice', '🎓 Практика', 'Простые уроки по матам, тактике и окончаниям с подсказками.') +
       ext('https://lichess.org/training/themes', '🧩 Задачи по темам', 'Выбирай тему (связка, вилка, мат) и сложность.') +
       ext('https://lichess.org/training', '🧠 Задачи по рейтингу', 'Задачи подбираются под твой уровень и растут вместе с тобой.'));
+    h += G('🎁 Подарки и награды', 'За успехи в играх и задачах.', link('#gift', '🎁 Подарки', 'Подарки за твои баллы и успехи.') + link('#games/awards', '🏆 Мои награды в Игротеке', 'Значки и звёзды за игры.') + link('#awards', '🥇 Медали и кубки', 'Награды за победы и пройденные уроки.'));
     h += G('📖 Дебюты', 'Для тех, кто уже знает основы.', gcards(ids(['opening', 'odetect'])));
     var rest = GK.games.filter(function (g) { return !used[g.id] && ['memory', 'pairs', 'jigsaw', 'gpiece', 'mate1', 'guess', 'ladder', 'lightning', 'hang', 'eat', 'safe', 'mistake', 'fork', 'ray', 'escape', 'queens', 'tour', 'bamboo', 'factory', 'sudoku', 'soko', 'opening', 'odetect'].indexOf(g.id) < 0; }).map(function (g) { return g.id; });
     h += G('Ещё игры', '', gcards(rest));
