@@ -13979,7 +13979,13 @@ GROUPS.forEach(function (g) { g.ids = g.ids.filter(function (id) { return id !==
   }
   var CHAMP = [{ gid: 'hang', lv: 1, t: 'Кто висит?' }, { gid: 'safe', lv: 1, t: 'Безопасный ход' }, { gid: 'eat', lv: 2, t: 'Съешь незащищённую' }, { gid: 'fork', lv: 2, t: 'Вилка' }, { gid: 'guess', lv: 2, t: 'Угадай ход' }, { gid: 'mate1', lv: 2, t: 'Мат в один ход' }, { gid: 'mate1', lv: 3, t: 'Финал: мат в один ход' }];
   function relayStart() { S = { g: 'relay', stages: STAGES, pw: 1, title: 'Эстафета окончена!', stage: 0, turn: 0, sc: [0, 0], res: [[], []], used: [0, 0] }; relayStep(); }
-  function champStart() { S = { g: 'champ', stages: CHAMP, pw: 2, title: 'Турнир чемпионов окончен!', stage: 0, turn: 0, sc: [0, 0], res: [[], []], used: [0, 0] }; relayStep(); }
+  function champRounds(L) {
+    var pool = [['hang', 'Кто висит?'], ['safe', 'Безопасный ход'], ['eat', 'Съешь незащищённую'], ['fork', 'Вилка'], ['ray', 'Луч ферзя'], ['mistake', 'Найди ошибку'], ['guess', 'Угадай ход'], ['mate1', 'Мат в один ход']], base = Math.max(1, Math.min(5, Math.ceil(L / 2))), out = [], i;
+    for (i = 0; i < 6; i++) { var e = pool[(L - 1 + i) % pool.length]; out.push({ gid: e[0], lv: Math.min(5, base + (i >= 3 ? 1 : 0)), t: e[1] }); }
+    out.push({ gid: 'mate1', lv: Math.min(5, base + 1), t: 'Финал: мат в один ход' });
+    return out;
+  }
+  function champStart(L) { L = +L || 1; S = { g: 'champ', stages: champRounds(L), pw: 2, title: 'Турнир чемпионов окончен! Уровень ' + L, stage: 0, turn: 0, sc: [0, 0], res: [[], []], used: [0, 0] }; relayStep(); }
   function relayStep() {
     stopClock();
     if (S.stage >= S.stages.length) {
@@ -14093,8 +14099,8 @@ GROUPS.forEach(function (g) { g.ids = g.ids.filter(function (id) { return id !==
 
   /* ---------- страницы ---------- */
   var DEFS = {
-    champ: { ic: '🏆', t: 'Турнир чемпионов', d: 'Белые против чёрных: семь раундов разных заданий. За выигранный раунд 2 очка. В конце определяется чемпион.',
-      rules: ['Семь раундов, задания разные: от «Кто висит?» до финального мата.', 'В каждом раунде к экрану выходит новый игрок. Сначала играет одна команда, потом другая.', 'Быстрее и с меньшим числом ошибок — выиграл раунд и получил 2 очка (при равенстве по очку каждой).', 'Каждая ошибка добавляет 5 секунд. Чемпионом становится команда с большим числом очков.'], run: champStart },
+    champ: { ic: '🏆', t: 'Турнир чемпионов', d: 'Белые против чёрных: 10 уровней, в каждом семь раундов. Кто быстрее решил, тот получает 2 очка.', lvls: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      rules: ['Выбери уровень от 1 до 10: чем выше, тем труднее задания. В каждом уровне семь раундов, задания разные, а последний раунд — финал с матом.', 'В каждом раунде к экрану выходит новый игрок. Сначала играет одна команда, потом другая.', 'Раунд выигрывает тот, кто решил быстрее: время считается от «Старт» до верного ответа. Выигравший получает 2 очка, при равном времени каждый получает по 2.', 'Каждая ошибка добавляет 5 секунд. Чемпионом становится команда с большим числом очков.'], run: champStart },
     relay: { ic: '🏃', t: 'Эстафета', d: 'Пять этапов, у каждого этапа своё задание. Команды выходят по очереди, выигрывает та, что быстрее и с меньшим числом ошибок.',
       rules: ['На каждом этапе к экрану выходит новый игрок команды.', 'Сначала играет первая команда, потом вторая. Задания одного типа, но позиции разные.', 'Время считается от нажатия «Старт» до верного решения.', 'Каждая ошибка добавляет 5 секунд. Быстрее на этапе — очко и ⭐.'], run: relayStart },
     buzz: { ic: '⚡', t: 'Кто быстрее', d: 'Одна задача для обеих команд. Кто первым нажал свою кнопку, тот и отвечает. Верно — очко ему, ошибка — очко соперникам.',
@@ -14116,7 +14122,7 @@ GROUPS.forEach(function (g) { g.ids = g.ids.filter(function (id) { return id !==
   }
   function rules(k) {
     var d = DEFS[k], h = topLink() + '<h2>' + d.ic + ' ' + esc(d.t) + '</h2><p>' + esc(d.d) + '</p><div class="gk-rules"><h3>Правила</h3><ul>' + d.rules.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></div>';
-    h += d.mins ? '<p><b>Время игры:</b> ' + d.mins.map(function (m) { return '<button class="btn" data-m="' + m + '">' + m + ' мин</button>'; }).join(' ') + '</p>' : '<p><button class="btn" id="tmStart">▶ Начать игру</button></p>';
+    h += (d.mins || d.lvls) ? '<p><b>' + (d.lvls ? 'Уровень:' : 'Время игры:') + '</b> ' + (d.mins || d.lvls).map(function (m) { return '<button class="btn" data-m="' + m + '">' + m + (d.lvls ? '' : ' мин') + '</button>'; }).join(' ') + '</p>' : '<p><button class="btn" id="tmStart">▶ Начать игру</button></p>';
     view.innerHTML = h;
     var go = document.getElementById('tmStart'); if (go) go.onclick = function () { d.run(); };
     Array.prototype.forEach.call(view.querySelectorAll('[data-m]'), function (b) { b.onclick = function () { d.run(+b.dataset.m); }; });
