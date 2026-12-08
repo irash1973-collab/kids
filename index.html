@@ -1352,6 +1352,19 @@ body.home .hero p.motto { max-width: 37%; }
 @keyframes tbpulse{0%,100%{box-shadow:0 6px 20px rgba(179,18,27,.35)}50%{box-shadow:0 6px 30px rgba(245,168,0,.8)}}
 @media(max-width:640px){.trnban{flex-wrap:wrap;padding:14px}.trnban b{font-size:18px}.trnban .tbgo{width:100%;text-align:center}}
 
+body.home .hero{background:linear-gradient(135deg,#17306f 0%,#2461c9 55%,#46a5f0 100%)!important;box-shadow:0 8px 0 #0f2150!important;min-height:0!important;padding-bottom:0!important;border-color:#fff}
+body.home .hero h1{color:#fff!important;text-shadow:0 3px 0 rgba(10,20,70,.45)!important;max-width:none!important}
+body.home .hero p{color:#fff!important;text-shadow:0 2px 0 rgba(10,20,70,.4)!important;max-width:44em!important}
+body.home .hero p.motto{color:#ffd34d!important;max-width:none!important}
+body.home .hero .tag{color:#fff!important;background:rgba(255,255,255,.18)!important;max-width:none!important}
+body.home .hero .namebox{max-width:none!important}
+body.home .hero{position:relative;overflow:hidden}
+body.home .hero>*:not(.herop){position:relative;z-index:2;max-width:100%!important}
+body.home .hero h1{font-size:clamp(28px,3.6vw,46px)!important}
+body.home .hero p{max-width:34em!important}
+body.home .hero .herop{display:block;position:relative;z-index:1;width:calc(100% + 44px);max-width:none;height:auto;margin:-70px -22px 0;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%),linear-gradient(90deg,transparent 0,#000 7%);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent 0,#000 22%),linear-gradient(90deg,transparent 0,#000 7%);mask-composite:intersect}
+@media (max-width:760px){body.home .hero .herop{margin-top:6px}}
+body.home .hero .stage,body.home .hero .spark{display:none!important}
 .nav a.navtrn{background:linear-gradient(120deg,#e10600,#f5a800);color:#fff!important;font-weight:800;border-radius:99px}
 @keyframes navpulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,255,255,0),0 0 6px 1px var(--pc,#f5a800)}50%{transform:scale(1.07);box-shadow:0 0 0 3px rgba(255,255,255,.5),0 0 16px 5px var(--pc,#f5a800)}}
 body .nav a.navtrn,body .nav a[href="#games"],body .nav a[href="#library"],body .y2nav a.navtrn,body .y2nav a[href="#games"],body .y2nav a[href="#library"]{animation:navpulse 1.6s ease-in-out infinite;color:#fff!important;font-weight:800!important;border-radius:99px!important;border:0!important;text-shadow:0 1px 2px rgba(0,0,0,.35)}
@@ -1360,6 +1373,37 @@ body .nav a[href="#library"],body .y2nav a[href="#library"]{--pc:#8a3ffc;backgro
 body .nav a.navtrn,body .y2nav a.navtrn{--pc:#e10600}
 @media (prefers-reduced-motion:reduce){body .nav a.navtrn,body .nav a[href="#games"],body .nav a[href="#library"],body .y2nav a.navtrn,body .y2nav a[href="#games"],body .y2nav a[href="#library"]{animation:none}}
 
+@keyframes navpop{0%,55%,100%{transform:translateY(0) rotate(0) scale(1)}62%{transform:translateY(-9px) rotate(-14deg) scale(1.45)}72%{transform:translateY(0) rotate(10deg) scale(1.1)}82%{transform:translateY(-4px) rotate(-6deg) scale(1.2)}}
+.nav a .pop{display:inline-block;animation:navpop 3s ease-in-out infinite;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));transform-origin:50% 80%}
+.nav a[href="#games"] .pop{animation-delay:.4s}.nav a.navtrn .pop{animation-delay:1s}.nav a[href="#library"] .pop{animation-delay:1.6s}.nav a.navgift .pop{animation-delay:2.1s}.nav a.navaw .pop{animation-delay:2.6s}
+body .nav a.navgift,body .nav a.navaw{animation:navpulse 1.9s ease-in-out infinite;color:#fff!important;font-weight:800!important;border-radius:99px!important;border:0!important;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+body .nav a.navgift{--pc:#ff3d8b;background:linear-gradient(120deg,#e0267a,#ff7ab0)!important}
+body .nav a.navaw{--pc:#f5a800;background:linear-gradient(120deg,#e69100,#ffc93c)!important}
+body .nav a.bk{position:relative;color:#fff!important;font-weight:800!important;border:0!important;border-radius:4px 12px 12px 4px!important;padding-left:18px!important;box-shadow:inset 7px 0 0 rgba(0,0,0,.28),inset -3px 0 0 rgba(255,255,255,.35),0 3px 0 rgba(0,0,0,.25);text-shadow:0 1px 2px rgba(0,0,0,.4);white-space:nowrap}
+body .nav a.bk .bki{display:inline-block;background:#fff;color:#222;border-radius:50%;width:1.35em;height:1.35em;line-height:1.35em;text-align:center;font-size:.95em;margin-right:2px;text-shadow:none}
+body .nav a.bk1{background:linear-gradient(120deg,#c8102e,#f0425a)!important}
+body .nav a.bk2{background:linear-gradient(120deg,#e0a000,#ffd23c)!important;color:#3a2a00!important;text-shadow:none}
+body .nav a.bk3{background:linear-gradient(120deg,#1553b8,#3d8bff)!important}
+body .nav a.bk4{background:linear-gradient(120deg,#6a2fc0,#a566ff)!important}
+body .nav a.bk.on{outline:3px solid #fff;outline-offset:1px;transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){.nav a .pop{animation:none}body .nav a.navgift,body .nav a.navaw{animation:none}}
+.bkshelf{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:10px 0 14px;padding:8px 4px 16px;position:relative}
+.bkshelf::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:12px;border-radius:8px;background:linear-gradient(#b87a3d,#7d4a1c);box-shadow:0 4px 8px rgba(0,0,0,.25);z-index:0}
+.bkb{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:14px 12px 14px 22px;min-height:190px;border-radius:6px 16px 16px 6px;text-decoration:none;color:#fff;box-shadow:inset 12px 0 0 rgba(0,0,0,.25),inset 14px 0 0 rgba(255,255,255,.18),inset -6px 0 0 rgba(255,255,255,.55),0 8px 12px rgba(0,0,0,.28);transition:transform .2s;transform-origin:50% 100%}
+.bkb:hover,.bkb:focus-visible{transform:translateY(-8px) rotate(-2deg)}
+.bkb .bkn{font:800 32px/1 var(--font-display);text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.bkb .bkico{font-size:46px;line-height:1.1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4));animation:bkf 3.2s ease-in-out infinite}
+.bkb b{font:800 15px/1.2 var(--font-display);text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.bkb small{font-size:12px;opacity:.95}
+.bkb .bkgo{margin-top:auto;background:#fff;color:#222;border-radius:99px;padding:4px 12px;font:800 13px var(--font-display);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.bkr{background:linear-gradient(150deg,#b3001b,#ef3a4f)}.bky{background:linear-gradient(150deg,#d99200,#ffd64a);color:#3a2a00}.bky b,.bky .bkn{text-shadow:none}.bkb{--dummy:0}.bkb.bkb{background-clip:padding-box}
+.bkb.bkb{}
+.bkb.bkb:nth-child(1){background:linear-gradient(150deg,#b3001b,#ef3a4f)}.bkb.bkb:nth-child(2){background:linear-gradient(150deg,#d99200,#ffd64a);color:#3a2a00}.bkb.bkb:nth-child(3){background:linear-gradient(150deg,#1148b0,#4a93ff)}.bkb.bkb:nth-child(4){background:linear-gradient(150deg,#5a22b4,#a86cff)}
+.bkb:nth-child(2) .bkn,.bkb:nth-child(2) b{text-shadow:none}
+.bkb:nth-child(2) .bkico{animation-delay:.5s}.bkb:nth-child(3) .bkico{animation-delay:1s}.bkb:nth-child(4) .bkico{animation-delay:1.5s}
+@keyframes bkf{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px) rotate(-6deg)}}
+@media (max-width:640px){.bkshelf{grid-template-columns:1fr 1fr}.bkb{min-height:170px}}
+@media (prefers-reduced-motion:reduce){.bkb .bkico{animation:none}}
 .y2fire{display:inline-block;animation:y2fl .7s ease-in-out infinite alternate;filter:drop-shadow(0 0 6px #ff9a00)}
 @keyframes y2fl{from{transform:scale(1) rotate(-6deg)}to{transform:scale(1.25) rotate(6deg)}}
 
@@ -1555,17 +1599,17 @@ body .nav a.navtrn,body .y2nav a.navtrn{--pc:#e10600}
     <a class="brand" href="#home"><img class="brandlogo" alt="Upgrade Chess Club Kids" src="kd_2dd3e141.jpg"><span>Шахматная</span><b>страна</b></a>
     <nav class="nav" aria-label="Разделы">
       <a href="#home" data-r="home">Главная</a>
-      <a href="#lessons" data-r="lessons">Первый год обучения</a>
-      <a href="#y2" data-r="y2">Второй год обучения</a>
-      <a href="#y3" data-r="y3">Третий год обучения</a>
-      <a href="#y4" data-r="y4">Четвёртый год обучения</a>
+      <a href="#lessons" data-r="lessons" class="bk bk1" title="Первый год обучения"><span class="bki">1</span> год</a>
+      <a href="#y2" data-r="y2" class="bk bk2" title="Второй год обучения"><span class="bki">2</span> год</a>
+      <a href="#y3" data-r="y3" class="bk bk3" title="Третий год обучения"><span class="bki">3</span> год</a>
+      <a href="#y4" data-r="y4" class="bk bk4" title="Четвёртый год обучения"><span class="bki">4</span> год</a>
       <a href="#board" data-r="board">Доска</a>
-      <a href="#games" data-r="games">Игротека</a>
-      <a href="#y2/tourney" class="navtrn">🏆 Турнир</a>
+      <a href="#games" data-r="games"><span class="pop">🎮</span> Игротека</a>
+      <a href="#y2/tourney" class="navtrn"><span class="pop">🏆</span> Турнир</a>
       <a href="#cartoons" data-r="cartoons">Мультики</a>
-      <a href="#library" data-r="library">📚 Библиотека и новости</a>
-      <a href="#gift" data-r="gift">🎁 Подарки</a>
-      <a href="#awards" data-r="awards">Награды</a>
+      <a href="#library" data-r="library"><span class="pop">📚</span> Библиотека и новости</a>
+      <a href="#gift" data-r="gift" class="navgift"><span class="pop">🎁</span> Подарки</a>
+      <a href="#awards" data-r="awards" class="navaw"><span class="pop">🏅</span> Награды</a>
     </nav>
     <nav class="nav y2nav" aria-label="Второй год обучения">
       <a href="#home" class="y2back">← На главную</a>
@@ -2834,11 +2878,11 @@ if (typeof module !== 'undefined') module.exports = Eng;
       '<p class="motto">Мы очень верим в твой успех. Каждый ход делает тебя сильнее!</p>' +
       '<p>Учись по урокам, решай задачи, играй с роботами и с друзьями, собирай награды. Всё бесплатно, прямо на телефоне или компьютере.</p>' +
       (kidName() ? '' : '<div class="namebox"><button class="btn" id="knb">👤 Создать профиль: как тебя зовут?</button></div>') +
-      pathRibbon(pts) +
-      '<div class="stage"><img src="' + IMG.yasmin + '" alt=""><img src="' + IMG.tima + '" alt=""><img src="' + IMG.simba + '" alt=""></div>' +
+      '<img class="herop" src="hero.webp" alt="Герои Шахматной страны: Ясмин, Тима, Симба, Арни, Лисичка Хитринка, Профессор-изобретатель и Король Добромир">' +
       '<span class="spark" style="top:14px;right:22px">⭐</span><span class="spark" style="top:60px;right:150px;animation-delay:-.7s">✨</span><span class="spark" style="top:110px;right:14px;animation-delay:-1.3s">♟</span></div>' +
       '<section class="yrdoors"><a class="yrd y1" href="#lessons"><span class="yrk">Первый год обучения · от нуля до 4 разряда</span><b>Знакомство с шахматами</b><p>Доска, фигуры, правила, шах и мат, первые задачи и игра с героями книги.</p><span class="yrgo">Начать ▶</span></a><a class="yrd y2" href="#y2"><span class="yrk">Второй год обучения · 4–3 разряд</span><b>Тактика, дебюты, практика</b><p>Партии мастеров, задачи профессионального уровня, анализ движком, игры с сильными соперниками.</p><span class="yrgo">Перейти ▶</span></a>' +
       '<a class="yrd y3" href="#y3"><span class="yrk">Третий год обучения · 3–2 разряд</span><b>Углублённая тактика и стратегия</b><p>Программа для шахматиста, который идёт от 3 к 2 разряду.</p><span class="yrgo">Перейти ▶</span></a><a class="yrd y4" href="#y4"><span class="yrk">Четвёртый год обучения · 2–1 разряд</span><b>Путь к первому разряду</b><p>Программа для шахматиста, который идёт от 2 к 1 разряду.</p><span class="yrgo">Перейти ▶</span></a></section>' +
+      pathRibbon(pts) +
       '<a class="trnban libban" href="#library"><span class="tbico">📚</span><span class="tbtx"><span class="tbnew">НОВОЕ</span><b>Шахматная библиотека и новости</b><small>Книги, шахматные новости и полезные сайты</small></span><span class="tbgo">Открыть ▶</span></a>' +
       '<a class="trnban pathban" href="#path"><span class="tbico">🗺</span><span class="tbtx"><span class="tbnew">ПЕРВЫЙ ГОД · ЦЕЛЬ</span><b>Путь чемпиона: от новичка к 4 разряду</b><small>Смотри, как ты идёшь к цели, и проходи уроки дальше</small></span><span class="tbgo">Смотреть ▶</span></a>' +
       '<a class="trnban gmban" href="#games"><span class="tbico">🎮</span><span class="tbtx"><span class="tbnew">ИГРОТЕКА</span><b>Играй и тренируйся</b><small>Игры, тренажёры, турниры, роботы и подарки</small></span><span class="tbgo">Открыть ▶</span></a>' +
