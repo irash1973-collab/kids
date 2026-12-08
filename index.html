@@ -1365,6 +1365,10 @@ body.home .hero p{max-width:34em!important}
 body.home .hero .herop{display:block;position:relative;z-index:1;width:calc(100% + 44px);max-width:none;height:auto;margin:-70px -22px 0;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%),linear-gradient(90deg,transparent 0,#000 7%);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent 0,#000 22%),linear-gradient(90deg,transparent 0,#000 7%);mask-composite:intersect}
 @media (max-width:760px){body.home .hero .herop{margin-top:6px}}
 body.home .hero .stage,body.home .hero .spark{display:none!important}
+.mkbanner{display:block;border-radius:24px;overflow:hidden;box-shadow:0 8px 0 #0f2150;border:3px solid #fff;margin:0 0 14px}.mkbanner img{display:block;width:100%;height:auto}
+body.home .hero.hellobar{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:14px 22px!important;margin-bottom:12px}
+body.home .hero.hellobar h1{font-size:clamp(24px,3.2vw,38px)!important;margin:0!important}
+body.home .hero.hellobar .namebox{margin:0!important}
 body.home .hero::after,body.home .hero::before{display:none!important;content:none!important;background:none!important}
 .nav a.navtrn{background:linear-gradient(120deg,#e10600,#f5a800);color:#fff!important;font-weight:800;border-radius:99px}
 @keyframes navpulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,255,255,0),0 0 6px 1px var(--pc,#f5a800)}50%{transform:scale(1.07);box-shadow:0 0 0 3px rgba(255,255,255,.5),0 0 16px 5px var(--pc,#f5a800)}}
@@ -2875,12 +2879,9 @@ if (typeof module !== 'undefined') module.exports = Eng;
     var hh = '';
     Object.keys(HEROES).forEach(function (k) { hh += '<figure data-h="' + k + '">' + av(k) + '<span>' + esc(HEROES[k].n) + '</span></figure>'; });
     view.innerHTML =
-      '<div class="hero"><span class="tag">Шахматная страна · UpGrade Chess Club</span><h1>' + (kidName() ? 'Привет, ' + esc(kidName()) + '!' : 'Добро пожаловать в шахматную страну!') + '</h1>' +
-      '<p class="motto">Мы очень верим в твой успех. Каждый ход делает тебя сильнее!</p>' +
-      '<p>Учись по урокам, решай задачи, играй с роботами и с друзьями, собирай награды. Всё бесплатно, прямо на телефоне или компьютере.</p>' +
-      (kidName() ? '' : '<div class="namebox"><button class="btn" id="knb">👤 Создать профиль: как тебя зовут?</button></div>') +
-      '<img class="herop" src="hero.webp" alt="Герои Шахматной страны: Ясмин, Тима, Симба, Арни, Лисичка Хитринка, Профессор-изобретатель и Король Добромир">' +
-      '<span class="spark" style="top:14px;right:22px">⭐</span><span class="spark" style="top:60px;right:150px;animation-delay:-.7s">✨</span><span class="spark" style="top:110px;right:14px;animation-delay:-1.3s">♟</span></div>' +
+      '<a class="mkbanner" href="#lessons" aria-label="Шахматная страна: начать учиться"><img src="banner.webp" alt="Добро пожаловать в Шахматную страну! Учись по урокам, решай задачи, играй с роботами и друзьями, собирай награды."></a>' +
+      '<div class="hero hellobar"><h1>' + (kidName() ? 'Привет, ' + esc(kidName()) + '!' : 'Привет!') + '</h1>' +
+      (kidName() ? '' : '<div class="namebox"><button class="btn" id="knb">👤 Создать профиль: как тебя зовут?</button></div>') + '</div>' +
       '<section class="yrdoors"><a class="yrd y1" href="#lessons"><span class="yrk">Первый год обучения · от нуля до 4 разряда</span><b>Знакомство с шахматами</b><p>Доска, фигуры, правила, шах и мат, первые задачи и игра с героями книги.</p><span class="yrgo">Начать ▶</span></a><a class="yrd y2" href="#y2"><span class="yrk">Второй год обучения · 4–3 разряд</span><b>Тактика, дебюты, практика</b><p>Партии мастеров, задачи профессионального уровня, анализ движком, игры с сильными соперниками.</p><span class="yrgo">Перейти ▶</span></a>' +
       '<a class="yrd y3" href="#y3"><span class="yrk">Третий год обучения · 3–2 разряд</span><b>Углублённая тактика и стратегия</b><p>Программа для шахматиста, который идёт от 3 к 2 разряду.</p><span class="yrgo">Перейти ▶</span></a><a class="yrd y4" href="#y4"><span class="yrk">Четвёртый год обучения · 2–1 разряд</span><b>Путь к первому разряду</b><p>Программа для шахматиста, который идёт от 2 к 1 разряду.</p><span class="yrgo">Перейти ▶</span></a></section>' +
       pathRibbon(pts) +
