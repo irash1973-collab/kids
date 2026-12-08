@@ -2901,7 +2901,7 @@ if (typeof module !== 'undefined') module.exports = Eng;
       '<a class="card" href="#lessons"><img class="ch" src="' + IMG.prof + '" alt=""><span class="big">Уроки</span><p>История шахмат, доска, ходы фигур со звёздочками и лабиринтами, шах, мат и ловушки.</p><span class="pill">' + lessonSummary() + '</span></a>' +
       '</div>' +
       '<section><h2>Наши герои</h2><div class="heroes" style="margin-top:12px">' + hh + '</div>' +
-      '<p class="note" style="margin-top:10px">Герои из книги «Шахматная страна».</p></section>' + videoCard() + parentsBlock() + clubPromo();
+      '<p class="note" style="margin-top:10px">Герои из книги «Шахматная страна».</p></section>' + parentsBlock() + clubPromo();
     var cl = document.getElementById('cardLogic'); if (cl) cl.addEventListener('click', function () { lsSet('ukc_toc', 'p'); setTimeout(function () { var e = document.getElementById('blk12'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 600); });
     var knb = document.getElementById('knb'); if (knb) knb.onclick = openProfile;
   }
