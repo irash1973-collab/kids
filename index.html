@@ -1369,6 +1369,21 @@ body.home .hero .stage,body.home .hero .spark{display:none!important}
 body.home .hero.hellobar{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:14px 22px!important;margin-bottom:12px}
 body.home .hero.hellobar h1{font-size:clamp(24px,3.2vw,38px)!important;margin:0!important}
 body.home .hero.hellobar .namebox{margin:0!important}
+.medalbox{display:inline-flex;align-items:center;justify-content:center}.medalbox img.medal{width:100%;height:100%;object-fit:contain}
+.medalbox.off img.medal,img.medal.off{opacity:.4;filter:grayscale(1)}
+.y2pc.g1 img.y2tro{height:150px}
+img.y2tro{display:block;height:120px;width:auto;margin:0 auto;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+.bigrow{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin:0 0 14px}
+.bigb{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;padding:12px 6px 10px;border-radius:18px;text-decoration:none;color:#0f2a63;background:linear-gradient(180deg,#e6f6ff 0%,#a9dcff 100%);border:3px solid #fff;box-shadow:0 6px 0 #5aa6e6,0 10px 14px rgba(20,60,120,.25);transition:transform .15s;min-height:112px}
+.bigb:hover,.bigb:focus-visible{transform:translateY(-5px) scale(1.03)}
+.bigb .bbi{font-size:40px;line-height:1.05;height:48px;display:flex;align-items:center;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.bigb .bbi img{height:48px;width:auto}
+.bigb b{font:800 15px/1.1 var(--font-display);color:#0f2a63}.bigb small{font-size:12px;font-weight:700;color:#2a4a8a}
+.bigb .bbi{animation:bbf 3.4s ease-in-out infinite}.bb2 .bbi{animation-delay:.4s}.bb3 .bbi{animation-delay:.8s}.bb4 .bbi{animation-delay:1.2s}.bb5 .bbi{animation-delay:1.6s}.bb6 .bbi{animation-delay:2s}.bb7 .bbi{animation-delay:2.4s}
+@keyframes bbf{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(-6px) rotate(-5deg)}90%{transform:translateY(0) rotate(4deg)}}
+@media (max-width:900px){.bigrow{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:520px){.bigrow{grid-template-columns:repeat(2,1fr)}.bigb:last-child{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){.bigb .bbi{animation:none}}
 body.home .hero::after,body.home .hero::before{display:none!important;content:none!important;background:none!important}
 .nav a.navtrn{background:linear-gradient(120deg,#e10600,#f5a800);color:#fff!important;font-weight:800;border-radius:99px}
 @keyframes navpulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,255,255,0),0 0 6px 1px var(--pc,#f5a800)}50%{transform:scale(1.07);box-shadow:0 0 0 3px rgba(255,255,255,.5),0 0 16px 5px var(--pc,#f5a800)}}
@@ -2613,6 +2628,10 @@ if (typeof module !== 'undefined') module.exports = Eng;
         L.push({ id: 'n' + g[0] + t[0], grp: g[3], name: t[2], desc: 'Набери очков за одну игру: ' + t[0], ok: bst >= t[0], c: TIERS[t[1]].c, pc: g[2], tier: t[1] });
       });
     });
+    var bestPl = 99; try { lsGet('ukc_trnh', []).forEach(function (x) { if (x && x.place && x.place < bestPl) bestPl = x.place; }); } catch (e) {}
+    [[3, 'Бронзовый кубок', 'Займи 3 место или выше в турнире', 'cup_bronze', 0], [2, 'Серебряный кубок', 'Займи 2 место или выше в турнире', 'cup_silver', 1], [1, 'Золотой кубок', 'Выиграй турнир', 'cup_gold', 3]].forEach(function (t) {
+      L.push({ id: 'tc' + t[0], grp: 'Кубки турниров', name: t[1], desc: t[2], ok: bestPl <= t[0], img: t[3], tier: t[4] });
+    });
     return L;
   }
   function earnedIds() { var o = {}; medalList().forEach(function (m) { if (m.ok) o[m.id] = m; }); return o; }
@@ -2623,23 +2642,9 @@ if (typeof module !== 'undefined') module.exports = Eng;
     return '#' + ((1 << 24) + (f(r) << 16) + (f(g) << 8) + f(bl)).toString(16).slice(1);
   }
   function medalSvg(m, size) {
-    var s = size || 56, c = m.ok ? m.c : '#cfc9c3', id = 'mg' + (++MID), t = Math.min(3, m.tier || 0);
-    var lt = shade(c, .55), md = c, dk = shade(c, -.4), stars = '', i;
-    for (i = 0; i <= Math.min(t, 2); i++) {
-      var sx = 32 + (i - Math.min(t, 2) / 2) * 8;
-      stars += '<path transform="translate(' + (sx - 3.5) + ' 55.500) scale(.30)" d="M12 1l3.4 7 7.6 1.1-5.5 5.4 1.3 7.6L12 18.4 5.2 22.1l1.3-7.6L1 9.1 8.600 8z" fill="#fff" stroke="' + dk + '" stroke-width="1.6" stroke-linejoin="round"/>';
-    }
-    var crown = t === 3 ? '<path d="M22 24l3 5 4-7 3 7 4-7 3 7 3-5-2 9H24z" transform="translate(0 -5)" fill="#ffe066" stroke="' + dk + '" stroke-width="1.4" stroke-linejoin="round"/>' : '';
-    return '<svg class="medal' + (m.ok ? '' : ' off') + '" width="' + s + '" height="' + s * 1.12 + '" viewBox="0 0 64 72" aria-hidden="true">' +
-      '<defs><linearGradient id="' + id + 'r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + lt + '"/><stop offset=".5" stop-color="' + md + '"/><stop offset="1" stop-color="' + dk + '"/></linearGradient>' +
-      '<radialGradient id="' + id + 'd" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="' + shade(c, .75) + '"/><stop offset=".55" stop-color="' + shade(c, .15) + '"/><stop offset="1" stop-color="' + shade(c, -.15) + '"/></radialGradient></defs>' +
-      '<path d="M14 1h13l7 22-9 6z" fill="#e53935"/><path d="M50 1H37l-7 22 9 6z" fill="#1e88e5"/><path d="M27 1h10l-1.500 8h-7z" fill="#ffd54f" opacity=".0"/>' +
-      '<path d="M14 1h6l8 25-3 3z" fill="#ff8a80" opacity=".55"/><path d="M50 1h-6l-8 25 3 3z" fill="#82b1ff" opacity=".55"/>' +
-      '<circle cx="32" cy="44" r="25" fill="url(#' + id + 'r)" stroke="' + dk + '" stroke-width="1.5"/>' +
-      '<circle cx="32" cy="44" r="20.500" fill="url(#' + id + 'd)" stroke="' + dk + '" stroke-width="1"/>' +
-      '<circle cx="32" cy="44" r="23" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1" stroke-dasharray="1.500 2.500"/>' +
-      '<g transform="translate(18.500 24.500) scale(.64)"><use href="#pw' + m.pc + '" width="45" height="45" class="mpc"/></g>' + crown + stars +
-      '<ellipse cx="22" cy="30" rx="9" ry="4.500" transform="rotate(-35 22 30)" fill="#fff" opacity=".38"/></svg>';
+    var s = size || 56, t = Math.min(3, m.tier || 0);
+    var f = m.img || (t >= 3 ? 'cup_gold' : t === 2 ? 'medal_gold' : t === 1 ? 'medal_silver' : 'medal_bronze');
+    return '<span class="medalbox' + (m.ok ? '' : ' off') + '" style="width:' + s + 'px;height:' + Math.round(s * 1.12) + 'px"><img class="medal' + (m.ok ? '' : ' off') + '" src="' + f + '.webp" alt="" aria-hidden="true" width="' + s + '" height="' + Math.round(s * 1.12) + '"></span>';
   }
   /* показывает новые награды; вызывать с набором «до» */
   function newMedals(before) {
@@ -2650,7 +2655,7 @@ if (typeof module !== 'undefined') module.exports = Eng;
   function medalsHTML(list) {
     if (!list.length) return '';
     var h = '<div class="newm"><b>Новые награды!</b><div class="mrow">';
-    list.forEach(function (m) { h += '<div class="mitem">' + medalSvg(m, 92) + '<span>' + esc(m.name) + '</span><small>' + esc(m.grp) + '</small></div>'; });
+    list.forEach(function (m) { h += '<div class="mitem">' + medalSvg(m, 110) + '<span>' + esc(m.name) + '</span><small>' + esc(m.grp) + '</small></div>'; });
     return h + '</div></div>';
   }
 
@@ -2996,7 +3001,7 @@ if (typeof module !== 'undefined') module.exports = Eng;
     var grp = '';
     mm.forEach(function (m) {
       if (m.grp !== grp) { if (grp) h += '</div></section>'; grp = m.grp; h += '<section class="mgroup"><h3>' + esc(grp) + '</h3><div class="mgrid">'; }
-      h += '<div class="mcell' + (m.ok ? ' ok' : '') + '" title="' + esc(m.desc) + '">' + medalSvg(m, 84) + '<span>' + esc(m.name) + '</span><small>' + (m.ok ? 'получена' : esc(m.desc)) + '</small></div>';
+      h += '<div class="mcell' + (m.ok ? ' ok' : '') + '" title="' + esc(m.desc) + '">' + medalSvg(m, 104) + '<span>' + esc(m.name) + '</span><small>' + (m.ok ? 'получена' : esc(m.desc)) + '</small></div>';
     });
     h += '</div></section>';
     view.innerHTML = '<h2>Награды</h2>' +
@@ -9798,16 +9803,7 @@ if (typeof module !== 'undefined') module.exports = Eng;
       var ttl = pl === 1 ? '🏆 Вы победили в турнире!' : pl <= 3 ? '🥇 Вы на пьедестале! ' + pl + ' место' : 'Ваше место: ' + pl + ' из 20';
       var cls = ['g1', 'g2', 'g3'], ord = [1, 0, 2];
       var PAL = [['#fff3b0', '#ffc928', '#b87a00', '#ff4d4d'], ['#ffffff', '#c9d2d9', '#7d8890', '#3f6fe0'], ['#ffe0c2', '#d98a4e', '#8a4a1f', '#3aa655']];
-      function trophy(k) {
-        var c = PAL[k], id = 'tg' + k;
-        return '<svg viewBox="0 0 140 170" class="y2tro" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c[0] + '"/><stop offset=".5" stop-color="' + c[1] + '"/><stop offset="1" stop-color="' + c[2] + '"/></linearGradient></defs>' +
-          '<path d="M34 34 C8 34 8 74 40 80" fill="none" stroke="url(#' + id + ')" stroke-width="9" stroke-linecap="round"/><path d="M106 34 C132 34 132 74 100 80" fill="none" stroke="url(#' + id + ')" stroke-width="9" stroke-linecap="round"/>' +
-          '<path d="M32 22 H108 C108 78 94 100 70 106 C46 100 32 78 32 22Z" fill="url(#' + id + ')" stroke="' + c[2] + '" stroke-width="2"/><ellipse cx="70" cy="22" rx="38" ry="7" fill="' + c[0] + '" stroke="' + c[2] + '" stroke-width="2"/>' +
-          '<rect x="62" y="104" width="16" height="22" fill="url(#' + id + ')"/><path d="M42 144 H98 L90 126 H50Z" fill="url(#' + id + ')" stroke="' + c[2] + '" stroke-width="2"/><rect x="38" y="144" width="64" height="10" rx="4" fill="url(#' + id + ')" stroke="' + c[2] + '" stroke-width="2"/>' +
-          '<path d="M48 54 L40 82 L56 74 L62 88 L64 56Z M92 54 L100 82 L84 74 L78 88 L76 56Z" fill="' + c[3] + '" opacity=".95"/><circle cx="70" cy="56" r="19" fill="url(#' + id + ')" stroke="' + c[2] + '" stroke-width="3"/><circle cx="70" cy="56" r="14" fill="none" stroke="' + c[0] + '" stroke-width="2"/>' +
-          '<text x="70" y="64" text-anchor="middle" font-size="22" font-weight="900" font-family="Arial,sans-serif" fill="' + (k === 0 ? '#b03030' : k === 1 ? '#2a4db0' : '#7a3d12') + '">' + (k + 1) + '</text>' +
-          (k === 0 ? '<path d="M50 6 L56 -4 L63 4 L70 -6 L77 4 L84 -4 L90 6Z" fill="url(#' + id + ')" stroke="' + c[2] + '" stroke-width="2" transform="translate(0 6)"/>' : '') + '</svg>';
-      }
+      function trophy(k) { return '<img class="y2tro" src="' + ['cup_gold', 'cup_silver', 'cup_bronze'][k] + '.webp" alt="" aria-hidden="true">'; }
       var pod = '<div class="y2pod">' + ord.map(function (k) { var r = rows[k]; return '<div class="y2pc ' + cls[k] + (r.me ? ' me' : '') + '"><div class="y2pav">' + (r.o ? ava2(r.o) : (meAv(true) || '<span class="y2you">👤</span>')) + '</div>' + trophy(k) + '<div class="y2plq"><b>' + esc(r.n) + (r.me && r.n !== 'Вы' ? ' (вы)' : '') + '</b><span>' + fmtSc(r.sc) + ' оч.</span></div><div class="y2blk"><i>🌿</i><em>' + (k + 1) + '</em><i>🌿</i></div></div>'; }).join('') + '</div>';
       var ttl = pl === 1 ? 'Вы победили в турнире!' : pl <= 3 ? 'Вы на пьедестале! ' + pl + ' место' : 'Ваше место: ' + pl + ' из 20';
       function plq(k, r) { return '<div class="y2hp p' + (k + 1) + '"><b>' + esc(r.n) + (r.me && r.n !== 'Вы' ? ' (вы)' : '') + '</b><span>' + fmtSc(r.sc) + ' оч.</span></div>'; }
