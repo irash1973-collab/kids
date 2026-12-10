@@ -17944,8 +17944,31 @@ window.__ED={"qn":[[15,2,55,47],[1,15,57,50],[13,3,53,60],[51,57,35,36],[30,62,4
   var L = { id: 'defp', t: 'Защита фигуры', d: 'Шесть способов защитить атакованную фигуру: уйти, побить, закрыть линию, защитить, контрудар и связка.', run: runTask, slides: SL, gen: function (lv) { var f = T[lv - 1]; return f ? f() : null; } };
   Object.defineProperty(L, 'levels', { get: function () { return T.length; } });
   LESS.defp = L;
+  /* Второй урок: способ не называется, позиции зеркальные (слева направо), порядок перемешан */
+  function fl(sq) { return (sq & ~7) | (7 - (sq & 7)); }
+  function flFen(f) { var a = f.split(' '); a[0] = a[0].split('/').map(function (x) { return x.split('').reverse().join(''); }).join('/'); return a.join(' '); }
+  var ORD = []; for (var q = 0; q < 6; q++) for (var m6 = 0; m6 < 6; m6++) ORD.push(m6 * 6 + q);
+  var MODES6 = ['move', 'take', 'block', 'guard', 'counter', 'pin'];
+  var BY = {}; BANK.forEach(function (r) { (BY[r[1]] = BY[r[1]] || []).push(r); });
+  var BANK2 = []; for (var k6 = 0; k6 < 6; k6++) MODES6.forEach(function (md) { var r = BY[md][k6]; if (r) BANK2.push([flFen(r[0]), r[1], r[2].map(function (x) { return [fl(x[0]), fl(x[1])]; }), fl(r[3]), (r[4] || []).map(function (x) { return [fl(x[0]), fl(x[1])]; })]); });
+  function mixTask(r) {
+    var pos = E.fromFEN(r[0]), mode = r[1], sols = r[2], alts = r[4] || [], hl = {}; hl[r[3]] = true;
+    function has(list, m) { return list.some(function (z) { return z[0] === m.f && z[1] === m.t; }); }
+    return { pos: pos, say: 'Твою фигуру атакуют! Спаси её. Выбери способ сам.', sub: 'атакованная фигура отмечена. Способов может быть несколько', hl: hl,
+      ok: function (m) { return has(sols, m) || has(alts, m); },
+      good: function (m) { return has(sols, m) ? 'Верно! Это способ «' + MN[mode] + '».' : 'Верно! Фигура спасена. Но ты нашёл другой способ, не такой, как был задуман. Молодец!'; },
+      bad: function () { return 'Так фигуру не спасти: её побьют или ты потеряешь другую. Вспомни шесть способов и проверь каждый.'; } };
+  }
+  var T2 = BANK2.map(function (r) { return function () { return mixTask(r); }; });
+  var SL2 = [
+    { h: 'Выбери способ сам', p: ['Теперь я не подскажу способ. Ты сам решаешь, как спасти фигуру. Иногда подходят сразу несколько способов, выбирай любой, главное, чтобы фигура была в безопасности.'] },
+    { h: 'Проверь по порядку', p: ['<b>1.</b> Кто нападает и чем он защищён? <b>2.</b> Можно ли его побить? <b>3.</b> Можно ли уйти на безопасное поле? <b>4.</b> Можно ли закрыть линию или защитить фигуру? <b>5.</b> Есть ли контрудар или связка?', 'Перед ходом смотри, не оставляешь ли ты другую фигуру без защиты.'] }
+  ];
+  var L2 = { id: 'defp2', t: 'Защита фигуры: выбери способ', d: 'Фигуре угрожают, а способ защиты выбираешь сам. Позиции новые, подсказок нет.', run: runTask, slides: SL2, gen: function (lv) { var f = T2[lv - 1]; return f ? f() : null; } };
+  Object.defineProperty(L2, 'levels', { get: function () { return T2.length; } });
+  LESS.defp2 = L2;
   var gi = -1; GROUPS.forEach(function (g, i) { if (g.n === 'Защита от шаха') gi = i; });
-  GROUPS.splice(gi < 0 ? GROUPS.length : gi + 1, 0, { n: 'Защита фигуры', ids: ['defp'] });
+  GROUPS.splice(gi < 0 ? GROUPS.length : gi + 1, 0, { n: 'Защита фигуры', ids: ['defp', 'defp2'] });
 })();
 
 /* ===== Блок «Логика»: задания в духе «Логической страны» (узоры, лишнее, счёт, числа, загадки) ===== */
@@ -20749,7 +20772,7 @@ window.__trnImg = 'kd_6c553c2f.jpg';
     { k: 14, ic: '🧠', n: 'План мата', ids: ['pm1', 'pm2'] },
     { k: 9, ic: '🛡️', n: 'Защита от мата', ids: ['defm'] },
     { k: 10, ic: '♚', n: 'Защита от шаха', ids: ['defc'] },
-    { k: 11, ic: '🧱', n: 'Защита фигуры', ids: ['defp'] },
+    { k: 11, ic: '🧱', n: 'Защита фигуры', ids: ['defp', 'defp2'] },
     { k: 6, ic: '⚔️', n: 'Тактика', ids: ['forkN', 'forkQ', 'forkR', 'forkB', 'forkP', 'forkK', 'pin', 'disc', 'gain'] },
     { k: 7, ic: '♟️', n: 'Пешечные окончания', ids: ['pe1', 'pe2', 'pe3', 'pe4', 'pe5', 'pe6', 'pe7', 'pe9'] },
     { k: 12, ic: '🧩', n: 'Логика', ids: ['lg_board', 'lg_pieces', 'lg_pawn', 'lg_pat', 'lg_odd', 'lg_cnt', 'lg_miss', 'lg_cmp', 'lg_num', 'lg_word'] },
