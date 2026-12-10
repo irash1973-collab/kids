@@ -989,6 +989,9 @@ body.y2 #prof { display: none; }
 .gk-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}.gk-badge{background:#eee;border-radius:14px;padding:12px;text-align:center;opacity:.6}.gk-badge.on{background:#fff3c4;opacity:1;box-shadow:0 2px 8px rgba(217,163,0,.35)}.gk-badge b{display:block}.gk-badge small{display:block;color:#666;font-size:12px}.gk-bi{font-size:34px;display:block}
 @media(max-width:520px){.gk-row{grid-template-columns:1.4fr 1fr 1fr 1fr;font-size:13px}}
 .gk-order{display:flex;gap:4px;justify-content:center;margin:8px 0;flex-wrap:wrap}.gk-order span{display:flex;flex-direction:column;align-items:center;background:#fff;border-radius:8px;padding:2px 4px;box-shadow:0 1px 3px rgba(0,0,0,.15)}.gk-order i{font-size:11px;font-style:normal;color:#777}.gk-order .pcs{width:38px;height:38px}
+.gk-sm{display:grid;grid-template-columns:repeat(8,1fr);width:min(220px,60vw);margin:6px auto;border:3px solid #8b5a2b;border-radius:6px;overflow:hidden}.gk-sm i{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}.gk-sm i.l{background:#fff3d3}.gk-sm i.d{background:#7aa6da}.gk-sm .pcs{width:90%;height:90%}
+.gk-addr{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px;max-width:520px;margin:6px auto}.gk-ad{display:flex;align-items:center;gap:6px;background:#fff;border-radius:10px;padding:4px 8px;box-shadow:0 1px 3px rgba(0,0,0,.15)}.gk-ae{font-size:28px;line-height:1}.gk-ad input{width:54px;font-size:20px;text-align:center;border:2px solid #ccc;border-radius:8px;padding:4px}.gk-ad input.okf{border-color:#2ecc40;background:#e6f9e8}.gk-ad input.bad{border-color:#e0245e;background:#fde8ee}
+.gk-odd{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}.gk-oc{min-width:96px;font-size:34px;font-weight:700;color:#5b2bd9;background:#fff;border:4px solid #8fd0ff;border-radius:16px;padding:14px 10px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.2)}.gk-oc.okc{border-color:#2ecc40;background:#e6f9e8}.gk-oc.badc{border-color:#e0245e;background:#fde8ee;opacity:.6}
 .gk-pal{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:8px 0}.gk-pb{width:44px;height:44px;border-radius:10px;border:2px solid #ddd;background:#fff;padding:2px;cursor:pointer;font-size:24px}.gk-pb.on{border-color:#f5b800;background:#fff3c4}.gk-pb .pcs{width:36px;height:36px}
 .gk-opts{display:grid;gap:8px;margin:8px 0}.gk-opt{display:flex;align-items:center;gap:10px;font-size:18px;padding:8px 14px;border-radius:12px;border:2px solid #ddd;background:#fff;cursor:pointer;text-align:left}.gk-opt .pcs{width:40px;height:40px}.gk-opt.on{border-color:#f5b800;background:#fff3c4}
 .gk-ladder{display:flex;gap:4px;margin:6px 0;align-items:flex-end}.gk-step{flex:1;border-radius:8px 8px 0 0;background:#e8e2d0;text-align:center;padding:4px 0;font-size:18px;min-height:26px}.gk-step:nth-child(1){min-height:32px}
@@ -12092,6 +12095,298 @@ L.slides=slides;
       next();
     }
   });
+
+  /* ----- Копия позиции (образец рядом) ----- */
+  GK.add({
+    id: 'copy', group: 'att', ic: '🔎', t: 'Расставь как на образце',
+    d: 'Справа образец, слева твоя пустая доска. Расставь фигуры точно так же, пока идёт время.',
+    rules: ['Над доской показан маленький образец с фигурами.', 'Выбери фигуру в наборе и нажми на поле на большой доске. Ошибся — выбери ластик 🧽 и нажми на фигуру.', 'Когда расставишь всё, нажми «ОК». Если верно, получишь очки и секунды. Если есть ошибки, очки вычитаются, и можно исправить.', 'Позиции становятся всё сложнее.'],
+    start: function (ctx) {
+      var orig, mem, pal = 0, over = false, round = 0;
+      function sample(b) {
+        var h = '<div class="gk-sm" aria-label="Образец">';
+        for (var i = 0; i < 64; i++) h += '<i class="' + ((((i & 7) + (i >> 3)) & 1) ? 'd' : 'l') + '">' + (b[i] ? pcHTML(b[i]) : '') + '</i>';
+        return h + '</div>';
+      }
+      function palette() {
+        var h = '<div class="gk-pal">', v;
+        for (var c = 1; c >= -1; c -= 2) for (v = 1; v <= 6; v++) h += '<button class="gk-pb" data-v="' + (v * c) + '" aria-label="' + PNAME[v] + '">' + pcHTML(v * c) + '</button>';
+        h += '<button class="gk-pb" data-v="x" aria-label="Убрать">🧽</button></div><p><button class="btn" id="gkDone">ОК</button></p>';
+        ctx.extra(h);
+        Array.prototype.forEach.call(document.querySelectorAll('.gk-pb'), function (b) { b.onclick = function () { pal = b.dataset.v === 'x' ? 'x' : +b.dataset.v; Array.prototype.forEach.call(document.querySelectorAll('.gk-pb'), function (c) { c.classList.toggle('on', c === b); }); }; });
+        document.getElementById('gkDone').onclick = function () { check(true); };
+      }
+      function cnt() { var c = 0; for (var i = 0; i < 64; i++) if (orig[i]) c++; return c; }
+      function same() { for (var i = 0; i < 64; i++) if (orig[i] !== mem[i]) return false; return true; }
+      function next() {
+        round++; var lv = round <= 2 ? 1 : round <= 4 ? 2 : 3, b = new Int8Array(64), inv = [], i, c, tgt = lv === 1 ? 8 + rnd(3) : lv === 2 ? 12 + rnd(4) : 17 + rnd(5);
+        for (c = 1; c >= -1; c -= 2) { inv.push(6 * c, 5 * c, 4 * c, 4 * c, 3 * c, 3 * c, 2 * c, 2 * c); for (i = 0; i < 8; i++) inv.push(1 * c); }
+        var pool = []; for (i = 0; i < 64; i++) pool.push(i);
+        function take(v) { for (var q = 0; q < 80; q++) { var k = rnd(pool.length), sq = pool[k]; if (Math.abs(v) === 1 && ((sq >> 3) === 0 || (sq >> 3) === 7)) continue; pool.splice(k, 1); b[sq] = v; return true; } return false; }
+        take(6); var wk = b.indexOf(6), tries = 0;
+        do { if (tries) { b[b.indexOf(-6)] = 0; pool = []; for (i = 0; i < 64; i++) if (!b[i]) pool.push(i); } take(-6); tries++; var bk = b.indexOf(-6); } while (tries < 30 && Math.max(Math.abs((wk & 7) - (bk & 7)), Math.abs((wk >> 3) - (bk >> 3))) < 2);
+        var rest = inv.filter(function (v) { return Math.abs(v) !== 6; });
+        for (i = rest.length - 1; i > 0; i--) { var jj = rnd(i + 1), tt = rest[i]; rest[i] = rest[jj]; rest[jj] = tt; }
+        var placed = 2; for (i = 0; i < rest.length && placed < tgt; i++) if (take(rest[i])) placed++;
+        var n = placed;
+        orig = b; mem = new Int8Array(64); pal = 0; setBoard(ctx.S, mem);
+        ctx.head(sample(orig)); palette(); ctx.draw();
+        ctx.prompt('Расставь фигуры на большой доске так же, как на образце. Фигур: <b>' + cnt() + '</b>'); ctx.msg('Выбери фигуру внизу и нажми на поле. Когда всё готово, нажми «ОК».');
+      }
+      function check(byBtn) {
+        if (over) return;
+        if (same()) { over = true; ctx.ok('Точно как на образце!'); ctx.later(function () { over = false; next(); }, 900); return; }
+        if (byBtn) {
+          var wrong = 0, miss = 0, S = ctx.S, i; S.mark = {};
+          for (i = 0; i < 64; i++) { if (mem[i] && mem[i] !== orig[i]) { wrong++; S.mark[i] = 'e:❌'; } else if (orig[i] && !mem[i]) miss++; }
+          ctx.bad(wrong ? 'Не на месте или лишних: ' + wrong + (miss ? ', ещё не хватает: ' + miss : '') : 'Не хватает фигур: ' + miss);
+          ctx.draw(); ctx.later(function () { S.mark = {}; ctx.draw(); }, 900);
+        }
+      }
+      ctx.click = function (i) {
+        if (over || !pal) { if (!pal) ctx.msg('Сначала выбери фигуру в наборе внизу.'); return; }
+        if (pal === 'x') mem[i] = 0; else mem[i] = pal;
+        ctx.S.pos.b = mem; ctx.S.mark = {}; ctx.draw();
+      };
+      next();
+    }
+  });
+
+  /* ----- Щелкай на все предметы ----- */
+  GK.add({
+    id: 'clickall', group: 'att', ic: '👆', t: 'Щелкай на все предметы',
+    d: 'На доске разбросаны фигуры и предметы. Нажми на каждый из них, пока не вышло время.',
+    rules: ['На доске лежат фигуры, грибы, конфеты и карточные масти.', 'Нажми на каждый предмет. Он исчезнет, и ты получишь очки.', 'Нажал на пустое поле: минус очки.', 'Когда уберёшь всё, начнётся новый раунд, предметов станет больше.'],
+    start: function (ctx) {
+      var round = 0, left = 0, items = {}, EM = ['🍄', '🍬', '♣️', '♠️', '⭐', '🍎', '🧸', '🎈'];
+      function next() {
+        round++; var n = Math.min(40, 16 + round * 3 + rnd(4)), b = new Int8Array(64), pool = [], i, S = ctx.S;
+        for (i = 0; i < 64; i++) pool.push(i);
+        setBoard(S, b); items = {}; left = 0;
+        for (i = 0; i < n; i++) {
+          var sq = pool.splice(rnd(pool.length), 1)[0];
+          if (rnd(3) === 0) { var t = [2, 3, 4, 4, 5][rnd(5)] * (rnd(2) ? 1 : -1); b[sq] = t; } else S.mark[sq] = 'e:' + EM[rnd(EM.length)];
+          items[sq] = 1; left++;
+        }
+        ctx.draw(); upd(); ctx.msg('Нажимай на все фигуры и предметы.');
+      }
+      function upd() { ctx.prompt('Осталось предметов: <b>' + left + '</b>'); }
+      ctx.click = function (i) {
+        var S = ctx.S;
+        if (!items[i]) { ctx.bad('Здесь пусто.'); return; }
+        delete items[i]; left--; S.pos.b[i] = 0; delete S.mark[i];
+        ctx.ok(left ? 'Есть!' : 'Всё собрано! Бонус +3 секунды'); ctx.draw(); upd();
+        if (!left) { ctx.addTime(3000); ctx.later(next, 700); }
+      };
+      next();
+    }
+  });
+
+  /* ----- Адреса картинок ----- */
+  GK.add({
+    id: 'addr', group: 'att', ic: '📮', t: 'Адреса картинок',
+    d: 'На доске лежат картинки. Впиши в окошки, на каком поле стоит каждая из них.',
+    rules: ['Справа от каждой картинки есть окошко.', 'Впиши в него поле, на котором картинка стоит, например b5 (буква и цифра).', 'Нажми «ОК». Верные ответы дают очки, неверные очки отнимают, и их можно исправить.', 'Когда все ответы верные, начнётся новый раунд, картинок будет больше.'],
+    start: function (ctx) {
+      var round = 0, pics = [], EM = ['🍄', '🍬', '☂️', '🚗', '🥕', '🍓', '🐟', '🎁', '🔒', '👟', '👕', '♣️', '♠️', '⭐', '🍎', '🧸', '🎈', '🍌'];
+      function norm(t) {
+        t = String(t || '').toLowerCase().replace(/\s+/g, '');
+        var m = { 'а': 'a', 'в': 'b', 'с': 'c', 'е': 'e', 'н': 'h', 'ф': 'a', 'и': 'b', 'у': 'e', 'п': 'g' };
+        return t.split('').map(function (c) { return m[c] || c; }).join('');
+      }
+      function sq(i) { return 'abcdefgh'[i & 7] + (8 - (i >> 3)); }
+      function next() {
+        round++; var n = Math.min(12, 4 + round), b = new Int8Array(64), pool = [], i, S = ctx.S, em = EM.slice();
+        for (i = 0; i < 64; i++) pool.push(i);
+        setBoard(S, b); pics = [];
+        for (i = 0; i < n; i++) { var q = pool.splice(rnd(pool.length), 1)[0], e = em.splice(rnd(em.length), 1)[0]; S.mark[q] = 'e:' + e; pics.push({ sq: q, e: e, ok: false }); }
+        var h = '<div class="gk-addr">';
+        pics.forEach(function (o, k) { h += '<label class="gk-ad"><span class="gk-ae">' + o.e + '</span><input type="text" maxlength="2" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" data-k="' + k + '" aria-label="Поле для картинки ' + (k + 1) + '"></label>'; });
+        h += '</div><p><button class="btn" id="gkAok">ОК</button></p>';
+        ctx.extra(h); ctx.draw(); ctx.prompt('Впиши адреса картинок: букву и цифру поля, например <b>b5</b>. Картинок: <b>' + n + '</b>'); ctx.msg('Заполни окошки и нажми «ОК».');
+        document.getElementById('gkAok').onclick = check;
+        Array.prototype.forEach.call(document.querySelectorAll('.gk-ad input'), function (inp) { inp.onkeydown = function (ev) { if (ev.key === 'Enter') check(); }; });
+      }
+      function check() {
+        var inputs = document.querySelectorAll('.gk-ad input'), good = 0, wrong = 0, empty = 0;
+        Array.prototype.forEach.call(inputs, function (inp) {
+          var o = pics[+inp.dataset.k]; if (o.ok) return;
+          var v = norm(inp.value);
+          if (!v) { empty++; return; }
+          if (v === sq(o.sq)) { o.ok = true; good++; inp.readOnly = true; inp.className = 'okf'; }
+          else { wrong++; inp.className = 'bad'; inp.value = ''; }
+        });
+        for (var k = 0; k < good; k++) ctx.ok('Верно!');
+        for (k = 0; k < wrong; k++) ctx.bad('Неверный адрес.');
+        if (!good && !wrong) { ctx.msg(empty ? 'Впиши адреса в окошки.' : 'Всё уже верно.'); }
+        var rest = pics.filter(function (o) { return !o.ok; }).length;
+        if (!rest) { ctx.addTime(3000); ctx.msg('Все адреса верные! Бонус +3 секунды', 'good'); ctx.later(next, 900); }
+        else ctx.prompt('Осталось найти адресов: <b>' + rest + '</b>');
+      }
+      ctx.click = function () {};
+      next();
+    }
+  });
+
+  /* ----- Убери лишнее ----- */
+  GK.add({
+    id: 'odd', group: 'att', ic: '🎰', t: 'Убери лишнее',
+    d: 'В окошках записаны адреса полей. Один из них неверный: такого поля на доске нет. Найди его.',
+    rules: ['На доске поля называют буквой от a до h и цифрой от 1 до 8, например b4.', 'Среди адресов один записан неправильно: буква не та, цифра не та или они стоят не в том порядке.', 'Нажми на неправильный адрес.', 'С каждым раундом окошек становится больше.'],
+    start: function (ctx) {
+      var round = 0, bad = -1, Lg = 'abcdefgh';
+      function noBoard() { Array.prototype.forEach.call(document.querySelectorAll('#bt,.bsize,.boardbox'), function (e) { e.style.display = 'none'; }); }
+      function good() { var u = rnd(2); var l = Lg[rnd(8)], d = 1 + rnd(8); return (u ? l.toUpperCase() : l) + d; }
+      function wrong() {
+        var k = rnd(5), l = Lg[rnd(8)], d = 1 + rnd(8);
+        if (k === 0) return d + l;
+        if (k === 1) return 'ijklmnpqrstuvwxyz'[rnd(17)] + d;
+        if (k === 2) return l + (rnd(2) ? 9 : 0);
+        if (k === 3) return ['Я', 'Ж', 'Ы', 'Щ', 'Ю', 'Ш'][rnd(6)] + d;
+        return d + (rnd(2) ? 'Я' : l.toUpperCase());
+      }
+      function next() {
+        round++; var n = Math.min(6, 3 + Math.floor((round - 1) / 3)), i, seen = {}, arr = [];
+        while (arr.length < n - 1) { var g = good(); if (seen[g.toLowerCase()]) continue; seen[g.toLowerCase()] = 1; arr.push(g); }
+        bad = rnd(n); arr.splice(bad, 0, wrong());
+        noBoard();
+        var h = '<div class="gk-odd">'; arr.forEach(function (t, k) { h += '<button class="gk-oc" data-k="' + k + '">' + t + '</button>'; }); h += '</div>';
+        ctx.extra(h); ctx.prompt('Найди <b>неправильный</b> адрес: такого поля нет на шахматной доске.'); ctx.msg('Нажми на лишний адрес.');
+        Array.prototype.forEach.call(document.querySelectorAll('.gk-oc'), function (btn) {
+          btn.onclick = function () {
+            if (btn.disabled) return;
+            if (+btn.dataset.k === bad) { btn.classList.add('okc'); Array.prototype.forEach.call(document.querySelectorAll('.gk-oc'), function (c) { c.disabled = true; }); ctx.ok('Верно, такого поля нет!'); ctx.later(next, 800); }
+            else { btn.classList.add('badc'); btn.disabled = true; ctx.bad('Это настоящее поле.'); }
+          };
+        });
+      }
+      ctx.click = function () {};
+      next();
+    }
+  });
+
+  /* ----- общие названия фигур для новых игр ----- */
+  var PL = { 1: 'пешки', 2: 'коней', 3: 'слонов', 4: 'ладьи', 5: 'ферзей', 6: 'королей' };
+  var PLN = { 1: 'пешки', 2: 'кони', 3: 'слоны', 4: 'ладьи', 5: 'ферзи', 6: 'короли' };
+  var FRU = ['🍎', '🍌', '🍊', '🍓', '🍇', '🍐', '🍒', '🍑'];
+  function typeBag() { var a = [4, 3, 2, 5, 6, 1]; for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  /* ----- Найди все фигуры ----- */
+  GK.add({
+    id: 'findall', group: 'att', ic: '🔭', t: 'Найди все фигуры',
+    d: 'Среди фигур и картинок спрятались нужные фигуры. Найди их все: ладьи, слонов, коней, ферзей, королей, пешки.',
+    rules: ['Сверху написано, какие фигуры искать.', 'Нажимай только на них. Нужная фигура засчитывается, и ты получаешь очки.', 'Нажал не туда: минус очки.', 'Нашёл все: начинается новый раунд, другая фигура и больше помех.'],
+    start: function (ctx) {
+      var bag = [], round = 0, T = 4, left = 0, targets = {};
+      function next() {
+        if (!bag.length) bag = typeBag(); T = bag.pop(); round++;
+        var b = new Int8Array(64), pool = [], i, S = ctx.S, k = Math.min(T === 6 ? 2 : 8, 3 + Math.floor(round / 2) + (T === 6 ? 0 : 1)), clutter = Math.min(34, 20 + round * 2), others = [1, 2, 3, 4, 5, 6].filter(function (x) { return x !== T; });
+        for (i = 0; i < 64; i++) pool.push(i);
+        setBoard(S, b); targets = {}; left = 0;
+        for (i = 0; i < k; i++) { var q = pool.splice(rnd(pool.length), 1)[0]; if (T === 1 && ((q >> 3) === 0 || (q >> 3) === 7)) { i--; continue; } b[q] = T * (rnd(2) ? 1 : -1); targets[q] = 1; left++; }
+        for (i = 0; i < clutter; i++) {
+          q = pool.splice(rnd(pool.length), 1)[0];
+          if (rnd(2)) { var o = others[rnd(others.length)]; if (o === 1 && ((q >> 3) === 0 || (q >> 3) === 7)) o = 3; b[q] = o * (rnd(2) ? 1 : -1); } else S.mark[q] = 'e:' + ['🍄', '🍬', '☂️', '🥕', '🍓', '🐟', '🎁', '🔒', '👟', '⭐'][rnd(10)];
+        }
+        ctx.draw(); upd(); ctx.msg('Нажимай на нужные фигуры.');
+      }
+      function upd() { ctx.prompt('Найди <b>' + ({ 1: 'все пешки', 2: 'всех коней', 3: 'всех слонов', 4: 'все ладьи', 5: 'всех ферзей', 6: 'обоих королей' }[T]) + '</b> на доске. Осталось: <b>' + left + '</b> ' + pcHTML(T)); }
+      ctx.click = function (i) {
+        var S = ctx.S;
+        if (targets[i]) { delete targets[i]; left--; S.mark[i] = 'e:✅'; ctx.ok(left ? 'Нашёл!' : 'Все найдены! Бонус +3 секунды'); ctx.draw(); upd(); if (!left) { ctx.addTime(3000); ctx.later(next, 800); } }
+        else if (S.mark[i] === 'e:✅') return;
+        else { S.mark[i] = (S.mark[i] || '') + ''; var old = S.mark[i]; S.mark[i] = 'e:❌'; ctx.bad('Это не та фигура.'); ctx.draw(); ctx.later(function () { if (old) S.mark[i] = old; else delete S.mark[i]; ctx.draw(); }, 600); }
+      };
+      next();
+    }
+  });
+
+  /* ----- Расставь в начальную позицию ----- */
+  GK.add({
+    id: 'home', group: 'att', ic: '🏰', t: 'Расставь в начальную позицию',
+    d: 'Поставь ладьи, слонов, коней, ферзей, королей или пешки на их места в начальной позиции.',
+    rules: ['Сверху написано, какие фигуры ставить.', 'Выбери белую или чёрную фигуру внизу и нажми на её поле в начальной позиции.', 'Верно: фигура встанет. Неверно: минус очки.', 'Поставил все: начинается новый раунд с другими фигурами.'],
+    start: function (ctx) {
+      var bag = [], T = 4, need = {}, left = 0, pal = 0;
+      function homes(t) {
+        var o = {}, f; if (t === 1) { for (f = 0; f < 8; f++) { o[48 + f] = 1; o[8 + f] = -1; } return o; }
+        var files = { 4: [0, 7], 2: [1, 6], 3: [2, 5], 5: [3], 6: [4] }[t]; files.forEach(function (x) { o[56 + x] = t; o[x] = -t; }); return o;
+      }
+      function next() {
+        if (!bag.length) bag = typeBag(); T = bag.pop(); need = homes(T); left = Object.keys(need).length; pal = 0;
+        setBoard(ctx.S, new Int8Array(64)); ctx.draw();
+        ctx.extra('<div class="gk-pal"><button class="gk-pb" data-v="' + T + '" aria-label="белая">' + pcHTML(T) + '</button><button class="gk-pb" data-v="' + (-T) + '" aria-label="чёрная">' + pcHTML(-T) + '</button></div>');
+        Array.prototype.forEach.call(document.querySelectorAll('.gk-pb'), function (b) { b.onclick = function () { pal = +b.dataset.v; Array.prototype.forEach.call(document.querySelectorAll('.gk-pb'), function (c) { c.classList.toggle('on', c === b); }); }; });
+        upd(); ctx.msg('Выбери фигуру и нажми на поле.');
+      }
+      function upd() { ctx.prompt('Расставь <b>' + PL[T] + '</b> в начальную позицию. Осталось поставить: <b>' + left + '</b>'); }
+      ctx.click = function (i) {
+        var S = ctx.S, b = S.pos.b;
+        if (!pal) { ctx.msg('Сначала выбери белую или чёрную фигуру внизу.'); return; }
+        if (b[i]) return;
+        if (need[i] === pal) { b[i] = pal; delete need[i]; left--; ctx.ok(left ? 'Верно!' : 'Все на местах! Бонус +3 секунды'); ctx.draw(); upd(); if (!left) { ctx.addTime(3000); ctx.later(next, 900); } }
+        else { S.mark = {}; S.mark[i] = 'e:❌'; ctx.bad('Здесь она в начальной позиции не стоит.'); ctx.draw(); ctx.later(function () { S.mark = {}; ctx.draw(); }, 600); }
+      };
+      next();
+    }
+  });
+
+  /* ----- Клоун и фрукты ----- */
+  GK.add({
+    id: 'clown', group: 'piece', ic: '🤡', t: 'Клоун и фрукты',
+    d: 'Клоун ходит как шахматная фигура. Помоги ему собрать все фрукты и попасть на поле h1. Через чужие фигуры ходить нельзя.',
+    rules: ['Сверху написано, как ходит клоун: как ладья, слон, конь, ферзь или король.', 'Нажми на поле, куда клоун может пойти. Оно подсвечено.', 'Заходить на поля с фигурами нельзя, а проходить сквозь них можно только коню.', 'Собери все фрукты, потом иди на поле h1.'],
+    start: function (ctx) {
+      var bag = [], T = 4, cl = 0, fruits = {}, left = 0, block = {}, round = 0;
+      var DIRS = { 4: [[1, 0], [-1, 0], [0, 1], [0, -1]], 3: [[1, 1], [1, -1], [-1, 1], [-1, -1]], 5: [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] };
+      function reach(from, blk, t) {
+        var out = [], x = from & 7, y = from >> 3, k, d, nx, ny, sq;
+        if (t === 2) { [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]].forEach(function (m) { nx = x + m[0]; ny = y + m[1]; if (nx >= 0 && nx < 8 && ny >= 0 && ny < 8 && !blk[ny * 8 + nx]) out.push(ny * 8 + nx); }); return out; }
+        var ds = t === 6 ? DIRS[5] : DIRS[t];
+        ds.forEach(function (dd) { nx = x + dd[0]; ny = y + dd[1]; while (nx >= 0 && nx < 8 && ny >= 0 && ny < 8 && !blk[ny * 8 + nx]) { out.push(ny * 8 + nx); if (t === 6) break; nx += dd[0]; ny += dd[1]; } });
+        return out;
+      }
+      function solvable(start, fr, blk, t) {
+        var nodes = [start].concat(fr, [63]), n = nodes.length, dist = [], i, j;
+        function bfs(s) { var d = {}, q = [s]; d[s] = 0; while (q.length) { var c = q.shift(); reach(c, blk, t).forEach(function (m) { if (d[m] === undefined) { d[m] = d[c] + 1; q.push(m); } }); } return d; }
+        for (i = 0; i < n; i++) dist.push(bfs(nodes[i]));
+        for (j = 1; j < n; j++) if (dist[0][nodes[j]] === undefined) return false;
+        for (j = 1; j < n - 1; j++) if (dist[j][63] === undefined) return false;
+        return true;
+      }
+      function next() {
+        if (!bag.length) bag = typeBag().filter(function (x) { return x !== 1; }); T = bag.pop(); round++;
+        for (var tries = 0; tries < 300; tries++) {
+          var b = new Int8Array(64), blk = {}, pool = [], i, q;
+          for (i = 0; i < 64; i++) if (i !== 63) pool.push(i);
+          var nb = Math.max(8, Math.min(24, 15 + round * 2) - Math.floor(tries / 40)), nf = Math.min(9, 5 + Math.ceil(round / 2));
+          for (i = 0; i < nb; i++) { q = pool.splice(rnd(pool.length), 1)[0]; var o = [1, 2, 3, 4, 5, 6][rnd(6)]; if (o === 1 && ((q >> 3) === 0 || (q >> 3) === 7)) o = 3; b[q] = o * (rnd(2) ? 1 : -1); blk[q] = 1; }
+          var fr = []; for (i = 0; i < nf; i++) fr.push(pool.splice(rnd(pool.length), 1)[0]);
+          var st = pool.splice(rnd(pool.length), 1)[0];
+          if (!solvable(st, fr, blk, T)) continue;
+          cl = st; fruits = {}; fr.forEach(function (f, k) { fruits[f] = FRU[k % FRU.length]; }); left = fr.length; block = blk;
+          setBoard(ctx.S, b); show(); return;
+        }
+        T = 3; round--; next();
+      }
+      function show() {
+        var S = ctx.S; S.mark = {}; for (var f in fruits) S.mark[f] = 'e:' + fruits[f]; S.mark[cl] = 'e:🤡';
+        S.targets = reach(cl, block, T).filter(function (m) { return m !== 63 || !left; });
+        ctx.draw(); upd();
+      }
+      function upd() { ctx.prompt('Клоун ходит как <b>' + ({ 4: 'ладья', 3: 'слон', 2: 'конь', 5: 'ферзь', 6: 'король' }[T]) + '</b> ' + pcHTML(T) + '. Фруктов осталось: <b>' + left + '</b>. ' + (left ? '' : 'Теперь на <b>h1</b>!')); }
+      ctx.click = function (i) {
+        if (block[i]) { ctx.msg('На это поле нельзя: там фигура.'); return; }
+        if (reach(cl, block, T).indexOf(i) < 0) { ctx.bad('Так клоун не ходит.'); return; }
+        if (i === 63 && left) { ctx.msg('Сначала собери все фрукты!'); return; }
+        cl = i;
+        if (fruits[i]) { delete fruits[i]; left--; ctx.ok('Вкусно!'); }
+        if (i === 63 && !left) { ctx.ok('Клоун на h1! Бонус +3 секунды'); ctx.addTime(3000); var S = ctx.S; S.mark = { 63: 'e:🤡' }; S.targets = []; ctx.draw(); ctx.later(next, 900); return; }
+        show();
+      };
+      next();
+    }
+  });
 })();
 
 // Игры: «Найди пару», «Найди ошибку», «Пазл-картинка»
@@ -15268,7 +15563,7 @@ var SQR = (function () {
 
 /* ===== Связка (1 год): позиции проверены движком ===== */
 (function () {
-  var DATA = [{"fen": "4k3/8/8/1n6/8/4PK2/2B5/8 w - - 0 1", "s": ["c2a4"], "l": ["c2a4", "e8d7", "a4b5"], "L": "B", "n": 5}, {"fen": "8/5bk1/6p1/8/4R3/8/8/7K b - - 0 1", "s": ["f7d5"], "l": ["f7d5", "h1g2", "d5e4"], "L": "B", "n": 5}, {"fen": "3b2k1/8/8/8/R4P2/5K2/8/8 w - - 0 1", "s": ["a4a8"], "l": ["a4a8", "g8f8", "a8d8"], "L": "R", "n": 5}, {"fen": "8/8/6k1/2r3p1/8/8/4B2K/8 b - - 0 1", "s": ["c5c2"], "l": ["c5c2", "h2h3", "c2e2"], "L": "R", "n": 5}, {"fen": "3B4/8/8/2n5/4p3/P1K1k3/8/8 w - - 0 1", "s": ["d8b6"], "l": ["d8b6", "e3f3", "b6c5"], "L": "B", "n": 6}, {"fen": "6k1/5q2/2p5/8/5P2/1P4P1/4B1K1/8 w - - 0 1", "s": ["e2c4"], "l": ["e2c4", "f7d5", "c4d5"], "L": "B", "n": 8}, {"fen": "3k4/8/3P1n2/1pK5/2b5/4B3/8/1N6 w - - 0 1", "s": ["e3g5"], "l": ["e3g5", "d8d7", "g5f6"], "L": "B", "n": 8}, {"fen": "8/6b1/4k1p1/5p2/8/3PN3/6P1/6K1 b - - 0 1", "s": ["g7d4"], "l": ["g7d4", "g1f1", "d4e3"], "L": "B", "n": 8}, {"fen": "8/8/b3N2k/6p1/3p4/3P3K/2P5/8 b - - 0 1", "s": ["a6c8"], "l": ["a6c8", "h3g3", "c8e6"], "L": "B", "n": 8}, {"fen": "5rk1/6p1/1N5p/8/8/4P3/PK6/8 b - - 0 1", "s": ["f8b8"], "l": ["f8b8", "b2c3", "b8b6"], "L": "R", "n": 8}, {"fen": "8/4n2k/1p3p2/pQ6/8/6P1/7K/8 w - - 0 1", "s": ["b5d7"], "l": ["b5d7", "h7g6", "d7e7"], "L": "Q", "n": 8}, {"fen": "1k6/8/2p5/3pr1p1/6P1/1P6/1K3B2/8 w - - 0 1", "s": ["f2g3"], "l": ["f2g3", "b8c7", "g3e5"], "L": "B", "n": 9}, {"fen": "8/2kq4/7p/3p3B/3P4/2P5/2P2RK1/8 w - - 0 1", "s": ["f2f7"], "l": ["f2f7", "c7d6", "f7d7"], "L": "R", "n": 10}, {"fen": "6k1/q7/1pR1p3/8/2P2PP1/2N3K1/8/8 b - - 0 1", "s": ["a7d7", "a7a3"], "l": ["a7d7", "c3d5", "e6d5"], "L": "Q", "n": 10}, {"fen": "2b2rk1/6p1/7p/2p4P/2P5/3Q4/1P6/1K6 b - - 0 1", "s": ["c8f5"], "l": ["c8f5", "b1c2", "f5d3"], "L": "B", "n": 11}, {"fen": "4r3/8/4pk2/p5p1/P3Q1P1/2P2K2/b7/8 b - - 0 1", "s": ["a2d5"], "l": ["a2d5", "c3c4", "d5e4"], "L": "B", "n": 11}, {"fen": "2r3k1/8/4p3/1pPp2n1/3P4/8/2K5/R2R4 w - - 0 1", "s": ["d1g1"], "l": ["d1g1", "g8g7", "g1g5"], "L": "R", "n": 11}, {"fen": "6k1/3r2p1/8/5p2/1p6/2n2P2/2P3P1/5QK1 b - - 0 1", "s": ["d7d1"], "l": ["d7d1", "g1f2", "d1f1"], "L": "R", "n": 11}, {"fen": "8/7k/n6p/2p2r1P/1pP2P2/1K6/5Q2/8 w - - 0 1", "s": ["f2c2"], "l": ["f2c2", "h7g7", "c2f5"], "L": "Q", "n": 11}, {"fen": "2r4k/7p/2p1p3/4np2/P7/2P5/KP1Q4/8 w - - 0 1", "s": ["d2d4"], "l": ["d2d4", "h8g8", "d4e5"], "L": "Q", "n": 12}, {"fen": "6k1/5pp1/2r5/8/1b4Q1/1N5P/P1q2P2/R5K1 b - - 0 1", "s": ["c6g6"], "l": ["c6g6", "g4g3", "g6g3"], "L": "R", "n": 13}, {"fen": "7k/6pp/p7/8/4q1p1/1PBN2P1/2P5/1K3B2 b - - 0 1", "s": ["e4f3", "e4h1"], "l": ["e4f3", "c3e5", "f3f1"], "L": "Q", "n": 13}, {"fen": "8/2N3k1/6b1/1p3qp1/1P4p1/3P2P1/2K1P2Q/8 b - - 0 1", "s": ["f5c8"], "l": ["f5c8", "e2e4", "c8c7"], "L": "Q", "n": 13}, {"fen": "6k1/1pq3p1/p3Rp2/8/1P5P/1KP1P3/3N4/8 b - - 0 1", "s": ["c7f7"], "l": ["c7f7", "b3c2", "f7e6"], "L": "Q", "n": 13}, {"fen": "4k3/b5p1/5p2/Pp6/4q3/2P4P/5PPK/R1R5 w - - 0 1", "s": ["c1e1"], "l": ["c1e1", "a7b8", "h2g1"], "L": "R", "n": 14}, {"fen": "r7/6R1/2kp1pp1/2b4p/2P5/1P6/5PPP/2N3K1 b - - 0 1", "s": ["a8a1"], "l": ["a8a1", "h2h3", "a1c1"], "L": "R", "n": 15}, {"fen": "8/k2n4/pp1p4/2p2p1p/2Q4P/P1BP2P1/1P4K1/q7 w - - 0 1", "s": ["c4f7"], "l": ["c4f7", "a1d1", "f7d7"], "L": "Q", "n": 17}, {"fen": "3r2k1/pp2pp1p/6p1/8/Pb6/1PN3P1/2R2PKP/8 b - - 0 1", "s": ["d8c8"], "l": ["d8c8", "c3a2", "c8c2"], "L": "R", "n": 17}, {"fen": "2r5/1p4kp/1p3np1/1P3p2/3N4/bB1P1P2/P5P1/4R1K1 b - - 0 1", "s": ["a3c5"], "l": ["a3c5", "g1h2", "c5d4"], "L": "B", "n": 18}, {"fen": "2r2q1k/4bpp1/3p4/2pP3n/2P5/1P1Q4/1B3PPP/R5K1 w - - 0 1", "s": ["d3h3"], "l": ["d3h3", "c8a8", "h3h5"], "L": "Q", "n": 19}];
+  var DATA = [{"fen": "8/8/8/1K5b/8/3R4/8/1k4B1 b - - 0 1", "s": ["h5e2"], "l": ["h5e2", "b5c5", "e2d3"], "L": "B", "n": 5}, {"fen": "8/8/7R/k5p1/3K4/8/1P6/8 w - - 0 1", "s": ["h6h5"], "l": ["h6h5", "a5b5", "h5g5"], "L": "R", "n": 5}, {"fen": "8/8/6k1/2r3p1/8/8/4B2K/8 b - - 0 1", "s": ["c5c2"], "l": ["c5c2", "h2h3", "c2e2"], "L": "R", "n": 5}, {"fen": "8/5bk1/6p1/8/4R3/8/8/7K b - - 0 1", "s": ["f7d5"], "l": ["f7d5", "h1g2", "d5e4"], "L": "B", "n": 5}, {"fen": "2q5/1R6/8/3K4/3n1k2/8/8/8 w - - 0 1", "s": ["b7b4"], "l": ["b7b4", "c8e8", "b4d4"], "L": "R", "n": 5}, {"fen": "3b2k1/8/8/8/R4P2/5K2/8/8 w - - 0 1", "s": ["a4a8"], "l": ["a4a8", "g8f8", "a8d8"], "L": "R", "n": 5}, {"fen": "8/8/BP6/7k/3r2r1/8/K7/8 w - - 0 1", "s": ["a6e2"], "l": ["a6e2", "h5g5", "e2g4"], "L": "B", "n": 6}, {"fen": "2kn2K1/8/8/8/8/3r4/8/5R2 w - - 0 1", "s": ["f1f8"], "l": ["f1f8", "c8b8", "f8d8"], "L": "R", "n": 5}, {"fen": "5B2/8/6b1/8/3K1p2/8/5p1k/8 w - - 0 1", "s": ["f8d6"], "l": ["f8d6", "g6h5", "d6f4"], "L": "B", "n": 6}, {"fen": "8/2P1k3/8/8/4r3/4R1b1/8/2K5 b - - 0 1", "s": ["g3f4"], "l": ["g3f4", "c7c8", "f4e3"], "L": "B", "n": 6}, {"fen": "1k6/5N2/2b5/8/2N5/7P/4K1p1/8 b - - 0 1", "s": ["c6b5"], "l": ["c6b5", "f7g5", "b5c4"], "L": "B", "n": 7}, {"fen": "8/1p5k/8/1B3p2/5K2/6n1/8/8 w - - 0 1", "s": ["b5d3"], "l": ["b5d3", "b7b6", "d3f5"], "L": "B", "n": 6}, {"fen": "8/q1R5/3K4/2p5/8/4p3/7k/3B4 b - - 0 1", "s": ["a7b8"], "l": ["a7b8", "d6e6", "b8c7"], "L": "Q", "n": 7}, {"fen": "6k1/5q2/2p5/8/5P2/1P4P1/4B1K1/8 w - - 0 1", "s": ["e2c4"], "l": ["e2c4", "f7d5", "c4d5"], "L": "B", "n": 8}, {"fen": "1k6/1qp3B1/8/3p4/8/2R4K/5r2/8 w - - 0 1", "s": ["g7e5"], "l": ["g7e5", "b8c8", "e5c7"], "L": "B", "n": 8}, {"fen": "8/8/8/4P3/k7/2K3B1/qR6/6N1 b - - 0 1", "s": ["a2a1"], "l": ["a2a1", "e5e6", "a1b2"], "L": "Q", "n": 7}, {"fen": "8/K1pP4/3p2r1/6k1/6b1/7R/8/8 w - - 0 1", "s": ["h3g3"], "l": ["h3g3", "c7c6", "g3g4"], "L": "R", "n": 8}, {"fen": "2K3nk/4Q1p1/8/8/4R3/8/2P5/5r2 b - - 0 1", "s": ["f1c1"], "l": ["f1c1", "c8d8", "c1c2"], "L": "R", "n": 8}, {"fen": "7N/5p2/1r6/8/K7/7r/2R5/k6q b - - 0 1", "s": ["h1d1"], "l": ["h1d1", "h8g6", "d1c2"], "L": "Q", "n": 8}, {"fen": "4N3/1K6/4R3/6Q1/1b1b4/2k5/8/1q6 w - - 0 1", "s": ["g5b5"], "l": ["g5b5", "d4e3", "b5b4"], "L": "Q", "n": 8}, {"fen": "7r/3Q4/5N2/1p4R1/2P5/1k6/5p2/5K2 w - - 0 1", "s": ["d7b7"], "l": ["d7b7", "h8g8", "b7b5"], "L": "Q", "n": 9}, {"fen": "6n1/8/2p5/5r2/1k2q3/8/6QK/5N2 w - - 0 1", "s": ["g2g6"], "l": ["g2g6", "g8h6", "g6f5"], "L": "Q", "n": 8}, {"fen": "7b/6p1/4B1K1/7B/2B5/8/7q/6k1 b - - 0 1", "s": ["h2d6"], "l": ["h2d6", "g6g5", "d6e6"], "L": "Q", "n": 8}, {"fen": "1b1k4/4N1R1/8/2K5/8/4B3/3q1P2/b7 b - - 0 1", "s": ["d2d7"], "l": ["d2d7", "g7h7", "d7e7"], "L": "Q", "n": 9}, {"fen": "2bqk3/8/3p1n2/4p3/2BPP3/5N2/8/3QK3 b - - 0 1", "s": ["c8g4"], "l": ["c8g4", "c4b5", "g4f3"], "L": "B", "n": 12}, {"fen": "8/r7/5P2/8/5p1k/1K6/4n3/2R1n1N1 w - - 0 1", "s": ["c1c4"], "l": ["c1c4", "a7c7", "c4f4"], "L": "R", "n": 9}, {"fen": "N7/1q6/7q/KB3N2/5p2/4R3/5k2/8 b - - 0 1", "s": ["b7d5"], "l": ["b7d5", "a8b6", "d5b5"], "L": "Q", "n": 9}, {"fen": "6k1/q7/1pR1p3/8/2P2PP1/2N3K1/8/8 b - - 0 1", "s": ["a7d7", "a7a3"], "l": ["a7d7", "c3d5", "e6d5"], "L": "Q", "n": 10}, {"fen": "8/5k2/1R5p/7q/8/3pK1P1/7P/1N6 b - - 0 1", "s": ["h5h3"], "l": ["h5h3", "b6c6", "h3g3"], "L": "Q", "n": 9}, {"fen": "2Nn4/5k2/8/2r3P1/3K1b2/4r3/6R1/8 w - - 0 1", "s": ["g2f2"], "l": ["g2f2", "d8b7", "f2f4"], "L": "R", "n": 9}, {"fen": "8/2kq4/7p/3p3B/3P4/2P5/2P2RK1/8 w - - 0 1", "s": ["f2f7"], "l": ["f2f7", "c7d6", "f7d7"], "L": "R", "n": 10}, {"fen": "8/7k/n6p/2p2r1P/1pP2P2/1K6/5Q2/8 w - - 0 1", "s": ["f2c2"], "l": ["f2c2", "h7g7", "c2f5"], "L": "Q", "n": 11}, {"fen": "1k6/8/2p5/3pr1p1/6P1/1P6/1K3B2/8 w - - 0 1", "s": ["f2g3"], "l": ["f2g3", "b8c7", "g3e5"], "L": "B", "n": 9}, {"fen": "6k1/3r2p1/8/5p2/1p6/2n2P2/2P3P1/5QK1 b - - 0 1", "s": ["d7d1"], "l": ["d7d1", "g1f2", "d1f1"], "L": "R", "n": 11}, {"fen": "8/2N3k1/6b1/1p3qp1/1P4p1/3P2P1/2K1P2Q/8 b - - 0 1", "s": ["f5c8"], "l": ["f5c8", "e2e4", "c8c7"], "L": "Q", "n": 13}, {"fen": "1k6/1b6/1n6/3B4/8/7K/Q2n4/2R3Q1 w - - 0 1", "s": ["g1b6"], "l": ["g1b6", "d2f1", "b6b7"], "L": "Q", "n": 9}, {"fen": "4r3/8/4pk2/p5p1/P3Q1P1/2P2K2/b7/8 b - - 0 1", "s": ["a2d5"], "l": ["a2d5", "c3c4", "d5e4"], "L": "B", "n": 11}, {"fen": "6k1/1pq3p1/p3Rp2/8/1P5P/1KP1P3/3N4/8 b - - 0 1", "s": ["c7f7"], "l": ["c7f7", "b3c2", "f7e6"], "L": "Q", "n": 13}, {"fen": "3R4/3P1K2/5p2/4R1b1/8/8/5b1k/2N5 w - - 0 1", "s": ["e5e2"], "l": ["e5e2", "f6f5", "e2f2"], "L": "R", "n": 9}, {"fen": "2b2rk1/6p1/7p/2p4P/2P5/3Q4/1P6/1K6 b - - 0 1", "s": ["c8f5"], "l": ["c8f5", "b1c2", "f5d3"], "L": "B", "n": 11}, {"fen": "7k/6pp/p7/8/4q1p1/1PBN2P1/2P5/1K3B2 b - - 0 1", "s": ["e4f3", "e4h1"], "l": ["e4f3", "c3e5", "f3f1"], "L": "Q", "n": 13}, {"fen": "r7/6R1/2kp1pp1/2b4p/2P5/1P6/5PPP/2N3K1 b - - 0 1", "s": ["a8a1"], "l": ["a8a1", "h2h3", "a1c1"], "L": "R", "n": 15}, {"fen": "6k1/5pp1/2r5/8/1b4Q1/1N5P/P1q2P2/R5K1 b - - 0 1", "s": ["c6g6"], "l": ["c6g6", "g4g3", "g6g3"], "L": "R", "n": 13}, {"fen": "3r2k1/pp2pp1p/6p1/8/Pb6/1PN3P1/2R2PKP/8 b - - 0 1", "s": ["d8c8"], "l": ["d8c8", "c3a2", "c8c2"], "L": "R", "n": 17}, {"fen": "2r2q1k/4bpp1/3p4/2pP3n/2P5/1P1Q4/1B3PPP/R5K1 w - - 0 1", "s": ["d3h3"], "l": ["d3h3", "c8a8", "h3h5"], "L": "Q", "n": 19}, {"fen": "4k3/b5p1/5p2/Pp6/4q3/2P4P/5PPK/R1R5 w - - 0 1", "s": ["c1e1"], "l": ["c1e1", "a7b8", "h2g1"], "L": "R", "n": 14}];
   var FNm = { B: 'слоном', R: 'ладьёй', Q: 'ферзём' };
   var CAPN = { 1: 'пешку', 2: 'коня', 3: 'слона', 4: 'ладью', 5: 'ферзя' };
   function sqi(s) { return (8 - +s[1]) * 8 + 'abcdefgh'.indexOf(s[0]); }
@@ -15318,12 +15613,31 @@ var MT = [{"fen": "4R1rk/1p4qp/pb6/7N/1P6/Pb5P/1B4P1/7K w - - 0 1", "s": ["b2g7"
       bad: function () { return 'Это не мат. Посмотри, какая фигура связана и не может защищаться.'; }
     };
   }
+  var XYN = [
+    ['4k3/3n4/8/8/B7/8/8/6K1 b - - 0 1', 'd7', 'Белый слон a4 нападает на коня d7, а за конём стоит чёрный король. Это абсолютная связка?', true, 'Да. За связанной фигурой стоит король, поэтому конь не может уйти.'],
+    ['4k3/4q3/8/8/8/8/8/4R1K1 b - - 0 1', 'e7', 'Белая ладья связала чёрного ферзя с королём. Может ли ферзь покинуть линию связки?', false, 'Нет: ферзь может ходить только вдоль линии e. Любой другой ход откроет шах королю.'],
+    ['3r2k1/8/3n4/8/8/8/8/3Q2K1 b - - 0 1', 'd6', 'Белый ферзь d1 связал чёрного коня d6 с ладьёй d8. Это относительная связка?', true, 'Да. За конём стоит не король, а ладья: конь уйти может, но потеряет ладью.'],
+    ['4k3/8/8/b7/8/2R5/8/4K3 w - - 0 1', 'c3', 'Чёрный слон a5 связал белую ладью c3 с королём e1. Может ли ладья отойти?', false, 'Нет. Ладья ходит по прямым, а связка идёт по диагонали: любой ход ладьи откроет шах.'],
+    ['3q2k1/8/3b4/8/8/8/8/3R2K1 b - - 0 1', 'd6', 'Слон d6 связан ладьёй d1 с ферзём d8. Хорошо ли слону уйти с линии d?', false, 'Нет: ладья возьмёт ферзя. Слон уйти может, но это очень невыгодно.'],
+    ['4k3/8/8/3N4/8/8/8/4K3 w - - 0 1', '', 'Может ли конь создать связку?', false, 'Нет. Конь ходит прыжком и не нападает «сквозь» фигуры. Связку создают только слон, ладья и ферзь.'],
+    ['4k3/8/8/8/3P4/8/8/4K3 w - - 0 1', '', 'Может ли пешка создать связку?', false, 'Нет. Связку создают только дальнобойные фигуры: слон, ладья и ферзь.'],
+    ['3q2k1/8/5n2/6B1/8/8/8/6K1 b - - 0 1', 'f6', 'Слон g5 связал коня f6 с ферзём d8. Можно ли выиграть ферзя, если конь уйдёт?', true, 'Да: слон возьмёт ферзя. Поэтому такой связанной фигурой ходить нельзя.'],
+    ['r1bqkbnr/1pp2ppp/p1np4/4p3/B3P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 1', 'c6', 'Конь c6 связан слоном a4 с королём. Всегда ли связка сразу выигрывает фигуру?', false, 'Нет. Часто связку надо усилить, а иногда она ведёт только к размену: Cxc6+ bxc6.'],
+    ['rnbqkb1r/pppp1ppp/4pn2/6B1/3P4/4P3/PPP2PPP/RN1QKBNR b KQkq - 0 1', 'f6', 'Слон g5 связал коня f6 с ферзём d8. Можно ли перекрыть линию связки?', true, 'Да. Слон f8 встанет на e7 между слоном g5 и ферзём, и связка исчезнет.'],
+    ['4k3/4n3/8/8/8/8/8/4R1K1 b - - 0 1', 'e7', 'Самостоятельная работа. Конь связан с королём. Это абсолютная связка?', true, 'Да: за конём стоит король.'],
+    ['3q2k1/8/3b4/8/8/8/8/3R2K1 b - - 0 1', 'd6', 'Самостоятельная работа. Слон связан с ферзём. Это абсолютная связка?', false, 'Нет, это относительная связка: за слоном стоит ферзь, а не король.'],
+    ['4k3/8/8/4r3/8/8/8/4R1K1 b - - 0 1', 'e5', 'Самостоятельная работа. Ладья e5 связана с королём. Это абсолютная связка?', true, 'Да: за ладьёй стоит король. Ладья всё же может ходить вдоль линии e.'],
+    ['3r2k1/8/3n4/8/8/8/8/3R2K1 b - - 0 1', 'd6', 'Самостоятельная работа. Конь связан с ладьёй. Это абсолютная связка?', false, 'Нет, это относительная связка: за конём стоит ладья.'],
+    ['4k3/4q3/8/8/8/8/8/4R1K1 b - - 0 1', 'e7', 'Самостоятельная работа. Ферзь связан с королём. Это абсолютная связка?', true, 'Да: за ферзём стоит король. Ферзь может ходить только вдоль линии e.']
+  ];
   var YN = [], ORDER = [];
   function order() {
     if (ORDER.length) return ORDER;
     DATA.forEach(function (e) { var y = yesNo(e); if (y && YN.length < 6) YN.push(y); });
-    var pi = 0, yi = 0, n = DATA.length + YN.length;
-    for (var k = 0; k < n; k++) { if (k % 5 === 4 && yi < YN.length) ORDER.push({ y: YN[yi++] }); else if (pi < DATA.length) ORDER.push({ p: DATA[pi++] }); }
+    XYN.forEach(function (x) { var pos = E.fromFEN(x[0]); YN.push({ pos: pos, hl: x[1] ? x[1].split(' ').map(sqi) : [], q: x[2], ans: x[3], expl: x[4], hint: x[5] || 'Подумай, что стоит за фигурой на этой линии.' }); });
+    var step = Math.max(2, Math.floor(DATA.length / (YN.length + 1)));
+    for (var pi = 0, yi = 0; pi < DATA.length; pi++) { ORDER.push({ p: DATA[pi] }); if ((pi + 1) % step === 0 && yi < YN.length) ORDER.push({ y: YN[yi++] }); }
+    while (yi < YN.length) ORDER.push({ y: YN[yi++] });
     var base = ORDER.slice(), mi = 0; ORDER = [];
     base.forEach(function (o, k) { ORDER.push(o); if (k >= 8 && (k - 8) % 3 === 2 && mi < MT.length) ORDER.push({ m: MT[mi++] }); });
     while (mi < MT.length) ORDER.push({ m: MT[mi++] });
@@ -15339,16 +15653,24 @@ var MT = [{"fen": "4R1rk/1p4qp/pb6/7N/1P6/Pb5P/1B4P1/7K w - - 0 1", "s": ["b2g7"
   function game(moves, caps) { var l = moves.split(' '); return ST(START, l.map(function (u, i) { return u + (caps[i] ? '|' + caps[i] : ''); })); }
   var e0 = DATA[0];
   var SLIDES = [
-    { h: 'Что такое связка', p: ['<b>Связка</b> — это когда твоя фигура нападает на фигуру соперника, а за ней на той же линии стоит более важная фигура (король, ферзь или ладья). Связанная фигура не может уйти, или ей уходить невыгодно.', 'Нажми «Показать»: слон нападает на коня, а за конём на одной диагонали стоит король.'], demo: ST('4k3/8/8/1n6/8/4PK2/2B5/8 w - - 0 1', ['c2a4|Слон a4 нападает на коня b5. За конём по диагонали стоит король: конь связан.', 'e8d7|Коня не спасти.', 'a4b5|Слон берёт связанного коня.']) },
-    { h: 'Кто связывает: слон', p: ['Связывать могут только <b>дальнобойные</b> фигуры: слон, ладья и ферзь. Слон связывает по диагонали. Здесь слон a4 связал коня d7 с королём e8 (линия отмечена).'], fen: '4k3/3n4/8/8/B7/8/8/6K1 w - - 0 1', hl: lineSqs('a4', 'e8'), hint: 'Линия связки: слон, конь, король.' },
-    { h: 'Кто связывает: ладья', p: ['Ладья связывает по вертикали или горизонтали. Здесь ладья e1 связала коня e7 с королём e8.'], fen: '4k3/4n3/8/8/8/8/8/4R1K1 w - - 0 1', hl: lineSqs('e1', 'e8'), hint: 'Линия связки по вертикали e.' },
-    { h: 'Кто связывает: ферзь', p: ['Ферзь ходит как слон и как ладья, поэтому связывает и по диагонали, и по прямой. Здесь ферзь b3 связал коня f7 с королём g8.'], fen: '6k1/5n2/8/8/8/1Q6/8/6K1 w - - 0 1', hl: lineSqs('b3', 'g8'), hint: 'Линия связки по диагонали.' },
-    { h: 'Связка с королём', p: ['Если за связанной фигурой стоит <b>король</b>, она вообще не может ходить: иначе королю будет шах, а так играть нельзя. Это <b>полная (абсолютная) связка</b>. Конь e7 стоит на месте: уйти ему нельзя.'], fen: '4k3/4n3/8/8/8/8/8/4R1K1 b - - 0 1', hl: lineSqs('e1', 'e8'), hint: 'Конь e7 прикрывает короля от ладьи.' },
-    { h: 'Связка без короля', p: ['Если за связанной фигурой стоит ферзь или ладья, фигура <b>может</b> уйти, но тогда ты возьмёшь более дорогую фигуру. Это <b>неполная (относительная) связка</b>. Нажми «Показать»: конь f6 связан с ферзём d8.'], demo: game('d2d4 e7e6 g1f3 g8f6 c1g5 f6e4 g5d8 e8d8', { 4: 'Слон g5 связал коня f6 с ферзём d8.', 5: 'Конь ушёл и бросил ферзя.', 6: 'Слон берёт ферзя!', 7: 'Король берёт слона: белые выиграли ферзя за слона.' }) },
-    { h: 'Связка и угроза мата', p: ['Связанная фигура не может защитить поле, и поэтому иногда получается мат. Нажми «Показать»: слон g4 связал коня f3 с ферзём.'], demo: game('e2e4 e7e5 g1f3 d7d6 f1c4 c8g4 b1c3 g7g6 f3e5 g4d1 c4f7 e8e7 c3d5', { 5: 'Слон g4 связал коня f3 с ферзём d1.', 8: 'Конь берёт пешку: связка не помогла.', 9: 'Чёрные берут ферзя.', 10: 'Слон f7 даёт шах.', 12: 'Конь d5: мат! Король не может уйти.' }) },
-    { h: 'Связка в начале партии', p: ['В начале партии связывают слонами. Слон g5 (у чёрных g4) нападает на коня f3 или f6, а за ним стоит ферзь. Нажми «Показать»: чёрный слон связал коня белых.'], demo: game('e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 d4e5 g4f3 d1f3 d6e5', { 5: 'Слон g4 связал коня f3 с ферзём d1.', 7: 'Слон берёт коня.', 8: 'Ферзь берёт слона: размен.' }) },
-    { h: 'Зачем нужна связка', p: ['Связанная фигура не может защищаться. Нажми «Показать»: пешка берёт связанного коня, а король не может взять пешку, потому что её защищает ладья.'], demo: ST('4k3/4n3/3P4/8/8/8/8/4R1K1 w - - 0 1', ['d6e7|Пешка берёт связанного коня. Король не может взять пешку: её защищает ладья e1.']) },
-    { h: 'Как искать связку', p: ['<b>1.</b> Найди фигуру соперника, за которой по линии стоит король, ферзь или ладья. <b>2.</b> Найди клетку, откуда твой слон, ладья или ферзь нападает на неё. <b>3.</b> Проверь, что эту клетку не бьёт соперник. На доске отмечена клетка для связки.'], fen: e0.fen, hl: [sqi(e0.s[0].slice(2, 4))], hint: 'Клетка, куда надо поставить фигуру.' }
+    { h: 'Что такое связка', p: ['<b>Связка</b> — это когда твоя фигура нападает на фигуру соперника, а <b>за ней</b> на той же линии стоит более важная фигура. Чужая фигура как будто привязана к этой линии: если она уйдёт, ты ударишь по той, что стоит за ней.', 'Нажми «Показать»: слон нападает на коня b5, а за конём на этой же диагонали стоит король.'], demo: ST('4k3/8/8/1n6/8/4PK2/2B5/8 w - - 0 1', ['c2a4|Слон a4 связал коня b5: за конём по диагонали стоит король.', 'e8d7|Королю не спасти коня: слон его бьёт.', 'a4b5|Слон берёт связанного коня.']) },
+    { h: 'Три фигуры в связке', p: ['В связке всегда участвуют три фигуры: <b>связывающая</b> (она нападает), <b>связанная</b> (ей нельзя уйти) и <b>прикрытая</b> (она стоит за связанной: король, ферзь или ладья).', 'Связывать могут только дальнобойные фигуры: <b>слон, ладья и ферзь</b>. Конь, пешка и король не связывают. А связанной может оказаться любая фигура. На доске три связки: слон a4 связал пешку d7, ладья e1 связала слона e5, ферзь h5 связал пешку f7. За всеми ними стоит чёрный король.'], fen: '4k3/3p1p2/8/4b2Q/B7/8/8/4R1K1 w - - 0 1', hl: lineSqs('a4', 'e8').concat(lineSqs('e1', 'e8'), lineSqs('h5', 'e8')), hint: 'Три линии связки сходятся на короле e8.' },
+    { h: 'Полная связка: за фигурой король', p: ['Если за связанной фигурой стоит <b>король</b>, это <b>полная (абсолютная) связка</b>. Такой фигурой ходить нельзя: после её хода королю будет шах, а правила этого не разрешают.', 'Ход чёрных. Пешка d7 связана слоном b5 с королём e8, поэтому пешкой ходить нельзя.'], fen: '4k3/3p4/8/1B6/8/8/8/4K3 b - - 0 1', hl: lineSqs('b5', 'e8'), hint: 'Если пешка d7 пойдёт вперёд, слон даст шах королю.' },
+    { h: 'Что может связанная фигура', p: ['Связанная фигура всё же может ходить <b>вдоль линии связки</b>, если не уходит с неё. Нажми «Показать»: чёрная ладья e5 связана ладьёй e1, но она идёт по вертикали и берёт ладью с шахом.', 'А конь, связанный с королём, не может ходить совсем: любым ходом он покидает линию.'], demo: ST('4k3/8/8/4r3/8/8/8/4R1K1 b - - 0 1', ['e5e1|Связанная ладья осталась на вертикали e и взяла ладью e1. Это шах!']) },
+    { h: 'Неполная связка: за фигурой ферзь или ладья', p: ['Если за связанной фигурой стоит не король, а <b>ферзь или ладья</b>, это <b>неполная (относительная) связка</b>. Фигура уйти <b>может</b>, но тогда ты возьмёшь более ценную фигуру.', 'Нажми «Показать»: слон d5 связан с ферзём d8. Слон ушёл, и ладья берёт ферзя.'], demo: ST('3q2k1/8/8/3b4/8/8/8/3R2K1 b - - 0 1', ['d5c6|Слон ушёл с вертикали d.', 'd1d8|Ладья берёт ферзя с шахом. За слона такая цена слишком высока.']) },
+    { h: 'Как выиграть связанную фигуру', p: ['Связанная фигура не может убежать, поэтому её выгодно <b>атаковать ещё раз</b>. Лучше всего пешкой: пешка дешевле любой фигуры.', 'Нажми «Показать»: слон e5 связан ладьёй с королём. Пешка d4 берёт его.'], demo: ST('4k3/8/8/4b3/3P4/8/8/4R1K1 w - - 0 1', ['d4e5|Слон связан и не мог уйти. Пешка выиграла фигуру.']) },
+    { h: 'Как защититься от связки', p: ['<b>1.</b> Ударить по связывающей фигуре, например пешкой. <b>2.</b> Убрать короля или ферзя с линии. <b>3.</b> Добавить связанной фигуре защитников, чтобы её нельзя было выиграть. <b>4.</b> Разменять связывающую фигуру.', 'Нажми «Показать»: пешка h6 нападает на слона g5, и слону приходится уйти.'], demo: game('d2d4 g8f6 c1g5 e7e6 e2e3 h7h6 g5h4 g7g5 h4g3 f6e4', { 2: 'Слон g5 связал коня f6 с ферзём d8.', 5: 'Пешка h6 нападает на слона g5.', 6: 'Слон отступил на h4, связка ещё держится.', 7: 'Пешка g5 нападает на слона снова.', 8: 'Слон ушёл на g3, связка снята.', 9: 'Конь свободен и ходит куда хочет.' }) },
+    { h: 'Учебная партия 1: ошибка при связке', p: ['Связка опасна, когда за связанной фигурой стоит ферзь. Нажми «Показать»: слон g4 связал коня f3 с ферзём d1.', 'Белые сыграли <b>Кg1</b>?? Конь убежал с линии, и слон взял ферзя. Связанную фигуру нельзя уводить, если за ней стоит ферзь.'], demo: game('e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 f3g1 g4d1', { 5: 'Слон g4 связал коня f3 с ферзём d1.', 6: 'Ошибка! Конь ушёл с линии связки.', 7: 'Слон берёт ферзя: за связанной фигурой стоял ферзь.' }) },
+    { h: 'Учебная партия 2: связка в испанской партии', p: ['Здесь связка с королём. Нажми «Показать»: слон b5 связал коня c6 с королём e8. После отступления слона белые берут коня с шахом.', 'Чёрным пришлось взять слона пешкой: связка помогла белым разменять коня и испортить чёрным пешки.'], demo: game('e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 d7d6 a4c6 b7c6', { 4: 'Слон b5 связал коня c6 с королём e8.', 6: 'Слон отступил, но давление на коня c6 осталось.', 8: 'Слон берёт коня.', 9: 'Чёрные берут пешкой: теперь у них сдвоенные пешки c6 и c7.' }) },
+    { h: 'Учебная партия 3: перекрыть линию', p: ['Слон g5 связал коня f6 с ферзём d8. Это неполная связка, и чёрные отвечают спокойно: <b>Се7</b>. Слон встаёт между слоном g5 и ферзём, и связка исчезает.', 'Запомни: связку можно закрыть, поставив между фигурами другую свою фигуру.'], demo: game('d2d4 g8f6 c1g5 e7e6 e2e3 f8e7', { 2: 'Слон g5 связал коня f6 с ферзём d8.', 5: 'Слон e7 перекрыл линию: связки больше нет.' }) },
+    { h: 'Как использовать связку', p: ['<b>1.</b> Найди связанную фигуру. <b>2.</b> Посмотри, что стоит за ней: король или ферзь? <b>3.</b> Атакуй связанную фигуру ещё раз, лучше пешкой. <b>4.</b> Не давай сопернику снять связку: убери его защитников и закрой пути отхода.'] },
+    { h: 'Главная мысль', p: ['<b>Связка</b> — это когда фигура не может уйти, потому что за ней стоит более ценная фигура или король.', 'Если за фигурой король, она вообще не может уйти с линии. Если ферзь или ладья, уйти можно, но очень невыгодно.'] },
+    { h: 'Ловушка Легаля', p: ['В начале партии чаще всего связывают слоном: Сg5 против коня f6, Сb5 против коня c6. Но связка не всегда опасна: иногда её можно сломать жертвой.', 'Нажми «Показать»: ловушка Легаля. Белый конь f3 связан слоном g4, но белые жертвуют ферзя и ставят мат.'], demo: game('e2e4 e7e5 g1f3 d7d6 f1c4 c8g4 b1c3 g7g6 f3e5 g4d1 c4f7 e8e7 c3d5', { 5: 'Слон g4 связал коня f3 с ферзём d1.', 8: 'Белые не боятся связки: конь берёт пешку e5.', 9: 'Слон берёт ферзя: чёрным кажется, что они выиграли.', 10: 'Слон берёт f7 с шахом.', 12: 'Конь d5: мат! Король заперт собственными фигурами.' }) },
+    { h: 'Связка и мат', p: ['Связанная фигура не может защитить своего короля. Нажми «Показать»: чёрная ладья g8 связана ладьёй e8 с королём h8, поэтому слон берёт ферзя g7 с матом.'], demo: ST('4R1rk/1p4qp/pb6/7N/1P6/Pb5P/1B4P1/7K w - - 0 1', ['b2g7|Мат! Ладья g8 связана и не может взять слона. Король тоже не может: слона защищает конь h5.']) },
+    { h: 'Из партии: Морфи, связка с ферзём', p: ['Это настоящая партия: Пол Морфи играл белыми против герцога Брауншвейгского и графа Изуара (Париж, 1858, «Партия в опере»). Смотри, кто кого связывает.', 'Чёрные ходят слоном на g4: слон g4 (<b>связывающая</b>) связал коня f3 (<b>связанная</b>) с ферзём d1 (<b>прикрытая</b>). Позже белые отвечают тем же: слон g5 связал коня f6 с ферзём e7.'], demo: game('e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 d4e5 g4f3 d1f3 d6e5 f1c4 g8f6 f3b3 d8e7 b1c3 c7c6 c1g5 b7b5', { 5: 'Слон g4 связал коня f3 с ферзём d1. Это неполная связка.', 7: 'Чёрные разменивают слона на связанного коня.', 16: 'Слон g5 связал коня f6 с ферзём e7. Теперь связка у белых.', 17: 'Чёрные не заметили опасности.' }) },
+    { h: 'Из партии: Морфи, связка с королём', p: ['Продолжение той же партии. Белые жертвуют коня и получают <b>полную связку</b>: слон b5 (связывающая) связывает коня d7 (связанная) с королём e8 (прикрытая).'], demo: ST('rn2kb1r/p3qppp/2p2n2/1p2p1B1/2B1P3/1QN5/PPP2PPP/R3K2R w KQkq - 0 1', ['c3b5|Белые жертвуют коня, чтобы открыть линию слону.', 'c6b5|Чёрные берут коня.', 'c4b5|Слон берёт пешку и даёт шах.', 'b8d7|Конь d7 закрыл короля и оказался связан: слон b5 держит его с королём e8.', 'e1c1|Белые рокируются. Теперь ладья d1 нападает на связанного коня.', 'a8d8|Чёрные защищают коня ладьёй.', 'd1d7|Ладья берёт связанного коня.', 'd8d7|Чёрные берут ладью, но она сама попала в связку.']) },
+    { h: 'Из партии: Морфи, связка и мат', p: ['Конец партии. Чёрная ладья d7 связана слоном b5 с королём e8, и белые нападают на неё второй раз. Связанная фигура защититься не может, и всё заканчивается матом.'], demo: ST('4kb1r/p2rqppp/5n2/1B2p1B1/4P3/1Q6/PPP2PPP/2K4R w k - 0 1', ['h1d1|Ладья d1 нападает на связанную ладью d7: ей не уйти.', 'e7e6|Чёрные защищают ладью ферзём.', 'b5d7|Слон берёт связанную ладью с шахом.', 'f6d7|Конь берёт слона.', 'b3b8|Жертва ферзя: конь d7 должен взять его.', 'd7b8|Конь ушёл с вертикали d.', 'd1d8|Мат! Ладью d8 защищает слон g5, он же закрывает поле e7.']) },
+    { h: 'Как искать связку', p: ['<b>1.</b> Найди фигуру соперника, за которой на линии стоит король, ферзь или ладья. <b>2.</b> Найди клетку, откуда твой слон, ладья или ферзь нападает на неё. <b>3.</b> Проверь, что соперник не может сразу взять твою фигуру. На доске отмечена клетка для связки.'], fen: e0.fen, hl: [sqi(e0.s[0].slice(2, 4))], hint: 'Клетка, куда надо поставить фигуру.' }
   ];
   var L = { id: 'pin', t: 'Связка', d: 'Фигура не может уйти: за ней король или ферзь. Простые задания.', run: runTask, slides: SLIDES, gen: genPin };
   Object.defineProperty(L, 'levels', { get: function () { return order().length; } });
