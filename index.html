@@ -992,6 +992,7 @@ body.y2 #prof { display: none; }
 .gk-sm{display:grid;grid-template-columns:repeat(8,1fr);width:min(220px,60vw);margin:6px auto;border:3px solid #8b5a2b;border-radius:6px;overflow:hidden}.gk-sm i{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}.gk-sm i.l{background:#fff3d3}.gk-sm i.d{background:#7aa6da}.gk-sm .pcs{width:90%;height:90%}
 .gk-addr{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px;max-width:520px;margin:6px auto}.gk-ad{display:flex;align-items:center;gap:6px;background:#fff;border-radius:10px;padding:4px 8px;box-shadow:0 1px 3px rgba(0,0,0,.15)}.gk-ae{font-size:28px;line-height:1}.gk-ad input{width:54px;font-size:20px;text-align:center;border:2px solid #ccc;border-radius:8px;padding:4px}.gk-ad input.okf{border-color:#2ecc40;background:#e6f9e8}.gk-ad input.bad{border-color:#e0245e;background:#fde8ee}
 .gk-odd{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}.gk-oc{min-width:96px;font-size:34px;font-weight:700;color:#5b2bd9;background:#fff;border:4px solid #8fd0ff;border-radius:16px;padding:14px 10px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.2)}.gk-oc.okc{border-color:#2ecc40;background:#e6f9e8}.gk-oc.badc{border-color:#e0245e;background:#fde8ee;opacity:.6}
+.gk-se{font-size:14px;line-height:1}
 .gk-pal{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:8px 0}.gk-pb{width:44px;height:44px;border-radius:10px;border:2px solid #ddd;background:#fff;padding:2px;cursor:pointer;font-size:24px}.gk-pb.on{border-color:#f5b800;background:#fff3c4}.gk-pb .pcs{width:36px;height:36px}
 .gk-opts{display:grid;gap:8px;margin:8px 0}.gk-opt{display:flex;align-items:center;gap:10px;font-size:18px;padding:8px 14px;border-radius:12px;border:2px solid #ddd;background:#fff;cursor:pointer;text-align:left}.gk-opt .pcs{width:40px;height:40px}.gk-opt.on{border-color:#f5b800;background:#fff3c4}
 .gk-ladder{display:flex;gap:4px;margin:6px 0;align-items:flex-end}.gk-step{flex:1;border-radius:8px 8px 0 0;background:#e8e2d0;text-align:center;padding:4px 0;font-size:18px;min-height:26px}.gk-step:nth-child(1){min-height:32px}
@@ -11658,6 +11659,7 @@ L.slides=slides;
     var used = {};
     function G(title, note, cards) { return cards ? '<section class="course"><h3>' + title + ' <small class="note">' + note + '</small></h3><div class="lgrid">' + cards + '</div></section>' : ''; }
     function ids(a) { a.forEach(function (x) { used[x] = 1; }); return a; }
+    h += G('🏆 Мои награды и подарки', 'Звёзды, медали, кубки и подарки за твои успехи.', link('#gift', '🎁 Подарки', 'Подарки за твои баллы и успехи.') + link('#games/awards', '🏆 Мои награды в Игротеке', 'Значки и звёзды за игры.') + link('#awards', '🥇 Медали и кубки', 'Награды за победы и пройденные уроки.'));
     h += G('🎮 Игровая практика', 'Настоящие шахматы: турнир, робот, соперники, живые люди.',
       link('#y2/tourney', '🏆 Сыграй в турнире', '20 участников, жеребьёвка, часы и таблица. Попробуй свои силы!') +
       link('#play', '🤖 Игры с роботами', '10 миров, 200 уровней: от пешек до гроссмейстеров.') +
@@ -11670,16 +11672,12 @@ L.slides=slides;
     h += G('♞ Фигуры и как они ходят', 'Самые первые игры: сказка, раскраски, ходы фигур и мячики.',
       inner(GK.questCard ? GK.questCard() : '') + inner(GK.colorCard ? GK.colorCard() : '') +
       ext('https://lichess.org/learn', '⭐ Звёзды: как ходят фигуры', 'Собирай звёзды и учись ходам: ладья, слон, ферзь, конь, король, пешка.') + balls() +
-      gcards(ids(['jungle_r', 'jungle_n', 'eatall', 'sweets', 'flowers', 'promo', 'setup', 'foot', 'lions', 'maze'])));
-    h += G('🎯 Найди поле', 'Координаты доски.',
-      link('#coords/find', '🎯 Найди поле', 'Назови поле, которое просят, пока идёт время.') +
-      link('#coords/star', '⭐ Падающие звёздочки', 'Звёздочка падает на поле — успей найти его.') +
-      link('#coords/car', '🚗 Машинки', 'Машинка едет к полю — найди его первым.') +
-      link('#coords/plane', '✈️ Самолётики', 'Самолётик заходит на посадку на нужное поле.') +
-      ext('https://lichess.org/training/coordinates', '🎯 Найди поля на Lichess', 'Тренажёр координат за белых и за чёрных.') +
-      link('#coords', '⚙ Настройки и рекорды', 'Время, буквы, сторона доски.'));
-    h += G('👀 Внимание', 'Что висит, что защищено, где ошибка.', gcards(ids(['hang', 'eat', 'safe', 'mistake', 'fork', 'ray', 'escape'])));
-    h += G('🧠 Память', 'Запомни и восстанови.', gcards(ids(['memory', 'pairs', 'jigsaw', 'gpiece'])));
+      gcards(ids(['jungle_r', 'jungle_n', 'eatall', 'sweets', 'flowers', 'promo', 'setup', 'home', 'clown', 'foot', 'lions', 'maze'])));
+    h += G('🎯 Найди поле', 'Координаты доски: звёздочки, машинки, самолётики.',
+      link('#coords', '🎯 Тренажёр «Найди поле»', 'Называй поля быстро: звёздочки, машинки, самолётики. Время, рекорды и сторона доски выбираешь внутри.') +
+      ext('https://lichess.org/training/coordinates', '🎯 Найди поля на Lichess', 'Тренажёр координат за белых и за чёрных.'));
+    h += G('👀 Внимание', 'Что висит, что защищено, где ошибка.', gcards(ids(['copy', 'addr', 'odd', 'findall', 'hang', 'eat', 'safe', 'mistake', 'fork', 'ray', 'escape'])));
+    h += G('🧠 Память', 'Запомни и восстанови.', gcards(ids(['memory', 'pairs', 'clickall', 'jigsaw', 'gpiece'])));
     h += G('🧩 Головоломки', 'Подумай и найди путь: фигура решает загадку.', gcards(ids(['queens', 'tour', 'bamboo', 'factory', 'sudoku', 'soko'])));
     h += G('⚡ Задачи и мат', 'Решай быстро: от мата в один ход до задач по темам.',
       gcards(ids(['mate1', 'guess', 'ladder', 'lightning'])) +
@@ -11691,9 +11689,8 @@ L.slides=slides;
       ext('https://lichess.org/practice', '🎓 Практика', 'Простые уроки по матам, тактике и окончаниям с подсказками.') +
       ext('https://lichess.org/training/themes', '🧩 Задачи по темам', 'Выбирай тему (связка, вилка, мат) и сложность.') +
       ext('https://lichess.org/training', '🧠 Задачи по рейтингу', 'Задачи подбираются под твой уровень и растут вместе с тобой.'));
-    h += G('🎁 Подарки и награды', 'За успехи в играх и задачах.', link('#gift', '🎁 Подарки', 'Подарки за твои баллы и успехи.') + link('#games/awards', '🏆 Мои награды в Игротеке', 'Значки и звёзды за игры.') + link('#awards', '🥇 Медали и кубки', 'Награды за победы и пройденные уроки.'));
     h += G('📖 Дебюты', 'Для тех, кто уже знает основы.', gcards(ids(['opening', 'odetect'])));
-    var rest = GK.games.filter(function (g) { return !used[g.id] && ['memory', 'pairs', 'jigsaw', 'gpiece', 'mate1', 'guess', 'ladder', 'lightning', 'hang', 'eat', 'safe', 'mistake', 'fork', 'ray', 'escape', 'queens', 'tour', 'bamboo', 'factory', 'sudoku', 'soko', 'opening', 'odetect'].indexOf(g.id) < 0; }).map(function (g) { return g.id; });
+    var rest = GK.games.filter(function (g) { return !used[g.id] && ['memory', 'pairs', 'clickall', 'jigsaw', 'gpiece', 'mate1', 'guess', 'ladder', 'lightning', 'hang', 'eat', 'safe', 'mistake', 'fork', 'ray', 'escape', 'queens', 'tour', 'bamboo', 'factory', 'sudoku', 'soko', 'opening', 'odetect'].indexOf(g.id) < 0; }).map(function (g) { return g.id; });
     h += G('Ещё игры', '', gcards(rest));
     view.innerHTML = h;
     try { sessionStorage.setItem('ukc_from_games', '1'); } catch (e) {}
@@ -12152,31 +12149,53 @@ L.slides=slides;
     }
   });
 
-  /* ----- Щелкай на все предметы ----- */
+  /* ----- Найди пару на доске (бывш. «Щелкай на все предметы») ----- */
   GK.add({
-    id: 'clickall', group: 'att', ic: '👆', t: 'Щелкай на все предметы',
-    d: 'На доске разбросаны фигуры и предметы. Нажми на каждый из них, пока не вышло время.',
-    rules: ['На доске лежат фигуры, грибы, конфеты и карточные масти.', 'Нажми на каждый предмет. Он исчезнет, и ты получишь очки.', 'Нажал на пустое поле: минус очки.', 'Когда уберёшь всё, начнётся новый раунд, предметов станет больше.'],
+    id: 'clickall', group: 'mem', ic: '🃏', t: 'Найди пару на доске',
+    d: 'Нажимай на любые поля: на них открываются фигуры и картинки. Запомни, где что лежит, и найди две одинаковые: пара исчезнет с доски.',
+    rules: ['Сначала 10 секунд смотри на маленькую доску: там показано, где стоят пары. Запоминай!', 'Потом образец исчезнет, а большая доска станет пустой.', 'Нажми на любое поле: на нём откроется фигура или картинка. Потом нажми на другое поле.', 'Одинаковые: пара исчезает и ты получаешь очки. Разные: они закроются, очки отнимутся.', 'Запоминай, где что лежит. Убери все пары, и начнётся новый раунд, пар станет больше.'],
     start: function (ctx) {
-      var round = 0, left = 0, items = {}, EM = ['🍄', '🍬', '♣️', '♠️', '⭐', '🍎', '🧸', '🎈'];
+      var round = 0, cards = {}, open = [], busy = false, left = 0, peek = false, tkn = 0;
+      var KINDS = []; [1, 2, 3, 4, 5, 6].forEach(function (t) { KINDS.push({ p: t }); KINDS.push({ p: -t }); });
+      ['🍄', '🍬', '☂️', '🚗', '🥕', '🍓', '🐟', '🎁', '👟', '⭐', '🍎', '🧸'].forEach(function (e) { KINDS.push({ e: e }); });
+      function shuf(a) { for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
       function next() {
-        round++; var n = Math.min(40, 16 + round * 3 + rnd(4)), b = new Int8Array(64), pool = [], i, S = ctx.S;
-        for (i = 0; i < 64; i++) pool.push(i);
-        setBoard(S, b); items = {}; left = 0;
-        for (i = 0; i < n; i++) {
-          var sq = pool.splice(rnd(pool.length), 1)[0];
-          if (rnd(3) === 0) { var t = [2, 3, 4, 4, 5][rnd(5)] * (rnd(2) ? 1 : -1); b[sq] = t; } else S.mark[sq] = 'e:' + EM[rnd(EM.length)];
-          items[sq] = 1; left++;
-        }
-        ctx.draw(); upd(); ctx.msg('Нажимай на все фигуры и предметы.');
+        round++; var np = Math.min(16, 4 + round * 2), kinds = shuf(KINDS.slice()).slice(0, np), pool = shuf(Array.apply(null, { length: 64 }).map(function (_, i) { return i; })), S = ctx.S, b = new Int8Array(64);
+        setBoard(S, b); cards = {}; open = []; busy = false; left = np;
+        kinds.forEach(function (k) { for (var c = 0; c < 2; c++) { var q = pool.pop(); cards[q] = k; } });
+        ctx.draw(); startPeek();
       }
-      function upd() { ctx.prompt('Осталось предметов: <b>' + left + '</b>'); }
+      function sampleHTML() {
+        var h = '<div class="gk-sm" aria-label="Образец">';
+        for (var i = 0; i < 64; i++) { var k = cards[i]; h += '<i class="' + ((((i & 7) + (i >> 3)) & 1) ? 'd' : 'l') + '">' + (k ? (k.p ? pcHTML(k.p) : '<span class="gk-se">' + k.e + '</span>') : '') + '</i>'; }
+        return h + '</div>';
+      }
+      function startPeek() {
+        var my = ++tkn, secs = 10; peek = true; ctx.addTime(10000);
+        ctx.head(sampleHTML() + '<p class="note" style="text-align:center">Запомни, где стоят пары. Образец исчезнет через <b id="gkPk">10</b> с</p>');
+        ctx.extra('<p style="text-align:center"><button class="btn" id="gkRdy2">Я запомнил</button></p>');
+        ctx.prompt('Смотри на образец и запоминай пары. Пар на доске: <b>' + left + '</b>'); ctx.msg('Время на запоминание: 10 секунд.');
+        var rb = document.getElementById('gkRdy2'); if (rb) rb.onclick = function () { if (my === tkn && peek) { tkn++; endPeek(); } };
+        (function tk() { if (my !== tkn) return; secs--; var e = document.getElementById('gkPk'); if (e) e.textContent = secs; if (secs <= 0) { tkn++; endPeek(); } else ctx.later(tk, 1000); })();
+      }
+      function endPeek() { peek = false; ctx.head(''); ctx.extra(''); upd(); ctx.msg('Образец закрыт. Нажимай на поля и находи пары по памяти.'); }
+      function upd() { ctx.prompt('Найди пары. Осталось пар: <b>' + left + '</b>'); }
+      function show(q) { var k = cards[q], S = ctx.S; delete S.mark[q]; if (k.p) S.pos.b[q] = k.p; else S.mark[q] = 'e:' + k.e; }
+      function hide(q) { var S = ctx.S; S.pos.b[q] = 0; delete S.mark[q]; }
       ctx.click = function (i) {
-        var S = ctx.S;
-        if (!items[i]) { ctx.bad('Здесь пусто.'); return; }
-        delete items[i]; left--; S.pos.b[i] = 0; delete S.mark[i];
-        ctx.ok(left ? 'Есть!' : 'Всё собрано! Бонус +3 секунды'); ctx.draw(); upd();
-        if (!left) { ctx.addTime(3000); ctx.later(next, 700); }
+        if (busy || peek || open.indexOf(i) >= 0) return;
+        if (!cards[i]) { ctx.msg('Здесь пусто. Попробуй другое поле.'); return; }
+        show(i); open.push(i); ctx.draw();
+        if (open.length < 2) return;
+        var a = open[0], c = open[1]; busy = true;
+        var kk = cards[a], k2 = cards[c], same = (kk.p && kk.p === k2.p) || (kk.e && kk.e === k2.e);
+        if (same) {
+          ctx.ok('Пара найдена!');
+          ctx.later(function () { var S = ctx.S; [a, c].forEach(function (q) { S.pos.b[q] = 0; delete S.mark[q]; delete cards[q]; }); open = []; busy = false; left--; ctx.draw(); upd(); if (!left) { ctx.addTime(3000); ctx.msg('Все пары найдены! Бонус +3 секунды', 'good'); ctx.later(next, 800); } }, 700);
+        } else {
+          ctx.bad('Не пара. Запомни, где они лежат.');
+          ctx.later(function () { hide(a); hide(c); open = []; busy = false; ctx.draw(); }, 1000);
+        }
       };
       next();
     }
