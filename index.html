@@ -1108,6 +1108,11 @@ body:has(.ctr-prompt) .board[data-board="bw"]{--sq-light:#fff3d3;--sq-dark:#5d8e
 .gimg { width: 230px; max-width: 58vw; height: auto; display: block; border-radius: 18px; }
 .gimg.gsm { width: 130px; margin: 0 auto 8px; }
 .gbox { font-size: 0; }
+.gbox.glock { position: relative; animation: none; }
+.gbox.glock .gimg { filter: grayscale(1) brightness(.75); animation: none; }
+.gbox .glk { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); font-size: 64px; line-height: 1; }
+.gbox.gshake { animation: gshk .45s; }
+@keyframes gshk { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-12px); } 40% { transform: translateX(12px); } 60% { transform: translateX(-8px); } 80% { transform: translateX(8px); } }
 
 .gbox .gimg { animation: gglow 1.6s ease-in-out infinite alternate; }
 @keyframes gglow { from { filter: brightness(1) saturate(1.1) drop-shadow(0 0 8px #ffc107); transform: scale(1) } to { filter: brightness(1.18) saturate(1.5) drop-shadow(0 0 28px #ff9800); transform: scale(1.06) } }
@@ -20488,7 +20493,7 @@ window.__trnImg = 'kd_6c553c2f.jpg';
 })();
 
 /* картинки подарков лежат отдельными файлами рядом с сайтом и подгружаются при открытии */
-var GIFT_IMGS = ['gbox01.gif', 'gbox02.gif', 'gbox03.gif', 'gbox04.gif'];
+var GIFT_IMGS = ['gbox01.gif', 'gbox02.gif', 'gbox03.gif', 'gbox04.gif', 'gbox05.gif', 'gbox06.gif', 'gbox07.gif', 'gbox08.gif', 'gbox09.gif', 'gbox10.gif', 'gbox11.gif', 'gbox12.gif', 'gbox13.gif'];
 var GIFT_IMG = GIFT_IMGS[0];
 function giftImg() { return GIFT_IMGS[Math.floor(Math.random() * GIFT_IMGS.length)]; }
 (function () { setTimeout(function () { GIFT_IMGS.forEach(function (u) { var i = new Image(); i.src = u; }); }, 4000); })();
@@ -20507,10 +20512,15 @@ var ABOUT_HTML = "<h2>ШАХМАТЫ — ПУТЬ К РАЗВИТИЮ, МЫШЛ�
   var timers = [];
   function today() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function work() { var w = lsGet('ukc_gwork', {}); return w.d === today() ? (w.n || 0) : 0; }
+  /* подарок нельзя открыть просто так: он выдаётся за работу. Урок пройден до конца = 1 подарок, каждые 5 решённых заданий = 1 подарок */
+  var NEED = 5;
+  function gcr() { var g = lsGet('ukc_gcr', null) || {}; return { c: g.c || 0, p: g.p || 0 }; }
+  function gadd(c, p) { var g = gcr(); g.c += c; g.p += p; while (g.p >= NEED) { g.p -= NEED; g.c++; } lsSet('ukc_gcr', g); return g; }
   var oldSave = saveLv;
   saveLv = function (L, lv, stars) {
     var r = oldSave(L, lv, stars);
-    if (r && r.first) { lsSet('ukc_gwork', { d: today(), n: work() + 1 }); }
+    if (r && r.first) { lsSet('ukc_gwork', { d: today(), n: work() + 1 }); gadd(0, 1); }
+    if (r && r.full) gadd(1, 0);
     if (r && r.full) setTimeout(function () { if ((location.hash || '').indexOf('#lesson') === 0) offer(L.t); }, 2600);
     return r;
   };
@@ -20589,16 +20599,22 @@ var ABOUT_HTML = "<h2>ШАХМАТЫ — ПУТЬ К РАЗВИТИЮ, МЫШЛ�
   }
   function room() {
     clr();
-    var n = work(), earned = n > 0, seen = lsGet('ukc_gseen', []).length;
+    var n = work(), G0 = gcr(), earned = G0.c > 0, seen = lsGet('ukc_gseen', []).length;
     view.innerHTML = '<div class="row"><a class="btn alt" href="#">← Главная</a></div><h2>🎁 Комната подарков</h2>' +
-      '<div class="gstat' + (earned ? ' gold' : '') + '">' + (earned ? '🌟 Подарок за твою работу! Сегодня ты решил заданий: ' + n : 'Подарок на сегодня. Он открывается всегда. А если ты порешаешь задания, он засияет золотом!') + ' <span class="gcount">Открыто подарков: ' + seen + ' из ' + CAT.length + '</span></div>' +
+      '<div class="gstat' + (earned ? ' gold' : '') + '">' + (earned ? '🌟 Ты заработал подарков: ' + G0.c + '. Открывай!' : '🔒 Подарок нужно заработать! Реши ещё заданий: ' + (NEED - G0.p) + ' или пройди урок до конца.') + ' <span class="gcount">Открыто подарков: ' + seen + ' из ' + CAT.length + '</span></div>' +
       '<div id="gstage" class="gstage"></div>' +
       '<div class="gpick" id="gpick">' + Object.keys(KIND).map(function (k) { return '<button class="btn alt" type="button" data-t="' + k + '">' + KIND[k] + '</button>'; }).join('') + '</div>';
     var st = document.getElementById('gstage');
+    function stat() { var g = gcr(), el = view.querySelector('.gstat'); if (!el) return; el.className = 'gstat' + (g.c > 0 ? ' gold' : ''); var t = el.querySelector('.gcount'); var cnt = t ? t.outerHTML : ''; el.innerHTML = (g.c > 0 ? '🌟 Ты заработал подарков: ' + g.c + '. Открывай!' : '🔒 Подарок нужно заработать! Реши ещё заданий: ' + (NEED - g.p) + ' или пройди урок до конца.') + ' ' + cnt; }
+    function tryOpen(kind) {
+      var g = gcr();
+      if (g.c <= 0) { sfx('bad'); closed(); var b = document.getElementById('gbx'); if (b) { b.classList.add('gshake'); } return; }
+      g.c--; lsSet('ukc_gcr', g); stat(); play(nextGift(kind));
+    }
     function closed() {
-      clr(); st.className = 'gstage';
-      st.innerHTML = '<button class="gbox' + (earned ? ' gold' : '') + '" type="button" id="gbx" aria-label="Открыть подарок"><img class="gimg" src="' + giftImg() + '" alt=""></button><p class="gtap">Нажми на подарок!</p>';
-      document.getElementById('gbx').onclick = function () { play(nextGift()); };
+      clr(); st.className = 'gstage'; var lock = gcr().c <= 0;
+      st.innerHTML = '<button class="gbox' + (lock ? ' glock' : ' gold') + '" type="button" id="gbx" aria-label="' + (lock ? 'Подарок закрыт' : 'Открыть подарок') + '"><img class="gimg" src="' + giftImg() + '" alt="">' + (lock ? '<span class="glk">🔒</span>' : '') + '</button><p class="gtap">' + (lock ? 'Подарок закрыт. Выполни задания, и он откроется!' : 'Нажми на подарок!') + '</p>' + (lock ? '<a class="btn go" href="#">Решать задания</a>' : '');
+      document.getElementById('gbx').onclick = function () { if (gcr().c <= 0) { sfx('bad'); this.classList.remove('gshake'); void this.offsetWidth; this.classList.add('gshake'); } else tryOpen(); };
       melody([523, 659, 784, 1047, 784, 1047], .2, 'triangle', .14); later2(function () { melody([1047, 1319, 1568], .16, 'sine', .1); }, 2600);
       for (var q = 0; q < 8; q++) { var sp = document.createElement('i'); sp.className = 'gsp'; sp.textContent = ['✨', '⭐', '💫'][q % 3]; sp.style.cssText = 'left:' + (8 + q * 11) + '%;top:' + (12 + (q * 37) % 60) + '%;animation-delay:' + (-q * .45) + 's'; st.appendChild(sp); }
     }
@@ -20606,10 +20622,10 @@ var ABOUT_HTML = "<h2>ШАХМАТЫ — ПУТЬ К РАЗВИТИЮ, МЫШЛ�
       clr(); st.className = 'gstage open'; sfx('good'); st.innerHTML = '';
       var f = { fire: fire, dance: dance, alive: alive, balls: balls, paint: paint, piano: piano, zoo: zoo, pet: pet, scene: scene }[g.k]; f(st, g.v);
       var cap = document.createElement('div'); cap.className = 'gcap'; cap.textContent = KIND[g.k] + ' · ' + g.n; st.appendChild(cap);
-      var back = document.createElement('button'); back.className = 'btn alt gback'; back.type = 'button'; back.textContent = '🎁 Ещё подарок'; back.onclick = function () { play(nextGift()); }; st.appendChild(back);
+      var back = document.createElement('button'); back.className = 'btn alt gback'; back.type = 'button'; back.textContent = '🎁 Ещё подарок'; back.onclick = function () { tryOpen(); }; st.appendChild(back);
       var cn = view.querySelector('.gcount'); if (cn) cn.textContent = 'Открыто подарков: ' + lsGet('ukc_gseen', []).length + ' из ' + CAT.length;
     }
-    document.getElementById('gpick').onclick = function (e) { var b = e.target.closest('button'); if (b) play(nextGift(b.getAttribute('data-t'))); };
+    document.getElementById('gpick').onclick = function (e) { var b = e.target.closest('button'); if (b) tryOpen(b.getAttribute('data-t')); };
     closed();
   }
 
