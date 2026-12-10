@@ -993,6 +993,7 @@ body.y2 #prof { display: none; }
 .gk-addr{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px;max-width:520px;margin:6px auto}.gk-ad{display:flex;align-items:center;gap:6px;background:#fff;border-radius:10px;padding:4px 8px;box-shadow:0 1px 3px rgba(0,0,0,.15)}.gk-ae{font-size:28px;line-height:1}.gk-ad input{width:54px;font-size:20px;text-align:center;border:2px solid #ccc;border-radius:8px;padding:4px}.gk-ad input.okf{border-color:#2ecc40;background:#e6f9e8}.gk-ad input.bad{border-color:#e0245e;background:#fde8ee}
 .gk-odd{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}.gk-oc{min-width:96px;font-size:34px;font-weight:700;color:#5b2bd9;background:#fff;border:4px solid #8fd0ff;border-radius:16px;padding:14px 10px;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.2)}.gk-oc.okc{border-color:#2ecc40;background:#e6f9e8}.gk-oc.badc{border-color:#e0245e;background:#fde8ee;opacity:.6}
 .gk-se{font-size:14px;line-height:1}
+#board.q4 .sq:nth-child(8n+4){box-shadow:inset -4px 0 0 #5a3a22}#board.q4 .sq:nth-child(8n+5){box-shadow:inset 4px 0 0 #5a3a22}#board.q4 .sq:nth-child(n+25):nth-child(-n+32){box-shadow:inset 0 -4px 0 #5a3a22}#board.q4 .sq:nth-child(n+33):nth-child(-n+40){box-shadow:inset 0 4px 0 #5a3a22}#board.q4 .sq:nth-child(28){box-shadow:inset -4px 0 0 #5a3a22,inset 0 -4px 0 #5a3a22}#board.q4 .sq:nth-child(29){box-shadow:inset 4px 0 0 #5a3a22,inset 0 -4px 0 #5a3a22}#board.q4 .sq:nth-child(36){box-shadow:inset -4px 0 0 #5a3a22,inset 0 4px 0 #5a3a22}#board.q4 .sq:nth-child(37){box-shadow:inset 4px 0 0 #5a3a22,inset 0 4px 0 #5a3a22}
 .gk-pal{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:8px 0}.gk-pb{width:44px;height:44px;border-radius:10px;border:2px solid #ddd;background:#fff;padding:2px;cursor:pointer;font-size:24px}.gk-pb.on{border-color:#f5b800;background:#fff3c4}.gk-pb .pcs{width:36px;height:36px}
 .gk-opts{display:grid;gap:8px;margin:8px 0}.gk-opt{display:flex;align-items:center;gap:10px;font-size:18px;padding:8px 14px;border-radius:12px;border:2px solid #ddd;background:#fff;cursor:pointer;text-align:left}.gk-opt .pcs{width:40px;height:40px}.gk-opt.on{border-color:#f5b800;background:#fff3c4}
 .gk-ladder{display:flex;gap:4px;margin:6px 0;align-items:flex-end}.gk-step{flex:1;border-radius:8px 8px 0 0;background:#e8e2d0;text-align:center;padding:4px 0;font-size:18px;min-height:26px}.gk-step:nth-child(1){min-height:32px}
@@ -11681,11 +11682,11 @@ L.slides=slides;
     h += G('🎯 Найди поле', 'Координаты доски: звёздочки, машинки, самолётики.',
       link('#coords', '🎯 Тренажёр «Найди поле»', 'Называй поля быстро: звёздочки, машинки, самолётики. Время, рекорды и сторона доски выбираешь внутри.') +
       ext('https://lichess.org/training/coordinates', '🎯 Найди поля на Lichess', 'Тренажёр координат за белых и за чёрных.'));
-    h += G('👀 Внимание', 'Что висит, что защищено, где ошибка.', gcards(ids(['copy', 'addr', 'odd', 'findall', 'hang', 'eat', 'safe', 'mistake', 'fork', 'ray', 'escape'])));
+    h += G('👀 Внимание', 'Что висит, что защищено, где ошибка.', gcards(ids(['copy', 'addr', 'odd', 'findall', 'safeset', 'hang', 'eat', 'safe', 'mistake', 'fork', 'ray', 'escape'])));
     h += G('🧠 Память', 'Запомни и восстанови.', gcards(ids(['memory', 'pairs', 'clickall', 'jigsaw', 'gpiece'])));
-    h += G('🧩 Головоломки', 'Подумай и найди путь: фигура решает загадку.', gcards(ids(['queens', 'tour', 'bamboo', 'factory', 'sudoku', 'soko'])));
+    h += G('🧩 Головоломки', 'Подумай и найди путь: фигура решает загадку.', gcards(ids(['queens', 'tour', 'bamboo', 'factory', 'sudoku', 'soko', 'coins'])));
     h += G('⚡ Задачи и мат', 'Решай быстро: от мата в один ход до задач по темам.',
-      gcards(ids(['mate1', 'guess', 'ladder', 'lightning'])) +
+      gcards(ids(['mate1', 'mate8', 'mate4', 'guess', 'ladder', 'lightning'])) +
       link('#y2/storm', '⚡ Спринт задач', 'Решай задачи подряд, пока идёт время.') +
       link('#y2/race', '⚽ Футбол: кто первый забьёт гол', 'Ты и девять соперников решаете задачи. Кто первый — тот забивает гол.') +
       ext('https://lichess.org/racer', '🚗 Гонка задач («машинки»)', 'Простые задачи, машинка едет вперёд. Одному или с друзьями.') +
@@ -12411,6 +12412,359 @@ L.slides=slides;
       next();
     }
   });
+
+  /* ----- Четыре мата: по одной фигуре на каждую из четырёх досок 4x4 ----- */
+  GK.add({
+    id: 'mate4', group: 'think', ic: '♛', t: 'План мата: 4 доски',
+    d: 'Четыре маленькие доски и четыре фигуры. Поставь по одной фигуре на каждую доску так, чтобы чёрному королю везде был мат.',
+    rules: ['Большая доска поделена на четыре маленькие доски 4 на 4. Каждая доска живёт сама по себе.', 'Внизу набор из четырёх белых фигур. Выбери фигуру и нажми на поле маленькой доски.', 'На каждую доску ставится одна фигура. Нужно, чтобы на всех четырёх досках чёрному королю был шах и мат.', 'Когда всё поставил, нажми «ОК». Фигуру можно убрать: нажми на неё ещё раз.'],
+    start: function (ctx) {
+      var round = 0, fixed, tray, placed, sel, over;
+      /* мини-шахматы 4x4: индекс = r*4 + c, r = 0 сверху; белые идут вверх, чёрные вниз */
+      function attacks(b, from, to) {
+        var p = b[from], t = Math.abs(p), s = p > 0 ? 1 : -1, r1 = from >> 2, c1 = from & 3, r2 = to >> 2, c2 = to & 3, dr = r2 - r1, dc = c2 - c1, adr = Math.abs(dr), adc = Math.abs(dc);
+        if (from === to) return false;
+        if (t === 6) return Math.max(adr, adc) === 1;
+        if (t === 2) return (adr === 1 && adc === 2) || (adr === 2 && adc === 1);
+        if (t === 1) return dr === -s && adc === 1;
+        var diag = adr === adc, line = dr === 0 || dc === 0;
+        if (!((t === 4 && line) || (t === 3 && diag) || (t === 5 && (line || diag)))) return false;
+        var sr = dr ? dr / adr : 0, sc = dc ? dc / adc : 0, r = r1 + sr, c = c1 + sc;
+        while (r !== r2 || c !== c2) { if (b[r * 4 + c]) return false; r += sr; c += sc; }
+        return true;
+      }
+      function attacked(b, sq, by) { for (var i = 0; i < 16; i++) if (b[i] && (b[i] > 0 ? 1 : -1) === by && attacks(b, i, sq)) return true; return false; }
+      function isMate(b) {
+        var bk = b.indexOf(-6), wk = b.indexOf(6), i;
+        if (bk < 0 || wk < 0 || !attacked(b, bk, 1)) return false;
+        for (i = 0; i < 16; i++) {
+          var p = b[i]; if (p >= 0) continue;
+          var t = -p, r = i >> 2, c = i & 3, tg = [], d, k;
+          if (t === 6 || t === 2) { var off = t === 6 ? [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]] : [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]]; off.forEach(function (o) { var rr = r + o[0], cc = c + o[1]; if (rr >= 0 && rr < 4 && cc >= 0 && cc < 4 && b[rr * 4 + cc] >= 0) tg.push(rr * 4 + cc); }); }
+          else if (t === 1) { if (r + 1 < 4 && !b[(r + 1) * 4 + c]) tg.push((r + 1) * 4 + c); [-1, 1].forEach(function (dc) { var cc = c + dc; if (r + 1 < 4 && cc >= 0 && cc < 4 && b[(r + 1) * 4 + cc] > 0) tg.push((r + 1) * 4 + cc); }); }
+          else { var dirs = t === 4 ? [[0, 1], [0, -1], [1, 0], [-1, 0]] : t === 3 ? [[1, 1], [1, -1], [-1, 1], [-1, -1]] : [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+            dirs.forEach(function (o) { var rr = r + o[0], cc = c + o[1]; while (rr >= 0 && rr < 4 && cc >= 0 && cc < 4) { var q = b[rr * 4 + cc]; if (q < 0) break; tg.push(rr * 4 + cc); if (q > 0) break; rr += o[0]; cc += o[1]; } }); }
+          for (k = 0; k < tg.length; k++) {
+            if (b[tg[k]] === 6) return false;
+            var nb = b.slice(); nb[tg[k]] = p; nb[i] = 0;
+            if (!attacked(nb, nb.indexOf(-6), 1)) return false;
+          }
+        }
+        return true;
+      }
+      window.__m4 = function () { return { fixed: fixed, tray: tray, isMate: isMate }; };
+      function legalSq(T, sq) { var r = sq >> 2; return T === 1 ? (r === 1 || r === 2) : true; }
+      function genBoard(T, lv) {
+        for (var at = 0; at < 3000; at++) {
+          var b = []; for (var z = 0; z < 16; z++) b.push(0);
+          function free() { var f = []; for (var q = 0; q < 16; q++) if (!b[q]) f.push(q); return f; }
+          function put(v, rows) { var f = free().filter(function (q) { return !rows || rows.indexOf(q >> 2) >= 0; }); if (!f.length) return -1; var s = f[rnd(f.length)]; b[s] = v; return s; }
+          var wk = put(6), bk = put(-6); if (wk < 0 || bk < 0) continue;
+          if (Math.max(Math.abs((wk >> 2) - (bk >> 2)), Math.abs((wk & 3) - (bk & 3))) < 2) continue;
+          var nbk = lv <= 1 ? rnd(2) : lv === 2 ? 1 + rnd(2) : 1 + rnd(3), nw = lv <= 1 ? 1 : lv === 2 ? 1 + rnd(2) : 2 + rnd(2), i, blk = [-2, -3, -1, -1, -4], wh = [4, 3, 2, 1].filter(function (x) { return x !== T; });
+          for (i = 0; i < nbk; i++) { var v = blk[rnd(lv <= 2 ? 4 : 5)]; put(v, v === -1 ? [0, 1] : null); }
+          for (i = 0; i < nw; i++) { var w = wh[rnd(wh.length)]; put(w, w === 1 ? [1, 2] : null); }
+          if (attacked(b, bk, 1) || attacked(b, wk, -1)) continue;
+          var sols = [];
+          for (i = 0; i < 16; i++) if (!b[i] && legalSq(T, i)) { var t2 = b.slice(); t2[i] = T; if (isMate(t2)) sols.push(i); }
+          if (sols.length >= 1 && sols.length <= 3) return { b: b, T: T, sols: sols };
+        }
+        return null;
+      }
+      function idx(q, sq) { return ((q >> 1) * 4 + (sq >> 2)) * 8 + (q & 1) * 4 + (sq & 3); }
+      function draw() {
+        var S = ctx.S, b = new Int8Array(64), q;
+        for (q = 0; q < 4; q++) { for (var s = 0; s < 16; s++) if (fixed[q][s]) b[idx(q, s)] = fixed[q][s]; if (placed[q]) b[idx(q, placed[q].sq)] = tray[placed[q].k]; }
+        S.pos = { b: b, turn: 1, castle: 0, ep: -1, half: 0 }; S.raw = true; S.nochk = true; S.noturn = true; S.sel = null; S.targets = [];
+        ctx.draw(); var el = document.getElementById('board'); if (el) el.classList.add('q4');
+        Array.prototype.forEach.call(document.querySelectorAll('.gk-pb[data-k]'), function (bt) {
+          var k = +bt.getAttribute('data-k'), used = placed.some(function (p) { return p && p.k === k; });
+          bt.classList.toggle('on', sel === k); bt.style.opacity = used ? '.35' : '';
+        });
+      }
+      function next() {
+        round++; over = false; sel = -1;
+        var lv = round <= 2 ? 1 : round <= 4 ? 2 : 3, types = [5, 4, 3, 2, 1], dd = rnd(5); types.splice(dd, 1);
+        for (var i = types.length - 1; i > 0; i--) { var j = rnd(i + 1), t = types[i]; types[i] = types[j]; types[j] = t; }
+        var boards = [], ok = true;
+        for (i = 0; i < 4; i++) { var g = genBoard(types[i], lv); if (!g) { ok = false; break; } boards.push(g); }
+        if (!ok) return next();
+        for (i = boards.length - 1; i > 0; i--) { var j2 = rnd(i + 1), t3 = boards[i]; boards[i] = boards[j2]; boards[j2] = t3; }
+        fixed = boards.map(function (g) { return g.b; }); tray = types.slice().sort(function (a, c) { return c - a; }); placed = [null, null, null, null];
+        var h = '<div class="gk-pal">'; tray.forEach(function (v, k) { h += '<button class="gk-pb" data-k="' + k + '" aria-label="' + PNAME[v] + '">' + pcHTML(v) + '</button>'; });
+        h += '</div><p><button class="btn" id="gkDone">ОК</button></p>';
+        ctx.extra(h);
+        Array.prototype.forEach.call(document.querySelectorAll('.gk-pb[data-k]'), function (bt) { bt.onclick = function () { sel = +bt.getAttribute('data-k'); draw(); }; });
+        document.getElementById('gkDone').onclick = check;
+        ctx.prompt('Поставь по одной фигуре на каждую из четырёх досок так, чтобы чёрному королю везде был <b>мат</b>.'); ctx.msg('Выбери фигуру внизу и нажми на поле на маленькой доске.');
+        draw();
+      }
+      function check() {
+        if (over) return;
+        if (placed.some(function (p) { return !p; })) { ctx.msg('Сначала поставь фигуры на все четыре доски.', 'bad'); return; }
+        var good = 0, S = ctx.S, res = [];
+        for (var q = 0; q < 4; q++) { var b = fixed[q].slice(); b[placed[q].sq] = tray[placed[q].k]; var m = isMate(b); res.push(m); if (m) good++; }
+        if (good === 4) { over = true; ctx.ok('Мат на всех четырёх досках!'); ctx.later(next, 1100); return; }
+        S.mark = {}; for (q = 0; q < 4; q++) S.mark[idx(q, placed[q].sq)] = 'e:' + (res[q] ? '✅' : '❌');
+        ctx.bad('Мат не везде: верно ' + good + ' из 4. Подумай ещё!'); ctx.draw();
+        ctx.later(function () { ctx.S.mark = {}; draw(); }, 1200);
+      }
+      ctx.click = function (i) {
+        if (over) return;
+        var q = ((i >> 3) >> 2) * 2 + ((i & 7) >> 2), s = (((i >> 3) & 3) * 4) + ((i & 7) & 3);
+        if (placed[q] && placed[q].sq === s) { placed[q] = null; ctx.S.mark = {}; draw(); return; }
+        if (fixed[q][s]) { ctx.msg('Это поле занято.'); return; }
+        if (sel < 0) { ctx.msg('Сначала выбери фигуру в наборе внизу.'); return; }
+        if (!legalSq(tray[sel], s)) { ctx.msg('Пешка не может стоять на первой или последней горизонтали маленькой доски.'); return; }
+        for (var o = 0; o < 4; o++) if (placed[o] && placed[o].k === sel) placed[o] = null;
+        placed[q] = { sq: s, k: sel }; sel = -1; ctx.S.mark = {}; draw();
+      };
+      next();
+    }
+  });
+
+
+  /* ----- Поставь мат: расставь белые фигуры из набора так, чтобы чёрному королю был мат ----- */
+  GK.add({
+    id: 'mate8', group: 'think', ic: '♚', t: 'Поставь мат',
+    d: 'Чёрный король уже стоит на доске. Расставь белые фигуры из набора внизу так, чтобы ему был шах и мат.',
+    rules: ['На доске стоит чёрный король. Внизу набор белых фигур: белый король и ещё помощники.', 'Выбери фигуру в наборе и нажми на поле. Фигуру можно убрать: нажми на неё ещё раз.', 'Когда расставил все фигуры, нажми «ОК». Нужно, чтобы чёрному королю был шах и мат.', 'Короли не могут стоять рядом. Мат может быть разный: подойдёт любой верный.'],
+    start: function (ctx) {
+      var E = window.__E, round = 0, fixed, tray, placed, sel, over, lastSol;
+      var SETS = [[4], [5], [4, 2], [5, 2], [4, 4], [5, 3], [4, 3], [5, 4], [4, 3, 2], [3, 3], [5, 3, 2]];
+      function mk(b, turn) { return { b: b, turn: turn, castle: 0, ep: -1, half: 0 }; }
+      function adj(a, c) { return Math.max(Math.abs((a & 7) - (c & 7)), Math.abs((a >> 3) - (c >> 3))) < 2; }
+      function gen(set, lv) {
+        for (var at = 0; at < 9000; at++) {
+          var b = new Int8Array(64), free = [], i;
+          for (i = 0; i < 64; i++) free.push(i);
+          function put(v, rows) { var f = free.filter(function (q) { return !rows || rows.indexOf(q >> 3) >= 0; }); if (!f.length) return -1; var s = f[rnd(f.length)]; b[s] = v; free.splice(free.indexOf(s), 1); return s; }
+          var edge = [], z; for (z = 0; z < 64; z++) { var x = z & 7, y = z >> 3; if (x === 0 || x === 7 || y === 0 || y === 7) edge.push(z); }
+          var bk = (set.length <= 2 || rnd(3)) ? edge[rnd(edge.length)] : rnd(64); b[bk] = -6; free.splice(free.indexOf(bk), 1);
+          var wk = put(6); if (adj(wk, bk)) continue;
+          set.forEach(function (v) { put(v); });
+          var np = lv <= 1 ? 0 : lv === 2 ? rnd(3) : 1 + rnd(3);
+          for (i = 0; i < np; i++) put(-1, [1, 2, 3, 4, 5, 6]);
+          if (lv >= 3 && rnd(2)) put([-2, -3][rnd(2)]);
+          if (E.inCheck(mk(b, 1))) continue;
+          if (E.status(mk(b, -1)) !== 'mate') continue;
+          var fx = new Int8Array(b); lastSol = new Int8Array(b);
+          /* оставляем только чёрные фигуры */
+          for (i = 0; i < 64; i++) if (fx[i] > 0) fx[i] = 0;
+          return fx;
+        }
+        return null;
+      }
+      function draw() {
+        var S = ctx.S, b = new Int8Array(fixed);
+        placed.forEach(function (p) { if (p) b[p.sq] = tray[p.k]; });
+        S.pos = mk(b, 1); S.raw = true; S.nochk = true; S.noturn = true; S.sel = null; S.targets = [];
+        ctx.draw();
+        Array.prototype.forEach.call(document.querySelectorAll('.gk-pb[data-k]'), function (bt) {
+          var k = +bt.getAttribute('data-k'), used = placed.some(function (p) { return p && p.k === k; });
+          bt.classList.toggle('on', sel === k); bt.style.opacity = used ? '.35' : '';
+        });
+      }
+      function next() {
+        round++; over = false; sel = -1;
+        var lv = round <= 3 ? 1 : round <= 6 ? 2 : 3, pool = SETS.filter(function (s, i) { return i < 2 + round * 1.2 || round > 8; }), set, f = null, tries = 0;
+        while (!f && tries++ < 8) { set = pool[rnd(pool.length)]; f = gen(set, lv); }
+        if (!f) { set = [4]; f = gen(set, 1); }
+        fixed = f; tray = [6].concat(set); placed = tray.map(function () { return null; });
+        var h = '<div class="gk-pal">'; tray.forEach(function (v, k) { h += '<button class="gk-pb" data-k="' + k + '" aria-label="' + PNAME[v] + '">' + pcHTML(v) + '</button>'; });
+        h += '</div><p><button class="btn" id="gkDone">ОК</button></p>';
+        ctx.extra(h);
+        Array.prototype.forEach.call(document.querySelectorAll('.gk-pb[data-k]'), function (bt) { bt.onclick = function () { sel = +bt.getAttribute('data-k'); draw(); }; });
+        document.getElementById('gkDone').onclick = check;
+        ctx.prompt('Поставь белые фигуры так, чтобы чёрному королю был <b>шах и мат</b>. Фигур: <b>' + tray.length + '</b>'); ctx.msg('Выбери фигуру внизу и нажми на поле на доске.');
+        draw();
+      }
+      function check() {
+        if (over) return;
+        if (placed.some(function (p) { return !p; })) { ctx.msg('Сначала поставь все фигуры из набора.', 'bad'); return; }
+        var b = new Int8Array(fixed); placed.forEach(function (p) { b[p.sq] = tray[p.k]; });
+        if (adj(b.indexOf(6), b.indexOf(-6))) { ctx.msg('Короли не могут стоять рядом.', 'bad'); return; }
+        if (E.inCheck(mk(b, 1))) { ctx.msg('Белый король под шахом: так ставить нельзя.', 'bad'); return; }
+        var st = E.status(mk(b, -1));
+        if (st === 'mate') { over = true; ctx.ok('Мат! Чёрному королю некуда деться.'); ctx.later(next, 1200); return; }
+        ctx.bad(st === 'check' ? 'Шах есть, но чёрный король может уйти или съесть фигуру. Подумай ещё!' : st === 'stalemate' ? 'Это пат: шаха нет, а ходов у чёрных нет. Нужен мат!' : 'Шаха нет. Нужен шах и мат!');
+      }
+      ctx.click = function (i) {
+        if (over) return;
+        for (var o = 0; o < placed.length; o++) if (placed[o] && placed[o].sq === i) { placed[o] = null; draw(); return; }
+        if (fixed[i]) { ctx.msg('Это поле занято.'); return; }
+        if (sel < 0) { ctx.msg('Сначала выбери фигуру в наборе внизу.'); return; }
+        for (o = 0; o < placed.length; o++) if (placed[o] && placed[o].k === sel) placed[o] = null;
+        placed[sel >= 0 ? sel : 0] = { sq: i, k: sel }; sel = -1; draw();
+      };
+      window.__m8 = function () { return { fixed: fixed, tray: tray, gen: gen, SETS: SETS, sol: lastSol }; };
+      next();
+    }
+  });
+
+
+  /* ----- Кто соберёт больше монет? Ферзь против ферзя ----- */
+  GK.add({
+    id: 'coins', group: 'think', ic: '🪙', t: 'Кто соберёт больше монет?',
+    d: 'Твой белый ферзь и чёрный ферзь соперника по очереди собирают монеты. Под удар чужого ферзя вставать нельзя. У кого больше монет, тот и победил.',
+    rules: ['На доске лежат монеты. Твой белый ферзь стоит внизу, чёрный ферзь соперника вверху.', 'Ходите по очереди, ты первый. Ферзь ходит как ферзь: по прямой и по диагонали.', 'Нельзя ставить своего ферзя под удар чужого: на такие поля ходить запрещено, они не подсвечены. Чёрного ферзя брать тоже нельзя.', 'Монета достаётся тому, кто остановился на её поле.', 'Когда монеты кончились, смотрим счёт. Больше монет: победа! С каждым раундом соперник играет умнее.'],
+    start: function (ctx) {
+      var round = 0, coins, wq, bq, sw, sb, over, busy, moves;
+      var DIRS = [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+      function hit(s, q) { var dr = Math.abs((s >> 3) - (q >> 3)), dc = Math.abs((s & 7) - (q & 7)); return s !== q && (dr === 0 || dc === 0 || dr === dc); }
+      /* ферзя нельзя ставить под удар другого ферзя */
+      function reach(from, other) {
+        var out = [], r0 = from >> 3, c0 = from & 7;
+        DIRS.forEach(function (d) { var r = r0 + d[0], c = c0 + d[1]; while (r >= 0 && r < 8 && c >= 0 && c < 8) { var s = r * 8 + c; if (s === other) break; if (!hit(s, other)) out.push(s); r += d[0]; c += d[1]; } });
+        return out;
+      }
+      function left() { var n = 0; for (var i = 0; i < 64; i++) n += coins[i]; return n; }
+      function layout(r) {
+        var c = new Uint8Array(64), i, n = 0;
+        if (r === 1) { for (var y = 2; y <= 5; y++) for (var x = 2; x <= 5; x++) c[y * 8 + x] = 1; return c; }
+        var pool = []; for (i = 0; i < 64; i++) { var yy = i >> 3, xx = i & 7; if (i !== 4 && i !== 60 && (r === 2 ? (yy >= 1 && yy <= 6 && xx >= 1 && xx <= 6) : true)) pool.push(i); }
+        while (n < 16) { var k = rnd(pool.length); c[pool.splice(k, 1)[0]] = 1; n++; }
+        return c;
+      }
+      function pickMove() {
+        var mv = reach(bq, wq), lv = round <= 2 ? 0 : round <= 4 ? 1 : 2, i, best = [], bv = -999;
+        if (!mv.length) return -1;
+        if (lv === 0) { var cap = mv.filter(function (s) { return coins[s]; }); return (cap.length && rnd(10) < 6) ? cap[rnd(cap.length)] : mv[rnd(mv.length)]; }
+        for (i = 0; i < mv.length; i++) {
+          var s = mv[i], g = coins[s], v;
+          if (g) coins[s] = 0;
+          if (lv === 1) { var nxt = reach(s, wq).filter(function (q) { return coins[q]; }).length; v = g * 10 + nxt; }
+          else { /* 2 хода вперёд: мой ход, ответ игрока, мой следующий ход */
+            var pm = reach(wq, s), worst = 99;
+            if (!pm.length) worst = 0;
+            pm.forEach(function (p) {
+              var g2 = coins[p]; if (g2) coins[p] = 0;
+              var m3 = reach(s, p), bst = 0; m3.forEach(function (q) { if (coins[q]) bst = 1; });
+              var val = -g2 + bst * 0.5; if (val < worst) worst = val;
+              if (g2) coins[p] = 1;
+            });
+            v = g * 3 + worst + Math.random() * 0.1;
+          }
+          if (g) coins[s] = 1;
+          if (v > bv + 1e-9) { bv = v; best = [s]; } else if (Math.abs(v - bv) < 1e-9) best.push(s);
+        }
+        return best[rnd(best.length)];
+      }
+      function levelName() { return round <= 2 ? 'лёгкий' : round <= 4 ? 'средний' : 'сложный'; }
+      function draw() {
+        var S = ctx.S, b = new Int8Array(64), i;
+        b[wq] = 5; b[bq] = -5; S.pos = { b: b, turn: 1, castle: 0, ep: -1, half: 0 }; S.raw = true; S.nochk = true; S.noturn = true; S.sel = null; S.targets = [];
+        S.mark = {}; S.hl = {}; for (i = 0; i < 64; i++) if (coins[i]) S.mark[i] = 'e:🪙';
+        if (!over && !busy) reach(wq, bq).forEach(function (s) { S.hl[s] = true; });
+        ctx.draw();
+      }
+      function info() { ctx.prompt('Ты: <b>' + sw + '</b> &nbsp;—&nbsp; Соперник: <b>' + sb + '</b>. Монет осталось: <b>' + left() + '</b>. Соперник: ' + levelName() + '.'); }
+      function next() {
+        round++; coins = layout(round); wq = 60; bq = 4; sw = 0; sb = 0; over = false; busy = false; moves = 0;
+        draw(); info(); ctx.msg('Нажми на поле, куда пойдёт твой ферзь. Монета достаётся тому, кто на неё встал.');
+      }
+      function finish() {
+        over = true; draw(); info();
+        if (sw > sb) { ctx.ok('Победа! Ты собрал ' + sw + ', соперник ' + sb + '.'); } else if (sw === sb) { ctx.msg('Ничья: ' + sw + ' : ' + sb + '. Давай ещё раз!'); } else { ctx.bad('Соперник собрал больше: ' + sb + ' против ' + sw + '. Попробуй ещё!'); }
+        ctx.later(next, 2200);
+      }
+      function oppMove() {
+        if (over) return;
+        var s = pickMove();
+        if (s < 0) { busy = false; draw(); info(); return; }
+        if (coins[s]) { coins[s] = 0; sb++; }
+        bq = s; moves++; busy = false; draw(); info();
+        if (!left() || moves >= 30) finish();
+        else if (!reach(wq, bq).length) { busy = true; ctx.msg('У тебя нет ходов, ходит соперник.'); ctx.later(oppMove, 700); }
+      }
+      ctx.click = function (i) {
+        if (over || busy) return;
+        if (reach(wq, bq).indexOf(i) < 0) { ctx.msg(hit(i, bq) ? 'Это поле под ударом чёрного ферзя. Туда ходить нельзя.' : 'Ферзь так не ходит. Выбери подсвеченное поле.'); return; }
+        if (coins[i]) { coins[i] = 0; sw++; }
+        wq = i; busy = true; draw(); info();
+        if (!left()) { finish(); return; }
+        ctx.later(oppMove, 750);
+      };
+      next();
+    }
+  });
+
+
+  /* ----- Безопасная расстановка фигур: по очереди с соперником, чтобы никто никого не бил и не защищал ----- */
+  GK.add({
+    id: 'safeset', group: 'att', ic: '🛡️', t: 'Безопасная расстановка',
+    d: 'Ты и соперник по очереди ставите на доску одинаковые фигуры. Свою фигуру нельзя ставить под удар и нельзя защищать другими своими. Кто не смог поставить, проиграл.',
+    rules: ['Внизу набор фигур: ферзь, две ладьи, два слона, два коня и пять пешек. Ты ставишь первую фигуру, потом соперник ставит такую же, и так по очереди.', 'Нельзя ставить фигуру на поле, которое бьёт фигура соперника.', 'Свои фигуры тоже не должны защищать друг друга: нельзя ставить фигуру на поле, которое бьёт твоя же фигура.', 'А вот самому нападать на фигуры соперника можно, например слон может напасть на ладью.', 'Два твоих слона должны стоять на полях разных цветов. Пешки не ставят на первую и последнюю горизонтали.', 'Если у кого-то нет безопасного поля для фигуры, он проигрывает. Если все фигуры стоят, ты победил.'],
+    start: function (ctx) {
+      var T = [5, 4, 4, 3, 3, 2, 2, 1, 1, 1, 1, 1], ACC = { 5: 'ферзя', 4: 'ладью', 3: 'слона', 2: 'коня', 1: 'пешку' };
+      var round = 0, b, idx, over, busy;
+      function atk(from, to) {
+        var p = b[from], t = Math.abs(p), s = p > 0 ? 1 : -1, r1 = from >> 3, c1 = from & 7, r2 = to >> 3, c2 = to & 7, dr = r2 - r1, dc = c2 - c1, adr = Math.abs(dr), adc = Math.abs(dc);
+        if (from === to) return false;
+        if (t === 1) return dr === -s && adc === 1;
+        if (t === 2) return (adr === 1 && adc === 2) || (adr === 2 && adc === 1);
+        var diag = adr === adc, line = dr === 0 || dc === 0;
+        if (!((t === 4 && line) || (t === 3 && diag) || (t === 5 && (line || diag)))) return false;
+        var sr = dr ? dr / adr : 0, sc = dc ? dc / adc : 0, r = r1 + sr, c = c1 + sc;
+        while (r !== r2 || c !== c2) { if (b[r * 8 + c]) return false; r += sr; c += sc; }
+        return true;
+      }
+      function hitBy(sq, col) { for (var i = 0; i < 64; i++) if (b[i] && (b[i] > 0 ? 1 : -1) === col && atk(i, sq)) return true; return false; }
+      function why(sq, col, t) {
+        if (b[sq]) return 'Это поле занято.';
+        if (t === 1 && ((sq >> 3) === 0 || (sq >> 3) === 7)) return 'Пешку нельзя ставить на первую или последнюю горизонталь.';
+        if (hitBy(sq, -col)) return 'Это поле бьёт фигура соперника. Так нельзя!';
+        if (hitBy(sq, col)) return 'Это поле защищает твоя же фигура. Так нельзя!';
+        if (t === 3) { var col2 = ((sq >> 3) + (sq & 7)) & 1; for (var i = 0; i < 64; i++) if (b[i] === 3 * col && (((i >> 3) + (i & 7)) & 1) === col2) return 'Слоны должны стоять на полях разных цветов.'; }
+        return '';
+      }
+      function legal(col, t) { var o = []; for (var i = 0; i < 64; i++) if (!why(i, col, t)) o.push(i); return o; }
+      function levelName() { return round <= 2 ? 'лёгкий' : round <= 4 ? 'средний' : 'сложный'; }
+      function tray() {
+        var h = '<div class="gk-pal">'; T.forEach(function (v, k) { h += '<span class="gk-pb' + (k === idx ? ' on' : '') + '" style="' + (k < idx ? 'opacity:.3' : '') + '" aria-hidden="true">' + pcHTML(v) + '</span>'; });
+        ctx.extra(h + '</div>');
+      }
+      function draw() {
+        var S = ctx.S; S.pos = { b: new Int8Array(b), turn: 1, castle: 0, ep: -1, half: 0 }; S.raw = true; S.nochk = true; S.noturn = true; S.sel = null; S.targets = []; S.mark = {}; S.hl = {};
+        if (!over && !busy && idx < T.length && round <= 2) legal(1, T[idx]).forEach(function (s) { S.hl[s] = true; });
+        ctx.draw();
+      }
+      function info() { if (idx < T.length) ctx.prompt('Поставь <b>' + ACC[T[idx]] + '</b> так, чтобы её не били и не защищали. Фигура <b>' + (idx + 1) + '</b> из ' + T.length + '. Соперник: ' + levelName() + '.'); }
+      function next() {
+        round++; b = new Int8Array(64); idx = 0; over = false; busy = false;
+        tray(); draw(); info(); ctx.msg(round <= 2 ? 'Подсвечены безопасные поля. Нажми на любое.' : 'Безопасные поля не подсвечены. Думай сам!');
+        if (!legal(1, T[0]).length) finish(false);
+      }
+      function finish(win) {
+        over = true; draw();
+        if (win) ctx.ok('Победа! Ты всё расставил безопасно.'); else ctx.bad('Не нашлось безопасного поля. Попробуй ещё раз!');
+        ctx.later(next, 2200);
+      }
+      function oppPlace() {
+        var t = T[idx], sq = legal(-1, t), pick = -1, i;
+        if (!sq.length) { over = true; draw(); ctx.ok('Победа! У соперника нет безопасного поля.'); ctx.later(next, 2200); return; }
+        var smart = round >= 5 || (round >= 3 && rnd(2));
+        if (smart) {
+          var bestC = 999, bests = [];
+          sq.forEach(function (s) { b[s] = -t; var nt = T[idx + 1], c = nt ? legal(1, nt).length : 0; b[s] = 0; if (c < bestC) { bestC = c; bests = [s]; } else if (c === bestC) bests.push(s); });
+          pick = bests[rnd(bests.length)];
+        } else pick = sq[rnd(sq.length)];
+        b[pick] = -t; idx++; busy = false; tray(); draw();
+        if (idx >= T.length) { over = true; ctx.ok('Победа! Все фигуры стоят безопасно.'); ctx.later(next, 2200); return; }
+        info();
+        if (!legal(1, T[idx]).length) { ctx.msg('Для следующей фигуры у тебя нет безопасных полей.'); ctx.later(function () { finish(false); }, 900); }
+      }
+      ctx.click = function (i) {
+        if (over || busy) return;
+        var t = T[idx], w = why(i, 1, t);
+        if (w) { if (b[i]) ctx.msg(w); else ctx.bad(w); return; }
+        b[i] = t; busy = true; draw();
+        ctx.later(oppPlace, 650);
+      };
+      next();
+    }
+  });
+
 })();
 
 // Игры: «Найди пару», «Найди ошибку», «Пазл-картинка»
