@@ -17944,27 +17944,46 @@ window.__ED={"qn":[[15,2,55,47],[1,15,57,50],[13,3,53,60],[51,57,35,36],[30,62,4
   var L = { id: 'defp', t: 'Защита фигуры', d: 'Шесть способов защитить атакованную фигуру: уйти, побить, закрыть линию, защитить, контрудар и связка.', run: runTask, slides: SL, gen: function (lv) { var f = T[lv - 1]; return f ? f() : null; } };
   Object.defineProperty(L, 'levels', { get: function () { return T.length; } });
   LESS.defp = L;
-  /* Второй урок: способ не называется, позиции зеркальные (слева направо), порядок перемешан */
-  function fl(sq) { return (sq & ~7) | (7 - (sq & 7)); }
-  function flFen(f) { var a = f.split(' '); a[0] = a[0].split('/').map(function (x) { return x.split('').reverse().join(''); }).join('/'); return a.join(' '); }
-  var ORD = []; for (var q = 0; q < 6; q++) for (var m6 = 0; m6 < 6; m6++) ORD.push(m6 * 6 + q);
-  var MODES6 = ['move', 'take', 'block', 'guard', 'counter', 'pin'];
-  var BY = {}; BANK.forEach(function (r) { (BY[r[1]] = BY[r[1]] || []).push(r); });
-  var BANK2 = []; for (var k6 = 0; k6 < 6; k6++) MODES6.forEach(function (md) { var r = BY[md][k6]; if (r) BANK2.push([flFen(r[0]), r[1], r[2].map(function (x) { return [fl(x[0]), fl(x[1])]; }), fl(r[3]), (r[4] || []).map(function (x) { return [fl(x[0]), fl(x[1])]; })]); });
-  function mixTask(r) {
-    var pos = E.fromFEN(r[0]), mode = r[1], sols = r[2], alts = r[4] || [], hl = {}; hl[r[3]] = true;
-    function has(list, m) { return list.some(function (z) { return z[0] === m.f && z[1] === m.t; }); }
-    return { pos: pos, say: 'Твою фигуру атакуют! Спаси её. Выбери способ сам.', sub: 'атакованная фигура отмечена. Способов может быть несколько', hl: hl,
-      ok: function (m) { return has(sols, m) || has(alts, m); },
-      good: function (m) { return has(sols, m) ? 'Верно! Это способ «' + MN[mode] + '».' : 'Верно! Фигура спасена. Но ты нашёл другой способ, не такой, как был задуман. Молодец!'; },
-      bad: function () { return 'Так фигуру не спасти: её побьют или ты потеряешь другую. Вспомни шесть способов и проверь каждый.'; } };
-  }
-  var T2 = BANK2.map(function (r) { return function () { return mixTask(r); }; });
-  var SL2 = [
-    { h: 'Выбери способ сам', p: ['Теперь я не подскажу способ. Ты сам решаешь, как спасти фигуру. Иногда подходят сразу несколько способов, выбирай любой, главное, чтобы фигура была в безопасности.'] },
-    { h: 'Проверь по порядку', p: ['<b>1.</b> Кто нападает и чем он защищён? <b>2.</b> Можно ли его побить? <b>3.</b> Можно ли уйти на безопасное поле? <b>4.</b> Можно ли закрыть линию или защитить фигуру? <b>5.</b> Есть ли контрудар или связка?', 'Перед ходом смотри, не оставляешь ли ты другую фигуру без защиты.'] }
+  /* Второй урок: позиции составлены вручную, решения считает движок: после хода ни одну фигуру нельзя выиграть */
+  var FEN2 = [
+    'r4rk1/pp3p1p/2p3p1/5N2/8/2P5/PP3PPP/R4RK1 w - - 0 1',
+    'r2q1rk1/pp3ppp/2n1p3/3p4/8/2b2N2/PP3PPP/1R2R1K1 w - - 0 1',
+    'r2q1rk1/ppp2ppp/2n1pn2/3p4/3P2b1/2N5/PPP2PPP/R2QKB1R w - - 0 1',
+    'r1bq1rk1/pp3ppp/2n1pn2/2pp4/1n6/3B1N2/PP3PPP/RNB1QRK1 w - - 0 1',
+    'r1bqk2r/ppp2ppp/2n5/4p3/3R4/2N5/PPP2PPP/2BQK2R w - - 0 1',
+    'r1bq1rk1/pp3ppp/2n1pn2/3p4/2N1P3/3B1N2/PP3PPP/R1BQ1RK1 w - - 0 1',
+    '4r1k1/pp3ppp/2p5/8/8/2N1Q3/PPP2PPP/6K1 w - - 0 1',
+    '3r2k1/pp3ppp/2p5/8/3B4/8/PPP1PPPP/6K1 w - - 0 1',
+    'r1bq1rk1/pp3ppp/2n1pn2/2pp4/1n6/3Q1N2/PPP1BPPP/RNB2RK1 w - - 0 1',
+    'r1bq1rk1/pp2ppbp/2n3p1/8/3n4/2P1PQ2/PP3PPP/R1B2RK1 w - - 0 1',
+    'r2q1rk1/pp3ppp/b1n1p3/3p4/8/2N2N2/PPP2PPP/R2Q1RK1 w - - 0 1',
+    'rn1qkb1r/ppp2pp1/3p1n1p/6B1/3PP3/2N2N2/PPP2PPP/R2QKB1R w - - 0 1'
   ];
-  var L2 = { id: 'defp2', t: 'Защита фигуры: выбери способ', d: 'Фигуре угрожают, а способ защиты выбираешь сам. Позиции новые, подсказок нет.', run: runTask, slides: SL2, gen: function (lv) { var f = T2[lv - 1]; return f ? f() : null; } };
+  var V2 = { 1: 1, 2: 3, 3: 3, 4: 5, 5: 9, 6: 0 };
+  function winCaps(pos) {
+    var bl = E.fromFEN(E.toFEN(pos).replace(/ [wb] /, ' b ')), out = {};
+    E.legal(bl).forEach(function (m) {
+      var t = bl.b[m.t]; if (t > 0 && t < 6) {
+        var np = E.make(bl, m), rec = E.legal(np).some(function (q) { return q.t === m.t; });
+        if (V2[t] - (rec ? (V2[Math.abs(bl.b[m.f])] || 99) : 0) > 0) out[m.t] = 1;
+      }
+    });
+    return out;
+  }
+  function mixTask(fen) {
+    var pos = E.fromFEN(fen), tg = Object.keys(winCaps(pos)).map(Number), X = tg[0], hl = {}; hl[X] = true;
+    var bl = E.fromFEN(fen.replace(/ w /, ' b ')), atk = E.legal(bl).filter(function (m) { return m.t === X; }).map(function (m) { return m.f; });
+    return { pos: pos, say: 'Твою фигуру атакуют! Спаси её. Выбери способ сам.', sub: 'атакованная фигура отмечена. Способов может быть несколько', hl: hl,
+      ok: function (m, p) { var np = E.make(p, m); return !E.inCheck(np) && Object.keys(winCaps(np)).length === 0; },
+      good: function (m, p) { var how = m.f === X ? 'Ты увёл фигуру из-под удара.' : atk.indexOf(m.t) >= 0 ? 'Ты побил нападающего.' : 'Ты защитил фигуру: теперь её нельзя выиграть.'; return 'Верно! ' + how; },
+      bad: function () { return 'Так фигуру не спасти: её выиграют, или ты оставишь без защиты другую. Проверь все способы и подумай ещё!'; } };
+  }
+  var T2 = FEN2.map(function (f) { return function () { return mixTask(f); }; });
+  var SL2 = [
+    { h: 'Выбери способ сам', p: ['Теперь я не подскажу способ. Ты сам решаешь, как спасти фигуру. Иногда подходят сразу несколько способов, выбирай любой, главное, чтобы фигуру нельзя было выиграть.'] },
+    { h: 'Проверь по порядку', p: ['<b>1.</b> Кто нападает и чем он защищён? <b>2.</b> Можно ли его побить? <b>3.</b> Можно ли уйти на безопасное поле? <b>4.</b> Можно ли закрыть линию или защитить фигуру?', 'Перед ходом смотри, не оставляешь ли ты другую фигуру без защиты.'] }
+  ];
+  var L2 = { id: 'defp2', t: 'Защита фигуры: выбери способ', d: 'Фигуре угрожают, а способ защиты выбираешь сам. Позиции без подсказок.', run: runTask, slides: SL2, gen: function (lv) { var f = T2[lv - 1]; return f ? f() : null; } };
   Object.defineProperty(L2, 'levels', { get: function () { return T2.length; } });
   LESS.defp2 = L2;
   var gi = -1; GROUPS.forEach(function (g, i) { if (g.n === 'Защита от шаха') gi = i; });
