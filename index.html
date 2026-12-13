@@ -288,6 +288,7 @@ a.card:hover { border-color: var(--red); }
 .sq.wall { background: repeating-linear-gradient(45deg, #7a5a3a 0 6px, #5d4329 6px 12px) !important; }
 .sq.hl::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0; background: rgba(215, 38, 30, .38); }
 .sq.hl3::after { content: "\2715"; position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.6em; font-weight: 900; color: #c4170f; opacity: .78; text-shadow: 0 0 3px #fff, 0 0 3px #fff; pointer-events: none; line-height: 1; z-index: 2; }
+.sq.hlg { box-shadow: inset 0 0 0 100px rgba(40, 190, 90, .42), inset 0 0 0 2px rgba(20, 140, 60, .9); }
 .sq.hl2 { box-shadow: inset 0 0 0 100px rgba(40, 110, 235, .34), inset 0 0 0 2px rgba(20, 70, 190, .85); }
 .sq .co { position: absolute; z-index: 5; font-style: normal; font-size: 3.4cqw; font-weight: 900; opacity: 1; pointer-events: none; color: var(--sq-dark); }
 .sq.l .co { color: #4a4745; }
@@ -2844,7 +2845,7 @@ if (typeof module !== 'undefined') module.exports = Eng;
       if (tgMode !== 'none' && S.targets && S.targets.indexOf(i) >= 0) cls += ' tg' + (v ? ' cap' : '');
       if (checkSq === i) cls += ' chk';
       var mk = S.mark && S.mark[i], co = '';
-      if (S.hl && S.hl[i]) cls += ' hl'; if (S.hl2 && S.hl2[i]) cls += ' hl2'; if (S.hl3 && S.hl3[i]) cls += ' hl3';
+      if (S.hl && S.hl[i]) cls += ' hl'; if (S.hl2 && S.hl2[i]) cls += ' hl2'; if (S.hl3 && S.hl3[i]) cls += ' hl3'; if (S.hlg && S.hlg[i]) cls += ' hlg';
       if (mk === 'wall') cls += ' wall';
       var emo = typeof mk === 'string' && (mk.charAt(0) === 'e' || mk.charAt(0) === 'w') && mk.charAt(1) === ':' ? mk.slice(2) : '';
       if (emo && mk.charAt(0) === 'e' && v && emo !== '✅' && emo !== '❌') emo = '';
@@ -4286,7 +4287,7 @@ if (typeof module !== 'undefined') module.exports = Eng;
         document.getElementById('y2An').onclick = function () { clearTimers(); var f = E.toFEN(S.pos); window.__y2analysis(f, anP, S, function () { if (y2redraw) y2redraw(); else drawBoard(S, function () {}); }); };
     }
     if (s.fen) {
-      S.pos = E.fromFEN(s.fen); S.hl = hlSet(sqList(s.hl)); S.hl2 = hlSet(sqList(s.hl2)); S.hl3 = hlSet(sqList(s.hl3));
+      S.pos = E.fromFEN(s.fen); S.hl = hlSet(sqList(s.hl)); S.hl2 = hlSet(sqList(s.hl2)); S.hl3 = hlSet(sqList(s.hl3)); S.hlg = hlSet(sqList(s.hlg));
       if (s.hint) say(s.hint);
       drawBoard(S, function () {});
     }
@@ -6084,12 +6085,12 @@ if (typeof module !== 'undefined') module.exports = Eng;
           { h: 'К ферзю подойти нельзя', p: ['Ферзь <b>контролирует</b> все клетки, куда он может пойти: по вертикали, горизонтали и диагоналям. Они закрашены розовым. Королю на них вставать нельзя. Рядом с королём b3 это клетки c3 и b2, они отмечены ⛔. Подойти к ферзю король не может.'], fen: '7k/8/8/4q3/8/1K6/8/8 w - - 0 1', hl: (function () { var q = ['e1', 'e2', 'e3', 'e4', 'e6', 'e7', 'e8', 'a5', 'b5', 'c5', 'd5', 'f5', 'g5', 'h5', 'd4', 'c3', 'b2', 'a1', 'f6', 'g7', 'd6', 'c7', 'b8', 'f4', 'g3', 'h2']; return q.map(function (z) { return sqIdx(z); }); })(), mark: (function () { var o = {}; o[sqIdx('c3')] = 'e:⛔'; o[sqIdx('b2')] = 'e:⛔'; return o; })() },
           { h: 'Ферзь закрывает все клетки рядом с королём', p: ['Вот ещё пример. Чёрный ферзь g3 контролирует все клетки вокруг белого короля h1: g1, g2 и h2 отмечены ⛔. Король не может сделать ни одного хода и подойти к ферзю не может. Так ферзь одной фигурой запирает короля в углу.'], fen: '8/k7/8/8/8/6q1/8/7K w - - 0 1', hl: (function () { var q = ['g1', 'g2', 'g4', 'g5', 'g6', 'g7', 'g8', 'a3', 'b3', 'c3', 'd3', 'e3', 'f3', 'h3', 'f2', 'e1', 'h2', 'f4', 'e5', 'd6', 'c7', 'b8', 'h4']; return q.map(function (z) { return sqIdx(z); }); })(), mark: (function () { var o = {}; ['g1', 'g2', 'h2'].forEach(function (z) { o[sqIdx(z)] = 'e:⛔'; }); return o; })() },
           { h: 'Шах: фигура нападает на короля', p: ['Когда фигура соперника <b>нападает на короля</b>, это <b>шах</b>. Здесь чёрная ладья e8 нападает на белого короля e4: король под шахом и обязан спастись. Короля не берут: ему говорят «шах!»'], fen: '4r2k/8/8/8/4K3/8/8/8 w - - 0 1', hl: [sqIdx('e5'), sqIdx('e6'), sqIdx('e7')], mark: (function () { var o = {}; o[sqIdx('e8')] = 'e:⚠️'; return o; })() },
-          { h: 'Шах слоном: король берёт слона', p: ['Слон e5 даёт шах королю d4 по диагонали. Слон никем не защищён, поэтому король просто <b>берёт его</b> и шаха больше нет. Звёздочка там, куда король берёт.'], fen: '7k/8/8/4b3/3K4/8/8/8 w - - 0 1', hl: [sqIdx('e5')], mark: (function () { var o = {}; o[sqIdx('e5')] = 'star'; return o; })() },
-          { h: 'Нельзя брать защищённую фигуру: слон', p: ['Слон d5 защищён пешкой c6. Если король возьмёт слона, пешка c6 возьмёт короля, а так нельзя. Поэтому на d5 король не идёт. Слон ещё бьёт c4 и e4: тоже ⛔. Розовые клетки безопасны.'], fen: '7k/8/2p5/3b4/3K4/8/8/8 w - - 0 1', hl: [sqIdx('c3'), sqIdx('d3'), sqIdx('e3'), sqIdx('c5'), sqIdx('e5')], mark: (function () { var o = {}; ['d5', 'c4', 'e4'].forEach(function (q) { o[sqIdx(q)] = 'e:⛔'; }); return o; })() },
-          { h: 'Нельзя брать защищённую фигуру: ладья', p: ['Ладья e5 защищена конём f7. Взять её нельзя: конь возьмёт короля. Ладья бьёт всю линию e и пятую горизонталь, эти клетки тоже ⛔.'], fen: '7k/5n2/8/4r3/3K4/8/8/8 w - - 0 1', hl: [sqIdx('c3'), sqIdx('c4'), sqIdx('d3')], mark: (function () { var o = {}; ['e5', 'd5', 'c5', 'e4', 'e3'].forEach(function (q) { o[sqIdx(q)] = 'e:⛔'; }); return o; })() },
-          { h: 'Нельзя брать защищённую фигуру: пешка', p: ['Пешка c5 защищена пешкой b6. Король c4 её не берёт. Пешка c5 бьёт ещё b4 и d4, эти клетки тоже ⛔.'], fen: '7k/8/1p6/2p5/2K5/8/8/8 w - - 0 1', hl: [sqIdx('b3'), sqIdx('c3'), sqIdx('d3'), sqIdx('b5'), sqIdx('d5')], mark: (function () { var o = {}; ['c5', 'b4', 'd4'].forEach(function (q) { o[sqIdx(q)] = 'e:⛔'; }); return o; })() },
-          { h: 'Шах и фигура защищена: нужно уйти', p: ['Слон e5 даёт шах, но его защищает пешка f6. Брать слона нельзя, королю надо <b>уйти</b>. И не на c3: слон бьёт и эту клетку, дальше по диагонали. Розовые клетки безопасны.'], fen: '7k/8/5p2/4b3/3K4/8/8/8 w - - 0 1', hl: [sqIdx('c4'), sqIdx('c5'), sqIdx('d5'), sqIdx('e4'), sqIdx('d3'), sqIdx('e3')], mark: (function () { var o = {}; ['e5', 'c3'].forEach(function (q) { o[sqIdx(q)] = 'e:⛔'; }); return o; })() },
-          { h: 'Король к королю подойти нельзя', p: ['Два короля <b>никогда не стоят рядом</b>: каждый король бьёт все клетки вокруг себя. Белый король d4 не может встать на c5, d5, e5: они рядом с чёрным королём d6, и отмечены ⛔. Между королями всегда остаётся хотя бы одна клетка.'], fen: '8/8/3k4/8/3K4/8/8/8 w - - 0 1', hl: [sqIdx('c4'), sqIdx('e4'), sqIdx('c3'), sqIdx('d3'), sqIdx('e3')], mark: (function () { var o = {}; ['c5', 'd5', 'e5'].forEach(function (q) { o[sqIdx(q)] = 'e:⛔'; }); return o; })() }
+          { h: 'Шах слоном: король берёт слона', p: ['Слон e5 даёт шах королю d4 по диагонали. Слон никем не защищён, поэтому король просто <b>берёт его</b> и шаха больше нет.'], fen: '7k/8/8/4b3/3K4/8/8/8 w - - 0 1' },
+          { h: 'Нельзя брать защищённую фигуру: слон', p: ['Слон d5 защищён пешкой c6. Если король возьмёт слона, пешка c6 возьмёт короля, а так нельзя. Поэтому на d5 король не идёт. Слон ещё бьёт c4 и e4: тоже ⛔. Зелёные клетки безопасны: туда король может пойти.'], fen: '7k/8/2p5/3b4/3K4/8/8/8 w - - 0 1', hlg: [sqIdx('c3'), sqIdx('d3'), sqIdx('e3'), sqIdx('c5'), sqIdx('e5')], mark: (function () { var o = {}; ['d5', 'c4', 'e4'].forEach(function (q) { o[sqIdx(q)] = 'e:⛔'; }); return o; })() },
+          { h: 'Нельзя брать защищённую фигуру: ладья', p: ['Ладья e5 защищена конём f7. Взять её нельзя: конь возьмёт короля. Ладья бьёт всю линию e и пятую горизонталь, эти клетки тоже ⛔. Зелёные клетки безопасны: туда король может пойти.'], fen: '7k/5n2/8/4r3/3K4/8/8/8 w - - 0 1', hlg: [sqIdx('c3'), sqIdx('c4'), sqIdx('d3')], mark: (function () { var o = {}; ['e5', 'd5', 'c5', 'e4', 'e3'].forEach(function (q) { o[sqIdx(q)] = 'e:⛔'; }); return o; })() },
+          { h: 'Нельзя брать защищённую фигуру: пешка', p: ['Пешка c5 защищена пешкой b6. Король c4 её не берёт. Пешка c5 бьёт ещё b4 и d4, эти клетки тоже ⛔. Зелёные клетки безопасны: туда король может пойти.'], fen: '7k/8/1p6/2p5/2K5/8/8/8 w - - 0 1', hlg: [sqIdx('b3'), sqIdx('c3'), sqIdx('d3'), sqIdx('b5'), sqIdx('d5')], mark: (function () { var o = {}; ['c5', 'b4', 'd4'].forEach(function (q) { o[sqIdx(q)] = 'e:⛔'; }); return o; })() },
+          { h: 'Шах и фигура защищена: нужно уйти', p: ['Слон e5 даёт шах, но его защищает пешка f6. Брать слона нельзя, королю надо <b>уйти</b>. И не на c3: слон бьёт и эту клетку, дальше по диагонали. Зелёные клетки безопасны: туда король может пойти.'], fen: '7k/8/5p2/4b3/3K4/8/8/8 w - - 0 1', hlg: [sqIdx('c4'), sqIdx('c5'), sqIdx('d5'), sqIdx('e4'), sqIdx('d3'), sqIdx('e3')], mark: (function () { var o = {}; ['e5', 'c3'].forEach(function (q) { o[sqIdx(q)] = 'e:⛔'; }); return o; })() },
+          { h: 'Король к королю подойти нельзя', p: ['Два короля <b>никогда не стоят рядом</b>: каждый король бьёт все клетки вокруг себя. Белый король d4 не может встать на c5, d5, e5: они рядом с чёрным королём d6, и отмечены ⛔. Между королями всегда остаётся хотя бы одна клетка. Зелёные клетки безопасны: туда король может пойти.'], fen: '8/8/3k4/8/3K4/8/8/8 w - - 0 1', hlg: [sqIdx('c4'), sqIdx('e4'), sqIdx('c3'), sqIdx('d3'), sqIdx('e3')], mark: (function () { var o = {}; ['c5', 'd5', 'e5'].forEach(function (q) { o[sqIdx(q)] = 'e:⛔'; }); return o; })() }
         );
       }
       sl.push({ h: 'Попробуй сам', p: ['Нажимай на любые клетки: фигура встанет туда, и подсвеченные клетки покажут все её ходы.'], free: code, at: code === 'P' ? 'e2' : 'd4' });
@@ -14906,6 +14907,58 @@ function winningFirstMoves(t,pc,pawns){var prom=pawns.filter(function(p){return 
         R('door', 'path', 'd="M128 215 V172 Q150 145 172 172 V215Z"') + R('winL', 'rect', 'x="68" y="120" width="18" height="28"') + R('winR', 'rect', 'x="214" y="120" width="18" height="28"') + R('winK', 'circle', 'cx="150" cy="132" r="11"') +
         '<line x1="150" y1="68" x2="150" y2="36"' + ST + '/>' + R('flag', 'polygon', 'points="150,36 184,47 150,58"');
     } },
+    throne: { t: '👑 Тронный зал', body: function () {
+      return BG('bg') + R('wall', 'rect', 'x="30" y="20" width="240" height="190"') + R('curL', 'path', 'd="M30 20 H92 Q70 100 30 150Z"') + R('curR', 'path', 'd="M270 20 H208 Q230 100 270 150Z"') +
+        R('floor', 'rect', 'x="0" y="208" width="300" height="52"') + R('carpet', 'polygon', 'points="128,208 172,208 214,260 86,260"') +
+        R('back', 'path', 'd="M118 200 V82 Q118 56 150 56 Q182 56 182 82 V200Z"') + R('seat', 'rect', 'x="108" y="162" width="84" height="40" rx="6"') + R('armL', 'rect', 'x="100" y="148" width="16" height="54" rx="6"') + R('armR', 'rect', 'x="184" y="148" width="16" height="54" rx="6"') +
+        R('crown', 'path', 'd="M132 100 L134 78 L143 88 L150 72 L157 88 L166 78 L168 100Z"') + R('gem', 'circle', 'cx="150" cy="116" r="8"') +
+        at('king', 'tk', 4, 116, 0.4) + at('queen', 'tq', 176, 116, 0.4) + R('lamp1', 'circle', 'cx="60" cy="60" r="12"') + R('lamp2', 'circle', 'cx="240" cy="60" r="12"');
+    } },
+    bridge: { t: '🌉 Мост через ров', body: function () {
+      return R('sky', 'rect', 'x="0" y="0" width="300" height="260"') + R('sun', 'circle', 'cx="40" cy="36" r="20"') + R('cl1', 'ellipse', 'cx="210" cy="34" rx="34" ry="13"') +
+        R('towerL', 'rect', 'x="62" y="76" width="44" height="124"') + R('towerR', 'rect', 'x="194" y="76" width="44" height="124"') + R('wall', 'rect', 'x="106" y="112" width="88" height="88"') +
+        R('roofL', 'polygon', 'points="54,76 84,36 114,76"') + R('roofR', 'polygon', 'points="186,76 216,36 246,76"') + R('gate', 'path', 'd="M128 200 V152 Q150 124 172 152 V200Z"') +
+        '<line x1="84" y1="36" x2="84" y2="14"' + ST + '/>' + R('flagL', 'polygon', 'points="84,14 106,21 84,28"') +
+        R('bankL', 'rect', 'x="0" y="200" width="98" height="60"') + R('bankR', 'rect', 'x="202" y="200" width="98" height="60"') + R('water', 'rect', 'x="98" y="200" width="104" height="60"') +
+        R('plank', 'rect', 'x="116" y="200" width="68" height="60"') + '<line x1="116" y1="222" x2="184" y2="222"' + ST + '/><line x1="116" y1="244" x2="184" y2="244"' + ST + '/>' +
+        R('w1', 'ellipse', 'cx="106" cy="236" rx="6" ry="3"') + R('w2', 'ellipse', 'cx="194" cy="226" rx="6" ry="3"') + at('pawn', 'pw', 108, 150, 0.3);
+    } },
+    rocks: { t: '⛰ Ладья-башня в горах', body: function () {
+      return R('sky', 'rect', 'x="0" y="0" width="300" height="260"') + R('sun', 'circle', 'cx="250" cy="40" r="22"') + R('cl', 'ellipse', 'cx="60" cy="36" rx="36" ry="13"') +
+        R('mL', 'polygon', 'points="0,230 70,100 150,230"') + R('capL', 'polygon', 'points="70,100 52,134 70,126 86,138"') + R('mR', 'polygon', 'points="150,230 230,90 300,230"') + R('capR', 'polygon', 'points="230,90 212,126 230,118 246,130"') +
+        R('plateau', 'polygon', 'points="30,240 110,152 190,152 270,240"') + at('rook', 'rk', 75, 30, 0.5) + R('grass', 'rect', 'x="0" y="232" width="300" height="28"') + R('flagR', 'polygon', 'points="150,30 176,38 150,46"');
+    } },
+    garden: { t: '🌳 Сад пешек', body: function () {
+      var h = R('sky', 'rect', 'x="0" y="0" width="300" height="260"') + R('sun', 'circle', 'cx="98" cy="26" r="16"') + R('lawn', 'rect', 'x="0" y="170" width="300" height="90"') + R('path', 'polygon', 'points="130,170 170,170 220,260 80,260"');
+      [[46, 60], [150, 48], [250, 70]].forEach(function (t, i) { h += R('tr' + i, 'rect', 'x="' + (t[0] - 6) + '" y="' + (t[1] + 30) + '" width="12" height="90"') + R('cr' + i, 'circle', 'cx="' + t[0] + '" cy="' + t[1] + '" r="36"'); });
+      [-17, 63, 163, 235].forEach(function (x, i) { h += at('pawn', 'pw' + i, x - 8, 126, 0.3); });
+      for (var i = 0; i < 6; i++) h += R('fl' + i, 'circle', 'cx="' + (20 + i * 52) + '" cy="' + (214 + (i % 2) * 22) + '" r="7"');
+      return h;
+    } },
+    cup: { t: '🏆 Кубок чемпиона', body: function () {
+      function star(c, cx, cy, r) { var pts = [], k; for (k = 0; k < 10; k++) { var a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; pts.push((cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1)); } return R(c, 'polygon', 'points="' + pts.join(' ') + '"'); }
+      return BG('bg') + R('hL', 'path', 'd="M96 78 Q48 78 56 112 Q64 140 104 140 L104 124 Q78 122 76 108 Q75 96 98 96Z"') + R('hR', 'path', 'd="M204 78 Q252 78 244 112 Q236 140 196 140 L196 124 Q222 122 224 108 Q225 96 202 96Z"') +
+        R('cup', 'path', 'd="M92 60 H208 Q208 150 150 170 Q92 150 92 60Z"') + R('stem', 'rect', 'x="138" y="168" width="24" height="30"') + R('b1', 'rect', 'x="108" y="196" width="84" height="18" rx="4"') + R('b2', 'rect', 'x="92" y="214" width="116" height="26" rx="6"') +
+        star('s0', 150, 108, 26) + star('s1', 40, 40, 16) + star('s2', 262, 44, 18) + star('s3', 34, 200, 14) + star('s4', 268, 196, 14) + star('s5', 150, 28, 12);
+    } },
+    clock: { t: '⏱ Шахматные часы', body: function () {
+      return BG('bg') + R('base', 'rect', 'x="24" y="196" width="252" height="26" rx="8"') + R('boxL', 'rect', 'x="36" y="86" width="108" height="114" rx="14"') + R('boxR', 'rect', 'x="156" y="86" width="108" height="114" rx="14"') +
+        R('btnL', 'rect', 'x="62" y="64" width="56" height="24" rx="8"') + R('btnR', 'rect', 'x="182" y="64" width="56" height="24" rx="8"') +
+        R('faceL', 'circle', 'cx="90" cy="142" r="40"') + R('faceR', 'circle', 'cx="210" cy="142" r="40"') +
+        '<line x1="90" y1="142" x2="90" y2="116"' + ST + '/><line x1="90" y1="142" x2="108" y2="150"' + ST + '/><line x1="210" y1="142" x2="210" y2="116"' + ST + '/><line x1="210" y1="142" x2="192" y2="150"' + ST + '/>' +
+        R('lampL', 'circle', 'cx="60" cy="102" r="7"') + R('lampR', 'circle', 'cx="240" cy="102" r="7"') + R('leg1', 'rect', 'x="46" y="222" width="24" height="12" rx="4"') + R('leg2', 'rect', 'x="230" y="222" width="24" height="12" rx="4"') +
+        at('pawn', 'pw', 112, 6, 0.22);
+    } },
+    stairs: { t: '🪜 Путь пешки в ферзи', body: function () {
+      var h = R('sky', 'rect', 'x="0" y="0" width="300" height="260"') + R('sun', 'circle', 'cx="40" cy="40" r="20"') + R('cl', 'ellipse', 'cx="150" cy="40" rx="34" ry="12"'), i;
+      for (i = 0; i < 8; i++) { var y = 220 - i * 22; h += R('st' + i, 'rect', 'x="' + (20 + i * 32) + '" y="' + y + '" width="32" height="' + (260 - y) + '"') + '<text x="' + (36 + i * 32) + '" y="252" font-size="14" font-weight="700" text-anchor="middle" fill="#222">' + (i + 1) + '</text>'; }
+      return h + at('pawn', 'pw', -1.5, 158, 0.25) + at('queen', 'qn', 222.5, 4.5, 0.25);
+    } },
+    night: { t: '🌙 Ночь и конь', body: function () {
+      function star(c, cx, cy, r) { var pts = [], k; for (k = 0; k < 10; k++) { var a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; pts.push((cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1)); } return R(c, 'polygon', 'points="' + pts.join(' ') + '"'); }
+      return R('sky', 'rect', 'x="0" y="0" width="300" height="260"') + R('moon', 'circle', 'cx="236" cy="52" r="30"') + star('s0', 40, 40, 14) + star('s1', 110, 24, 10) + star('s2', 160, 62, 12) + star('s3', 60, 100, 10) + star('s4', 276, 120, 10) + star('s5', 20, 150, 12) +
+        R('hill', 'path', 'd="M0 236 Q150 190 300 236 V260 H0Z"') + at('knight', 'kn', 37.5, 44, 0.75);
+    } },
     queen: { t: '♛ Ферзь', body: single('queen') },
     king: { t: '♚ Король', body: single('king') },
     rook: { t: '♜ Ладья', body: single('rook') },
@@ -14953,7 +15006,7 @@ function winningFirstMoves(t,pc,pawns){var prom=pawns.filter(function(p){return 
   function vkey(id, v) { return v ? id + '~' + v : id; }
   function getV(id) { var o = lsGet('ukc_color_v', null), v = o && typeof o === 'object' ? (+o[id] || 0) : 0; return v < bodies(id).length ? v : 0; }
   function setV(id, v) { var o = lsGet('ukc_color_v', null); if (!o || typeof o !== 'object') o = {}; o[id] = v; lsSet('ukc_color_v', o); }
-  var ORDER = ['kingdom', 'castle', 'queen', 'king', 'rook', 'bishop', 'knight', 'pawn', 'team', 'board'];
+  var ORDER = ['kingdom', 'castle', 'throne', 'bridge', 'rocks', 'garden', 'stairs', 'cup', 'clock', 'night', 'queen', 'king', 'rook', 'bishop', 'knight', 'pawn', 'team', 'board'];
 
   /* ----- доска 8×8 ----- */
   var CS = 28, X0 = 40, Y0 = 8;
@@ -15005,7 +15058,7 @@ function winningFirstMoves(t,pc,pawns){var prom=pawns.filter(function(p){return 
   function bindPal(setCur) { Array.prototype.forEach.call(document.querySelectorAll('.clc'), function (b) { b.onclick = function () { setCur(b.dataset.c); Array.prototype.forEach.call(document.querySelectorAll('.clc'), function (x) { x.style.borderColor = '#fff'; }); b.style.borderColor = '#222'; }; }); }
   var SVGCSS = 'width:100%;height:auto;background:#fff;border-radius:14px;border:3px solid #f5b800;touch-action:manipulation';
   function menu(id, tasks) {
-    return '<div style="display:flex;flex-wrap:wrap;gap:12px 10px;justify-content:center;margin:14px 0 18px">' + ORDER.map(function (k) { return '<a class="btn' + (!tasks && k === id ? '' : ' alt') + '" style="display:inline-block;white-space:nowrap;text-decoration:none" href="#games/color/' + k + '">' + SC[k].t + '</a>'; }).join('') + '<a class="btn' + (tasks ? '' : ' alt') + '" style="display:inline-block;white-space:nowrap;text-decoration:none" href="#games/color/tasks">📝 Задания по доске</a></div>';
+    return '<div style="display:flex;flex-wrap:wrap;gap:12px 10px;justify-content:center;margin:14px 0 18px">' + ORDER.map(function (k) { return '<a class="btn' + (!tasks && k === id ? '' : ' alt') + '" style="display:inline-block;white-space:nowrap;text-decoration:none" href="#games/color/' + k + '">' + SC[k].t + '</a>'; }).join('') + '<a class="btn' + (tasks ? '' : ' alt') + '" style="display:inline-block;white-space:nowrap;text-decoration:none" href="#games/color/pic">🖼 Большие раскраски</a><a class="btn alt" style="display:inline-block;white-space:nowrap;text-decoration:none" href="#games/color/tasks">📝 Задания по доске</a></div>';
   }
 
   /* ----- свободная раскраска ----- */
@@ -15073,8 +15126,106 @@ function winningFirstMoves(t,pc,pawns){var prom=pawns.filter(function(p){return 
       }
     };
   }
+  /* ----- большие раскраски (картинки, заливка нажатием) ----- */
+  var PICS = [
+    { f: 'colpic1.png', t: 'Королевство и дорога к замку' },
+    { f: 'colpic2.png', t: 'Король и королева на балконе' },
+    { f: 'colpic3.png', t: 'Шахматное войско идёт к замку' },
+    { f: 'colpic4.png', t: 'Дорога в Шахматную страну' },
+    { f: 'colpic5.png', t: 'Принц и принцесса с друзьями' },
+    { f: 'colpic6.png', t: 'Замок-шахматы' },
+    { f: 'colpic7.png', t: 'В поход к замку' },
+    { f: 'colpic8.png', t: 'Король, королева и маленькие воины' },
+    { f: 'colpic9.png', t: 'Друзья у замка' },
+    { f: 'colpic10.png', t: 'Стража у ворот' },
+    { f: 'colpic11.png', t: 'Праздник у замка' },
+    { f: 'colpic12.png', t: 'Встреча у ворот' },
+    { f: 'colpic13.png', t: 'Король, королева и новые друзья' },
+    { f: 'colpic14.png', t: 'Добро пожаловать в Шахматную страну' },
+    { f: 'colpic15.png', t: 'Замок на холме' },
+    { f: 'colpic16.png', t: 'Принцесса с ферзём' },
+    { f: 'colpic17.png', t: 'Юный герой' },
+    { f: 'colpic18.png', t: 'Котёнок-шахматист' },
+    { f: 'colpic19.png', t: 'Щенок-шахматист' },
+    { f: 'colpic20.png', t: 'Хитрая лисичка' },
+    { f: 'colpic21.png', t: 'Профессор' },
+    { f: 'colpic22.png', t: 'Добрый король' },
+    { f: 'colpic23.png', t: 'Шахматная дорога' },
+    { f: 'colpic24.png', t: 'Рыцари' },
+    { f: 'colpic25.png', t: 'Король и пешки' },
+    { f: 'colpic26.png', t: 'Ход фигурой' },
+    { f: 'colpic27.png', t: 'Урок у доски' },
+    { f: 'colpic28.png', t: 'Указатели в стране' },
+    { f: 'colpic29.png', t: 'Кубок' },
+    { f: 'colpic30.png', t: 'Партия друзей' },
+    { f: 'colpic31.png', t: 'Сундук с сокровищами' },
+    { f: 'colpic32.png', t: 'Замок ночью' },
+    { f: 'colpic33.png', t: 'Конь с венком' },
+    { f: 'colpic34.png', t: 'Шахматное войско' }
+  ];
+  function picsHub() {
+    var h = '<div class="ctr-top"><a class="btn alt" href="#games">← Игротека</a></div><h2>🖼 Большие раскраски</h2><p class="note">Выбери картинку. Потом выбери цвет и нажимай на часть рисунка: она закрасится.</p>' + menu('', false);
+    h += '<div class="lgrid">' + PICS.map(function (p, i) { return '<a class="lcard" href="#games/color/pic/' + (i + 1) + '"><img src="' + p.f + '" alt="" style="width:100%;height:auto;border-radius:10px;background:#fff"><span class="big">' + p.t + '</span></a>'; }).join('') + '</div>';
+    view.innerHTML = h;
+  }
+  function picPage(i) {
+    var P = PICS[i], cur = PAL[0];
+    var h = '<div class="ctr-top"><a class="btn alt" href="#games/color/pic">← Все картинки</a></div><h2>🖼 ' + P.t + '</h2><p class="note">Выбери цвет внизу и нажимай на часть рисунка.</p>';
+    h += '<div style="max-width:560px;margin:8px auto"><canvas id="pcCv" style="width:100%;height:auto;background:#fff;border-radius:14px;border:3px solid #f5b800;touch-action:manipulation;display:block"></canvas></div>' + palHTML();
+    h += '<p style="text-align:center" class="gk-btns"><button class="btn alt" id="pcUndo">↶ Назад</button> <button class="btn alt" id="pcReset">🔄 Начать сначала</button> <button class="btn" id="pcSave">💾 Сохранить картинку</button> <span id="pcMsg" style="font-weight:700"></span></p>' + (i + 1 < PICS.length ? '<p style="text-align:center"><a class="btn alt" href="#games/color/pic/' + (i + 2) + '">Следующая картинка →</a></p>' : '');
+    view.innerHTML = h;
+    var cv = document.getElementById('pcCv'), msg = document.getElementById('pcMsg'), ctx = cv.getContext('2d');
+    bindPal(function (c) { cur = c; });
+    var img = new Image(), W = 0, H = 0, lum = null, lab = null, col = null, hist = [];
+    function hex(c) { return [parseInt(c.substr(1, 2), 16), parseInt(c.substr(3, 2), 16), parseInt(c.substr(5, 2), 16)]; }
+    function paint() {
+      var out = ctx.createImageData(W, H), d = out.data, n = W * H, k, l, a;
+      for (k = 0; k < n; k++) { l = lum[k]; a = k * 4; d[a] = col[a] * l / 255; d[a + 1] = col[a + 1] * l / 255; d[a + 2] = col[a + 2] * l / 255; d[a + 3] = 255; }
+      ctx.putImageData(out, 0, 0);
+    }
+    function reset() { col = new Uint8ClampedArray(W * H * 4); for (var k = 0; k < col.length; k++) col[k] = 255; hist = []; paint(); }
+    msg.textContent = 'Загружаю…';
+    img.onload = function () {
+      W = img.naturalWidth; H = img.naturalHeight; cv.width = W; cv.height = H;
+      ctx.drawImage(img, 0, 0); var id = ctx.getImageData(0, 0, W, H).data, n = W * H, k;
+      lum = new Uint8ClampedArray(n); for (k = 0; k < n; k++) lum[k] = id[k * 4];
+      lab = new Int32Array(n); var cnt = 0, st = new Int32Array(n), sp, q, x, y, nb;
+      for (k = 0; k < n; k++) {
+        if (lab[k] || lum[k] < 170) continue;
+        cnt++; sp = 0; st[sp++] = k; lab[k] = cnt;
+        while (sp) {
+          q = st[--sp]; x = q % W; y = (q - x) / W;
+          if (x > 0) { nb = q - 1; if (!lab[nb] && lum[nb] >= 170) { lab[nb] = cnt; st[sp++] = nb; } }
+          if (x < W - 1) { nb = q + 1; if (!lab[nb] && lum[nb] >= 170) { lab[nb] = cnt; st[sp++] = nb; } }
+          if (y > 0) { nb = q - W; if (!lab[nb] && lum[nb] >= 170) { lab[nb] = cnt; st[sp++] = nb; } }
+          if (y < H - 1) { nb = q + W; if (!lab[nb] && lum[nb] >= 170) { lab[nb] = cnt; st[sp++] = nb; } }
+        }
+      }
+      msg.textContent = ''; reset();
+    };
+    img.onerror = function () { msg.textContent = 'Картинка не загрузилась. Обнови страницу.'; };
+    img.src = P.f;
+    cv.onclick = function (ev) {
+      if (!lab) return;
+      var r = cv.getBoundingClientRect(), px = Math.floor((ev.clientX - r.left) * W / r.width), py = Math.floor((ev.clientY - r.top) * H / r.height), L = 0, dx, dy, x, y;
+      for (var rad = 0; rad <= 4 && !L; rad++) for (dy = -rad; dy <= rad && !L; dy++) for (dx = -rad; dx <= rad && !L; dx++) { x = px + dx; y = py + dy; if (x >= 0 && y >= 0 && x < W && y < H && lab[y * W + x]) L = lab[y * W + x]; }
+      if (!L) return;
+      hist.push(new Uint8ClampedArray(col)); if (hist.length > 6) hist.shift();
+      var c = cur ? hex(cur) : [255, 255, 255], n = W * H, k, a, j, ox, oy, nx, ny, m;
+      for (k = 0; k < n; k++) {
+        if (lab[k] !== L) continue;
+        x = k % W; y = (k - x) / W;
+        for (oy = -2; oy <= 2; oy++) for (ox = -2; ox <= 2; ox++) { nx = x + ox; ny = y + oy; if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue; m = ny * W + nx; if (m === k || lab[m] === 0 || lab[m] === L) { a = m * 4; col[a] = c[0]; col[a + 1] = c[1]; col[a + 2] = c[2]; } }
+      }
+      paint(); try { sfx('move'); } catch (e) {}
+    };
+    document.getElementById('pcUndo').onclick = function () { if (hist.length) { col = hist.pop(); paint(); } };
+    document.getElementById('pcReset').onclick = function () { if (lab) reset(); };
+    document.getElementById('pcSave').onclick = function () { try { cv.toBlob(function (bl) { var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'raskraska-' + (i + 1) + '.png'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }); } catch (e) {} };
+  }
   GK.color = function (parts) {
     var id = parts && parts[2];
+    if (id === 'pic') { var pn = parseInt(parts[3], 10); if (pn >= 1 && pn <= PICS.length) return picPage(pn - 1); return picsHub(); }
     if (id === 'tasks') { var n = parseInt(parts[3], 10); if (n >= 1 && n <= TASKS.length) return task(n - 1); return tasksHub(); }
     page(SC[id] ? id : 'kingdom', true);
   };
