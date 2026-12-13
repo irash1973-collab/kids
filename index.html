@@ -12694,7 +12694,7 @@ L.slides=slides;
 
   /* ----- Кто соберёт больше монет? Ферзь против ферзя ----- */
   GK.add({
-    id: 'coins', group: 'think', ic: '🪙', t: 'Кто соберёт больше монет?',
+    id: 'coins', group: 'think', ic: '🥇', t: 'Кто соберёт больше монет?',
     d: 'Твой белый ферзь и чёрный ферзь соперника по очереди собирают монеты. Под удар чужого ферзя вставать нельзя. У кого больше монет, тот и победил.',
     rules: ['На доске лежат монеты. Твой белый ферзь стоит внизу, чёрный ферзь соперника вверху.', 'Ходите по очереди, ты первый. Ферзь ходит как ферзь: по прямой и по диагонали.', 'Нельзя ставить своего ферзя под удар чужого: на такие поля ходить запрещено, они не подсвечены. Чёрного ферзя брать тоже нельзя.', 'Монета достаётся тому, кто остановился на её поле.', 'Когда монеты кончились, смотрим счёт. Больше монет: победа! С каждым раундом соперник играет умнее.'],
     start: function (ctx) {
@@ -12743,7 +12743,7 @@ L.slides=slides;
       function draw() {
         var S = ctx.S, b = new Int8Array(64), i;
         b[wq] = 5; b[bq] = -5; S.pos = { b: b, turn: 1, castle: 0, ep: -1, half: 0 }; S.raw = true; S.nochk = true; S.noturn = true; S.sel = null; S.targets = [];
-        S.mark = {}; S.hl = {}; for (i = 0; i < 64; i++) if (coins[i]) S.mark[i] = 'e:🪙';
+        S.mark = {}; S.hl = {}; for (i = 0; i < 64; i++) if (coins[i]) S.mark[i] = 'e:🥇';
         if (!over && !busy) reach(wq, bq).forEach(function (s) { S.hl[s] = true; });
         ctx.draw();
       }
@@ -14173,7 +14173,7 @@ function winningFirstMoves(t,pc,pawns){var prom=pawns.filter(function(p){return 
     { w: 5, h: 5, holes: 3 }, { w: 6, h: 4, holes: 3 }
   ];
   GK.add({
-    id: 'knightcoins', group: 'think', ic: '🪙', t: 'Конь собирает монеты',
+    id: 'knightcoins', group: 'think', ic: '🥇', t: 'Конь собирает монеты',
     d: 'Конь должен собрать все монеты в рамке, на каждое поле вставая только один раз. Пустые клетки рамки — табу. Туры становятся всё сложнее.',
     rules: ['На доске лежат монеты в рамке. Конь ходит буквой Г.', 'Нужно собрать все монеты. На каждое поле можно встать только один раз.', 'Пустые клетки внутри рамки — табу: туда ходить нельзя.', 'Выходить за рамку можно, если иначе не получается. Поля за рамкой тоже можно занять только один раз.', 'Есть кнопки «Снова» и «Подсказка». Подсказка показывает только следующий ход.'],
     start: function (ctx) {
@@ -14196,7 +14196,7 @@ function winningFirstMoves(t,pc,pawns){var prom=pawns.filter(function(p){return 
       function draw() {
         var S = ctx.S, b = new Int8Array(64); b[cur] = 2; setB(S, b);
         S.hl = {}; puz.sq.forEach(function (s) { S.hl[s] = true; });
-        for (var s = 0; s < 64; s++) { if (puz.coins[s] && !vis[s]) S.mark[s] = 'e:🪙'; else if (puz.taboo[s]) S.mark[s] = 'e:⛔'; else if (vis[s] && s !== cur) S.mark[s] = 'e:·'; }
+        for (var s = 0; s < 64; s++) { if (puz.coins[s] && !vis[s]) S.mark[s] = 'e:🥇'; else if (puz.taboo[s]) S.mark[s] = 'e:⛔'; else if (vis[s] && s !== cur) S.mark[s] = 'e:·'; }
         ctx.draw();
       }
       function info() { ctx.prompt('Монет осталось: <b>' + (puz.n - got) + '</b> из ' + puz.n + '. Ходов: <b>' + moves + '</b>. Тур <b>' + round + '</b>.'); }
@@ -14366,7 +14366,7 @@ function winningFirstMoves(t,pc,pawns){var prom=pawns.filter(function(p){return 
   }
   var LV = ['Лёгкий', 'Средний', 'Сложный'];
   GK.add({
-    id: 'coinwar', group: 'think', ic: '🪙', t: 'Кто соберёт больше монет?',
+    id: 'coinwar', group: 'think', ic: '🥇', t: 'Кто соберёт больше монет?',
     d: 'Ладья и конь собирают монеты на доске. Компьютер тоже собирает. Кто возьмёт больше, тот и победил!',
     rules: ['На доске 16 монет. У тебя ладья и конь (белые), у компьютера тоже (чёрные). Ты ходишь первым.', 'Фигура «берёт» монету, когда встаёт на её поле. Ладья не может перепрыгнуть через монету, а конь может.', 'Фигуры друг друга не берут и не перепрыгивают ладью. Побеждает тот, кто собрал больше монет.', 'Выбери уровень: лёгкий, средний или сложный. Если выиграешь, перейдёшь на следующий.'],
     start: function (ctx) {
@@ -14376,7 +14376,7 @@ function winningFirstMoves(t,pc,pawns){var prom=pawns.filter(function(p){return 
         var S = ctx.S, b = new Int8Array(64);
         b[st.p[0]] = 4; b[st.p[1]] = 2; b[st.p[2]] = -4; b[st.p[3]] = -2;
         setB(S, b); S.mark = {}; S.hl = null;
-        for (var q in st.c) S.mark[q] = 'e:🪙';
+        for (var q in st.c) S.mark[q] = 'e:🥇';
         if (sel != null) { S.hl = {}; moves(st, 0).forEach(function (m) { if (st.p[m.k] === sel) S.hl[m.to] = true; }); }
         ctx.draw();
         ctx.prompt('Уровень: <b>' + LV[lvl] + '</b>. Монет у тебя: <b>' + st.s[0] + '</b>, у компьютера: <b>' + st.s[1] + '</b>. Осталось: <b>' + st.n + '</b>.');
