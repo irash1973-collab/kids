@@ -15191,7 +15191,7 @@ function winningFirstMoves(t,pc,pawns){var prom=pawns.filter(function(p){return 
   function picPage(i) {
     var P = PICS[i], cur = PAL[0];
     var h = '<div class="ctr-top"><a class="btn alt" href="#games/color/pic">← Все картинки</a></div><h2>🖼 ' + P.t + '</h2><p class="note">Выбери цвет внизу и нажимай на часть рисунка.</p>';
-    h += '<div style="max-width:560px;margin:8px auto"><canvas id="pcCv" style="width:100%;height:auto;background:#fff;border-radius:14px;border:3px solid #f5b800;touch-action:manipulation;display:block"></canvas></div>' + palHTML();
+    h += '<div style="max-width:560px;margin:8px auto;text-align:center"><canvas id="pcCv" style="width:auto;height:auto;max-width:100%;max-height:calc(100vh - 185px);min-height:240px;background:#fff;border-radius:14px;border:3px solid #f5b800;touch-action:manipulation;display:inline-block;vertical-align:top"></canvas></div><div style="position:sticky;bottom:0;background:#fff4dc;padding:2px 0;z-index:5">' + palHTML() + '</div>';
     h += '<p style="text-align:center" class="gk-btns"><button class="btn alt" id="pcUndo">↶ Назад</button> <button class="btn alt" id="pcReset">🔄 Начать сначала</button> <button class="btn" id="pcSave">💾 Сохранить картинку</button> <span id="pcMsg" style="font-weight:700"></span></p>' + (i + 1 < PICS.length ? '<p style="text-align:center"><a class="btn alt" href="#games/color/pic/' + (i + 2) + '">Следующая картинка →</a></p>' : '');
     view.innerHTML = h;
     var cv = document.getElementById('pcCv'), msg = document.getElementById('pcMsg'), ctx = cv.getContext('2d');
