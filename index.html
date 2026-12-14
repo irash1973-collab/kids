@@ -4210,7 +4210,7 @@ if (typeof module !== 'undefined') module.exports = Eng;
       lr = '<div class="lvbar"><b>' + (lv ? 'Задание ' + lv + ' из ' + L.levels : 'Задания') + '</b><span class="lvsc">Решено ' + dn + (lvPct(id, L.levels) !== null ? ' · Успех ' + lvPct(id, L.levels) + '%' : '') + '</span><span class="lvic"><button type="button" class="btn alt gearB" id="lvTg" title="Список заданий" aria-label="Список заданий" aria-expanded="false">▦</button></span></div>' + lr;
       lr = lr.replace('class="lvrow"', 'class="lvrow lvhide"');
     }
-    view.innerHTML = head + lr + '<div id="ex"></div>' + (L.levels ? '<div class="lvfoot"></div>' : '');
+    view.innerHTML = head + lr + '<div id="ex"></div>' + (L.levels ? '<div class="lvfoot"></div>' : '') + '<div class="row"><a class="btn alt" href="' + (isBall ? '#games' : '#lessons') + '">← К урокам</a></div>';
     function updScore() { if (!L.levels) return; var d1 = 0, f1 = 0, h1 = 0; for (var q = 1; q <= L.levels; q++) { if (lvDone(id, q)) { d1++; if (lvHint(id, q)) h1++; } else if (lvFail(id, q)) f1++; } var t1 = 'Решено ' + d1 + ' из ' + L.levels + (lvPct(id, L.levels) !== null ? ' · Успех: ' + lvPct(id, L.levels) + '%' : ''); var e1 = view.querySelector('.lvsc'); if (e1) e1.textContent = t1; var e2 = view.querySelector('.lvfoot'); if (e2) e2.textContent = t1; }
     updScore();
     var tg = document.getElementById('lvTg');
@@ -4270,7 +4270,7 @@ if (typeof module !== 'undefined') module.exports = Eng;
     var step = 0, cap = '';
     host.innerHTML = body + (hasBoard ? boardHTML() + '<div class="msg" id="sm" role="status" aria-live="polite"></div>' : '') +
       (s.try ? '<div class="row"><button class="btn go" id="tReset">↺ Попробовать снова</button></div>' : '') + ((s.demo || s.show) ? '<div class="row"><button class="btn go" id="dPlay">▶ Показать</button>' + (s.demo ? '<button class="btn alt" id="dPrev">◀ Ход назад</button>' : '') + '<button class="btn" id="dNext">Следующий ход ▶</button><button class="btn alt" id="dReset">Сначала</button></div>' : '') +
-      '<div class="row snav"><button class="btn alt" id="sPrev"' + (idx === 0 ? ' disabled' : '') + '>◀ Назад</button><span class="count">' + (idx + 1) + ' из ' + n + '</span><button class="btn" id="sNext">' + (idx === n - 1 ? (L.y2 ? 'К задачам' : L.levels ? 'К упражнениям' : 'Готово') : 'Дальше ▶') + '</button></div>';
+      '<div class="row"><a class="btn alt" href="' + (L.y2 ? '#y2/theory' : (/^g[cp][A-Z]$/.test(L.id) || L.id === 'pawns') ? '#games' : '#lessons') + '">← К урокам</a></div>' + '<div class="row snav"><button class="btn alt" id="sPrev"' + (idx === 0 ? ' disabled' : '') + '>◀ Назад</button><span class="count">' + (idx + 1) + ' из ' + n + '</span><button class="btn" id="sNext">' + (idx === n - 1 ? (L.y2 ? 'К задачам' : L.levels ? 'К упражнениям' : 'Готово') : 'Дальше ▶') + '</button></div>';
     var sm = document.getElementById('sm');
     function say(t, k) { if (sm) { sm.className = 'msg' + (k ? ' ' + k : ''); sm.textContent = t; } }
     function sqList(a) { return (a || []).map(function (x) { return typeof x === 'string' ? sqIdx(x) : x; }); }
@@ -4676,7 +4676,7 @@ if (typeof module !== 'undefined') module.exports = Eng;
     }
     return null;
   }
-  window.__hunt = { gen: hGen };
+  window.__hunt = { gen: hGen }; window.__runHunt = runHunt;
   function runHunt(host, L, lv, finish) {
     var code = L.p, ex = hGen(code, lv), pv = PN[code];
     if (!ex) { host.innerHTML = '<div class="slide"><p>Не получилось создать упражнение. Попробуй другое.</p></div>'; return; }
@@ -21569,7 +21569,7 @@ window.__trnImg = 'kd_6c553c2f.jpg';
 (function () {
   var B = [
     { k: 1, ic: '🌟', n: 'Знакомство', ids: ['history', 'board', 'meet'] },
-    { k: 2, ic: '♞', n: 'Фигуры и их ходы', ids: ['pR', 'pB', 'pQ', 'pN', 'pK', 'kingrules', 'pP', 'hR', 'hB', 'hQ', 'hN', 'hK'] },
+    { k: 2, ic: '♞', n: 'Фигуры и их ходы', ids: ['pR', 'pB', 'pQ', 'pN', 'pK', 'kingrules', 'pP'] },
     { k: 3, ic: '🛡️', n: 'Ценность и защита', ids: ['values', 'trades', 'attdef'] },
     { k: 4, ic: '📘', n: 'Правила игры', ids: ['castle', 'ep', 'promo', 'check', 'mate', 'draws', 'drawq', 'stalemate', 'rules', 'notation'] },
     { k: 13, ic: '🚀', n: 'Как начинать партию (дебют)', ids: ['opening', 'baby', 'traps'] },
@@ -22719,6 +22719,18 @@ var ABOUT_HTML = "<h2>ШАХМАТЫ — ПУТЬ К РАЗВИТИЮ, МЫШЛ�
     upd();
   }
   window.__T = { hstr: hstr, uniqTask: uniqTask, LESS: LESS, GROUPS: GROUPS, genPiece: genPiece, solveEx: solveEx, uciMove: uciMove, buildBook: buildBook, bad: function () { return BOOKBAD; }, E: E, drawBoard: drawBoard, mkRng: mkRng, lone: lone, PN: PN, SQN: SQN, notation: notation };
+/* «Охота за ходы» теперь внутри уроков ладьи, слона, ферзя, коня и короля: после всех прежних упражнений */
+(function () {
+  ['R', 'B', 'Q', 'N', 'K'].forEach(function (code) {
+    var L = LESS['p' + code], HL = LESS['h' + code]; if (!L || !HL || !window.__runHunt) return;
+    var n0 = L.levels, old = L.run, oldGen = L.gen;
+    L.levels = n0 + 20;
+    L.run = function (host, LL, lv, finish) { return lv <= n0 ? old(host, LL, lv, finish) : window.__runHunt(host, HL, lv - n0, finish); };
+    L.gen = function (lv, r) { return lv <= n0 ? (oldGen ? oldGen(lv, r) : null) : null; };
+    var sl = L.slides || [], at = Math.max(0, sl.length - 1);
+    L.slides = sl.slice(0, at).concat(HL.slides, sl.slice(at));
+  });
+})();
   updPts();
   route();
 })();
@@ -22761,6 +22773,7 @@ var ABOUT_HTML = "<h2>ШАХМАТЫ — ПУТЬ К РАЗВИТИЮ, МЫШЛ�
     window.addEventListener('resize', fix);
   } catch (e) {}
 })();
+
 </script>
 <style>
 /* ===== Широкий экран: компактная шапка, таймер над доской, результат под доской, крупнее шрифт слева ===== */
