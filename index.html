@@ -1,6 +1,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>summary.ys{cursor:pointer;font-weight:800;font-size:18px;padding:12px 14px;background:#fff7e0!important;border:2px solid #f5c542!important;border-radius:12px!important;margin:10px 0 6px!important}ul.yu{margin:6px 0 0 0;padding-left:0;line-height:1.7;list-style:none}summary.yv{cursor:pointer;font-weight:700}details.yd{margin:6px 0 4px}u{text-decoration:none;font-size:smaller}div.y2load.m{margin:8px 0 14px!important}a.yb{display:inline-block!important;margin:4px 6px 4px 0!important;text-decoration:none!important;color:#fff!important;padding:10px 14px!important}a[data-p]{cursor:pointer;color:#0645ad;text-decoration:underline}</style><script>document.addEventListener("click",function(e){var t=e.target,a=t&&t.closest?t.closest("a[data-p]"):null;if(!a)return;e.preventDefault();window.open("https://youtube.com/playlist?list="+a.getAttribute("data-p")+"&index="+a.getAttribute("data-n"),"_blank","noopener")},true)</script>
+<style>summary.ys{cursor:pointer!important;font-weight:800!important}ul.yu{margin:6px 0 0 0;padding-left:0;line-height:1.7;list-style:none}summary.yv{cursor:pointer;font-weight:700}details.yd{margin:6px 0 4px}u{text-decoration:none;font-size:smaller}div.y2load.m{margin:8px 0 14px!important}a.yb{display:inline-block!important;margin:4px 6px 4px 0!important;text-decoration:none!important;color:#fff!important;padding:10px 14px!important}a[data-p]{cursor:pointer;color:#0645ad;text-decoration:underline}</style><script>document.addEventListener("click",function(e){var t=e.target,a=t&&t.closest?t.closest("a[data-p]"):null;if(!a)return;e.preventDefault();window.open("https://youtube.com/playlist?list="+a.getAttribute("data-p")+"&index="+a.getAttribute("data-n"),"_blank","noopener")},true)</script>
 <meta name="author" content="Ирана Топчиева, UpGrade Chess Club">
 <meta name="copyright" content="© 2026 Ирана Топчиева. Все права защищены.">
 <link rel="icon" type="image/png" href="kd_07841df8.png">
@@ -631,7 +631,7 @@ body.y2 .sq.sel { box-shadow: inset 0 0 0 3px #b3342c; }
 .yrd.y2 { background: var(--yc, #1e3a5f); border: 3px solid var(--yc, #1e3a5f); color: #fff; border-radius: 10px; box-shadow: 0 5px 0 #14263f; } .yrd.y2 .yrk { color: #e3b43c; } .yrd.y2 p { color: #d7e1ee; }
 @media (max-width: 640px) { .yrdoors { grid-template-columns: 1fr; } }
 .yrdoors { margin-top: 6px; }
-.y2score { margin: 8px 0; } .y2sc { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 4px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; max-height: 190px; overflow: auto; font-size: 15px; line-height: 1.9; }
+.y2score { margin: 8px 0; } .y2var { border-color: #d11 !important; background: #fff5f5 !important; color: #c00; } .y2var .y2mn, .y2var .y2vm { color: #c00; font-weight: 700; } .y2varh { color: #666; font-size: 14px; margin: 6px 0 0; } .y2sc { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 4px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; max-height: 190px; overflow: auto; font-size: 15px; line-height: 1.9; }
 .y2mn { color: var(--muted); margin-left: 6px; font-variant-numeric: tabular-nums; }
 .y2mv { border: 0; background: transparent; font: inherit; padding: 0 5px; border-radius: 4px; cursor: pointer; color: var(--ink); } .y2mv:hover { background: #e8eef6; } .y2mv.cur { background: var(--yc, #1e3a5f); color: #fff; }
 .y2mv sup { font-size: .75em; font-weight: 700; margin-left: 1px; } .y2mv.kq sup, .y2mv.kqq sup { color: #b3382c; } .y2mv.ke sup, .y2mv.kee sup { color: #1b7f6b; } .y2mv.keq sup, .y2mv.kqe sup { color: #a9792b; } .y2mv.cur sup { color: #fff !important; }
@@ -4024,6 +4024,28 @@ var sp = E.fromFEN(fen0), cn = 0;
 steps.forEach(function (st0, ii) { var mm = uciMove(sp, st0.u); if (!mm) { seqN.push({ t: st0.u, w: sp.turn === 1 }); return; } seqN.push({ t: notation(mm, sp), w: sp.turn === 1 }); sp = E.make(sp, mm); });
 scoreEl = document.createElement('div'); scoreEl.className = 'y2score'; var smEl = document.getElementById('sm'); if (smEl && smEl.parentNode) smEl.parentNode.insertBefore(scoreEl, smEl.nextSibling);
 }
+var vr = null, vsel = null, mainPos = null;
+var varHtml = function () {
+if (!vr || !vr.m.length) return '<p class="y2varh">Можно двигать фигуры на доске: твои ходы запишутся красным как «свой вариант».</p>';
+var no = 1, k0; for (k0 = 0; k0 < vr.base; k0++) if (!seqN[k0].w) no++;
+var h = '<div class="y2sc y2var"><b>Свой вариант:</b> ';
+vr.m.forEach(function (q, j) { if (q.w) h += '<span class="y2mn">' + no + '.</span>'; else if (j === 0) h += '<span class="y2mn">' + no + '…</span>'; h += '<span class="y2vm">' + esc(q.t) + '</span> '; if (!q.w) no++; });
+return h + '</div><div class="row"><button class="btn go" id="dBack">↩ Вернуться к партии</button></div>';
+};
+var clickD = function (i) {
+var cp = vr ? vr.pos : mainPos; if (!cp) return; var v = cp.b[i];
+if (vsel != null && S.targets.indexOf(i) >= 0) {
+var mv = movesFrom(cp, vsel).filter(function (x) { return x.t === i; })[0]; if (!mv) return;
+if (!vr) { vr = { base: step, pos: cp, m: [], ps: [cp] }; S.hl = {}; S.hl2 = {}; S.hl3 = {}; }
+var b0 = cp, np = E.make(cp, mv); vr.m.push({ t: notation(mv, b0), w: b0.turn === 1 }); vr.ps.push(np); vr.pos = np;
+S.anim = animOf(b0, mv); S.last = { f: mv.f, t: mv.t }; S.sel = null; S.targets = []; vsel = null; S.pos = np; moveSound(b0, mv, np);
+var st2 = E.status(np); say('Свой вариант: ' + notation(mv, b0) + (st2 === 'mate' ? '. Это мат!' : st2 === 'check' ? '. Шах!' : st2 === 'stalemate' ? '. Это пат: ничья.' : '.') + ' Чтобы вернуться, нажми «Вернуться к партии».', st2 === 'mate' ? 'good' : '');
+drawBoard(S, clickD); paintScore(); return;
+}
+if (v && (v > 0) === (cp.turn > 0)) { vsel = i; S.sel = i; S.targets = movesFrom(cp, i).map(function (m) { return m.t; }); }
+else { vsel = null; S.sel = null; S.targets = []; }
+S.pos = cp; drawBoard(S, clickD);
+};
 var paintScore = function () {
 if (!scoreEl) return;
 var h = '<div class="y2sc">', startBlack = steps.length && !seqN[0].w, no = 1;
@@ -4034,19 +4056,19 @@ h += '<button class="y2mv' + (ii === step - 1 ? ' cur' : '') + (st0.k ? ' k' + s
 if (!seqN[ii].w) no++;
 });
 h += '</div>' + (steps.some(function (q) { return q.k; }) ? '<p class="y2leg"><b>!</b> сильный ход · <b>!?</b> интересный ход · <b>?!</b> сомнительный ход · <b>?</b> ошибка · <b>??</b> грубая ошибка</p>' : '');
-scoreEl.innerHTML = h;
-scoreEl.onclick = function (ev) { var b = ev.target.closest('.y2mv'); if (!b) return; clearTimers(); step = +b.dataset.i + 1; render(false); };
+scoreEl.innerHTML = h + varHtml();
+scoreEl.onclick = function (ev) { if (ev.target.id === 'dBack') { clearTimers(); vr = null; vsel = null; render(true); return; } var b = ev.target.closest('.y2mv'); if (!b) return; clearTimers(); step = +b.dataset.i + 1; render(false); };
 };
 var render = function (silent) {
 var lastAnim = null, pos = E.fromFEN(fen0), last = null, c = s.demo.start || 'Нажимай «Следующий ход».';
 for (var i = 0; i < step; i++) { var m = uciMove(pos, steps[i].u); if (!m) break; var before = pos; pos = E.make(pos, m); last = { f: m.f, t: m.t }; if (i === step - 1) lastAnim = animOf(before, m); if (i === step - 1) { c = (steps[i].c ? steps[i].c + ' ' : '') + '(' + notation(m, before) + ')'; if (!silent) moveSound(before, m, pos); } }
-S.hl = hlSet(sqList(s.demo.hl && s.demo.hl[step])); S.hl2 = hlSet(sqList(s.demo.hl2 && s.demo.hl2[step])); S.hl3 = hlSet(sqList(s.demo.hl3 && s.demo.hl3[step])); S.pos = pos; S.last = last; S.sel = null; S.targets = []; if (!silent) S.anim = lastAnim; drawBoard(S, function () {});
+S.hl = hlSet(sqList(s.demo.hl && s.demo.hl[step])); S.hl2 = hlSet(sqList(s.demo.hl2 && s.demo.hl2[step])); S.hl3 = hlSet(sqList(s.demo.hl3 && s.demo.hl3[step])); S.pos = pos; S.last = last; S.sel = null; S.targets = []; if (!silent) S.anim = lastAnim; vr = null; vsel = null; mainPos = pos; drawBoard(S, clickD);
 var kind = ''; var st = E.status(pos); if (st === 'mate') { c += ' Это мат!'; kind = 'good'; } else if (st === 'check') { c += ' Шах!'; kind = 'bad'; } else if (st === 'stalemate') { c += ' Это пат: ничья.'; }
 say(c, kind);
 document.getElementById('dNext').disabled = step >= steps.length; paintScore();
 };
 y2redraw = function () { render(true); }; window.__y2redraw = y2redraw;
-document.getElementById('dPrev').onclick = function () { clearTimers(); if (step > 0) { step--; render(true); } };
+document.getElementById('dPrev').onclick = function () { clearTimers(); if (vr && vr.m.length) { vr.m.pop(); vr.ps.pop(); vsel = null; S.sel = null; S.targets = []; S.last = null; S.anim = null; if (!vr.m.length) { render(true); return; } vr.pos = vr.ps[vr.ps.length - 1]; S.pos = vr.pos; drawBoard(S, clickD); paintScore(); say('Свой вариант: ход назад.'); return; } if (step > 0) { step--; render(true); } };
 document.getElementById('dNext').onclick = function () { if (step < steps.length) { step++; render(false); } };
 document.getElementById('dReset').onclick = function () { clearTimers(); step = 0; render(true); };
 document.getElementById('dPlay').onclick = function () { clearTimers(); if (step >= steps.length) { step = 0; render(true); } var k = 0; (function nx() { if (step < steps.length) { step++; render(false); later(nx, 1500); } })(); };
@@ -13257,7 +13279,7 @@ function gen() {
 var lv = ctx.level();
 for (var tr = 0; tr < 400; tr++) {
 var type = pk(lv === 1 ? [2, 5] : [2, 3, 4, 5]), b = new Int8Array(64), n = 4 + lv + rnd(3), i, s;
-for (i = 0; i < n; i++) { s = rnd(64); if (!b[s]) b[s] = -pk([1, 1, 2, 3, 4]); }
+for (i = 0; i < n; i++) { s = rnd(64); var pv0 = pk([1, 1, 2, 3, 4]); if (pv0 === 1 && ((s >> 3) === 0 || (s >> 3) === 7)) pv0 = 2; if (!b[s]) b[s] = -pv0; }
 var best = 0, bs = [];
 for (s = 0; s < 64; s++) if (!b[s]) { var h = hits(b, type, s).length; if (h > best) { best = h; bs = [s]; } else if (h === best) bs.push(s); }
 if (best < 2 + (lv > 1 ? 1 : 0) || bs.length > 4) continue;
@@ -13276,7 +13298,7 @@ var S = ctx.S, h = hits(cur.b, cur.type, i), b = new Int8Array(cur.b), hl = {};
 b[i] = cur.type; setB(S, b); h.forEach(function (s) { hl[s] = 1; }); hl[i] = 1; S.hl = hl; ctx.draw();
 cur.busy = true;
 if (h.length >= cur.best) { ctx.ok('Вилка! Бьёшь ' + h.length + ' ' + (h.length < 5 ? 'фигуры' : 'фигур') + '!'); ctx.later(next, 1100); }
-else { ctx.bad('Бьёшь только ' + h.length + '. Можно больше!'); ctx.later(function () { cur.busy = false; show(); }, 1100); }
+else { cur.miss = (cur.miss || 0) + 1; ctx.bad('Бьёшь только ' + h.length + '. Можно больше!'); ctx.later(function () { cur.busy = false; show(); if (cur.miss >= 1) { var hh = {}; cur.bs.forEach(function (q) { hh[q] = 1; }); ctx.S.hl = hh; ctx.draw(); ctx.msg('Ответ: поставь фигуру на подсвеченную клетку.'); } }, 1100); }
 };
 next();
 }
@@ -13292,7 +13314,7 @@ function gen() {
 var lv = ctx.level();
 for (var tr = 0; tr < 400; tr++) {
 var b = new Int8Array(64), np = 3 + lv * 2 + rnd(3), i, s;
-for (i = 0; i < np; i++) { s = rnd(64); if (!b[s]) b[s] = -1; }
+for (i = 0; i < np; i++) { s = rnd(64); if (!b[s] && (s >> 3) !== 0 && (s >> 3) !== 7) b[s] = -1; }
 var q = rnd(64); if (b[q]) continue;
 var reach = qmoves(b, q).filter(function (x) { return !b[x]; });
 var nc = 2 + lv; if (reach.length < nc + 2) continue;
@@ -13774,7 +13796,7 @@ function bfsDist(b, type, start) { var d = {}, q = [start], h = 0; d[start] = 0;
 function bambooGen(lv) {
 for (var tr = 0; tr < 500; tr++) {
 var b = new Int8Array(64), i, s, nb = 2 + lv, np = lv * 2;
-for (i = 0; i < np; i++) { s = rnd(64); b[s] = -1; }
+for (i = 0; i < np; i++) { s = rnd(64); if ((s >> 3) !== 0 && (s >> 3) !== 7) b[s] = -1; }
 var free = []; for (s = 0; s < 64; s++) if (!b[s]) free.push(s);
 var pts = shuf(free).slice(0, nb + 2), st = pts[0], pa = pts[1], bam = pts.slice(2);
 var all = [st].concat(bam), D = {}, ok = true;
@@ -14794,7 +14816,7 @@ rules: ['Десять раундов, задачи от лёгких к труд
 cap: { ic: '🗺️', t: 'Захват территории', d: 'Поле 8×8. Решил задачу и закрасил клетку своим цветом. Трудные клетки в центре дают сразу две.',
 rules: ['Команды ходят по очереди и выбирают любую свободную клетку.', 'Чем ближе к центру клетка, тем труднее задача.', 'Решили — клетка ваша. Ошиблись — клетка остаётся свободной, ход переходит.', 'Игра идёт 28 ходов или пока поле не заполнится. Побеждает команда с большей территорией.'], run: capStart },
 mar: { ic: '🏁', t: 'Командный марафон', d: 'Решайте задачи на время. Лёгкая даёт 1 балл, средняя 3, сложная 5. Команда сама выбирает, что брать.',
-rules: ['Команды отвечают по очереди, каждый раз выходит новый игрок.', 'Перед ходом выберите сложность: 1, 3 или 5 баллов.', 'Верно — баллы команде. Ошибка — ноль.', 'Когда время выйдет, задачу в работе можно закончить. Побеждает команда с большим счётом.'], run: marStart, mins: [5, 10, 15] },
+rules: ['Команды отвечают по очереди, каждый раз выходит новый игрок.', 'Перед ходом выберите сложность: 1, 3 или 5 баллов.', 'Верно — баллы команде. Ошибка — ноль.', 'Когда время выйдет, задачу в работе можно закончить. Побеждает команда с большим счётом.'], run: marStart, mins: [1, 3, 5] },
 auc: { ic: '🔨', t: 'Аукцион', d: 'У каждой команды 100 монет. Ставьте монеты на решение задачи: верно — выигрыш, ошибка — ставка сгорает.',
 rules: ['У каждой команды 100 игровых монет. Реальные деньги не используются.', 'Восемь лотов, задачи от лёгких к трудным.', 'Команды тайно договариваются и называют ставку. Кто поставил больше, решает задачу.', 'Решили верно — получаете ставку сверху. Ошиблись — ставка сгорает. Побеждает команда с большим числом монет.'], run: aucStart }
 };
