@@ -2207,7 +2207,7 @@ E.genPuzzle = gen;
 })();
 if (typeof module !== 'undefined') module.exports = Eng;
 </script>
-<script src="data.js?v=354"></script>
+<script src="data.js?v=355"></script>
 <script>
 var IMG = {"yasmin": "kd_ad36491d.webp", "tima": "kd_8d98193b.webp", "simba": "kd_6eaa5704.webp", "arni": "kd_50c0b362.webp", "fox": "kd_3be4e87b.webp", "prof": "kd_5e5c3a18.webp", "king": "kd_c95590b6.webp"};
 (function () {
@@ -3901,16 +3901,16 @@ function lessonsOf(ids) { return ids.filter(function (id) { return lessonFull(LE
 function lessons() {
 var h = '', st = lessonStats();
 GROUPS.forEach(function (g) {
-h += '<section class="course gb gb' + (g.k || 0) + '" id="blk' + (g.k || 0) + '"><h3>' + (g.ic ? g.ic + ' ' : '') + esc(g.n) + ' <small class="note">(' + lessonsOf(g.ids) + ' из ' + g.ids.length + ')</u></h3><div class="lgrid">';
+h += '<section class="course gb gb' + (g.k || 0) + '" id="blk' + (g.k || 0) + '"><h3>' + (g.ic ? g.ic + ' ' : '') + esc(g.n) + ' <u class="note">(' + lessonsOf(g.ids) + ' из ' + g.ids.length + ')</u></h3><div class="lgrid">';
 g.ids.forEach(function (id) {
 var L = LESS[id], n = L.levels || 1, done = 0; for (var i = 1; i <= n; i++) if (lvDone(id, i)) done++;
 h += '<a class="lcard' + (done === n ? ' done' : '') + '" href="#lesson/' + id + '"><span class="big">' + esc(L.t) + '</span><p>' + esc(L.d) + '</p>' +
-(L.levels ? '<div class="bar" aria-hidden="true"><i style="width:' + (done * 100 / n) + '%"></i></div><small class="note">' + done + ' из ' + n + ' упражнений</u>' : '<small class="note">' + (done ? 'прочитано ✓' : 'урок') + '</u>') + '</a>';
+(L.levels ? '<div class="bar" aria-hidden="true"><i style="width:' + (done * 100 / n) + '%"></i></div><u class="note">' + done + ' из ' + n + ' упражнений</u>' : '<u class="note">' + (done ? 'прочитано ✓' : 'урок') + '</u>') + '</a>';
 });
 h += '</div></section>';
 });
 view.innerHTML = '<h2>Уроки</h2>' + sayHero('prof', 'Идём по порядку: доска, история, фигуры, потом правила и тактика. За каждое упражнение ты получаешь баллы!', 'пройдено ' + st.done + ' из ' + st.total) +
-'<section class="course"><h3>🎮 Играем и тренируемся <small class="note">Игры с роботами и задачи на мат.</u></h3><div class="lgrid">' +
+'<section class="course"><h3>🎮 Играем и тренируемся <u class="note">Игры с роботами и задачи на мат.</u></h3><div class="lgrid">' +
 '<a class="lcard" href="#play"><span class="big">👾 Игры с роботами</span><p>10 миров, 200 уровней. Начни с пешек и дойди до гроссмейстеров.</p></a>' +
 '<a class="lcard" href="#puzzles"><span class="big">🎯 Задачи на мат</span><p>Мат ладьёй, ферзём, слоном, конём, пешкой. Задачи не кончаются.</p></a>' +
 '<a class="lcard" href="#live"><span class="big">😊 Шахматы с лицами</span><p>20 уровней: фигуры моргают, разговаривают и двигаются.</p></a></div></section>' + h;
@@ -8371,7 +8371,7 @@ CURR.forEach(function (b) {
 var ls = b[1].map(function (t) { return t.charAt(0) === '@' ? Y2.filter(function (x) { return x.id === t.slice(1); })[0] : null; }).filter(function (x) { return x; });
 if (prac && !ls.some(function (L) { return L.bank.length || L.play; })) return;
 var tn = 0, dn = 0; ls.forEach(function (L) { tn += L.bank.length; dn += doneCount(L); });
-h += '<h3 class="y2gh">' + esc(b[0]) + (prac && tn ? ' <small style="font-weight:600;opacity:.7;float:right">' + dn + ' / ' + tn + '</u>' : '') + '</h3>' + (prac ? '' : vlink(b[0])) + '<div class="y2list">';
+h += '<h3 class="y2gh">' + esc(b[0]) + (prac && tn ? ' <u style="font-weight:600;opacity:.7;float:right">' + dn + ' / ' + tn + '</u>' : '') + '</h3>' + (prac ? '' : vlink(b[0])) + '<div class="y2list">';
 var k = 0;
 b[1].forEach(function (t) {
 if (t.charAt(0) === '#') { h += '</div><h4 class="y2sh">' + esc(t.slice(1)) + '</h4><div class="y2list">'; return; }
@@ -8386,7 +8386,7 @@ return;
 if (L) { h += '<a class="y2row" href="#y2/' + L.id + '"><span class="y2no">' + (i + 1) + '</span><span class="y2tt"><b>' + esc(L.t) + '</b><u>' + esc(L.d) + '</u></span><span class="y2st">теория</span></a>'; }
 else if (t.charAt(0) !== '@' && window.__OPN && window.__OPN[t]) h += '<a class="y2row" target="_blank" href="https://lichess.org/opening/' + window.__OPN[t] + '"><span class="y2no">' + (i + 1) + '</span><span class="y2tt"><b>' + esc(t) + '</b><u>Ходы и варианты на Lichess</u></span><span class="y2st">Lichess ↗</span></a>';
 else if (t.charAt(0) !== '@') h += '<div class="y2row soonrow"><span class="y2no">' + (i + 1) + '</span><span class="y2tt"><b>' + esc(t) + '</b></span><span class="y2st">скоро</span></div>';
-var YV = window.__OPNV && window.__OPNV[t]; if (YV) h += '<div class="y2tags" style="margin:-2px 0 12px 44px"><small style="display:block;opacity:.7;margin-bottom:3px">🎬 Смотреть на YouTube:</u>' + YV.map(function (x) { return '<a class="btn alt y2tag" target="_blank" href="' + x[1] + '">▶ ' + esc(x[0]) + '</a>'; }).join(' ') + '</div>' + ((window.__OPNT && window.__OPNT[t]) ? '<p class="note" style="margin:-4px 0 14px 44px">' + window.__OPNT[t] + '</p>' : '');
+var YV = window.__OPNV && window.__OPNV[t]; if (YV) h += '<div class="y2tags" style="margin:-2px 0 12px 44px"><u style="display:block;opacity:.7;margin-bottom:3px">🎬 Смотреть на YouTube:</u>' + YV.map(function (x) { return '<a class="btn alt y2tag" target="_blank" href="' + x[1] + '">▶ ' + esc(x[0]) + '</a>'; }).join(' ') + '</div>' + ((window.__OPNT && window.__OPNT[t]) ? '<p class="note" style="margin:-4px 0 14px 44px">' + window.__OPNT[t] + '</p>' : '');
 });
 h += '</div>';
 var BV = window.__BLKV && window.__BLKV[b[0]]; if (BV) h += '<div class="y2load m"><h3>🎬 Видео по теме на YouTube</h3><p class="note">Это не наш канал: видео автора «Шахматы Олег Соломаха», все права у него. Смотри вместе с тренером или родителями.</p><p>' + BV.map(function (x) { return '<a class="btn go yb" target="_blank" href="' + x[1] + '">▶ ' + esc(x[0]) + '</a>'; }).join(' ') + '</p></div>';
@@ -10720,8 +10720,8 @@ var tab = lsGet('ukc_toc', 't'); if (tab !== 't' && tab !== 'p') tab = 't';
 var tot = 0, dn = 0;
 GROUPS.forEach(function (g) { g.ids.forEach(function (id) { var L = LESS[id], n = L.levels || 0; for (var i = 1; i <= n; i++) { tot++; if (lvDone(id, i)) dn++; } }); });
 var pc = tot ? Math.round(dn * 100 / tot) : 0, st = lessonStats();
-var h = '<h2>Содержание</h2><p class="note toclead"><b>Первый год обучения</b> рассчитан на ребёнка, который совсем не знает шахмат, и ведёт его от нуля примерно до 4 разряда. Лучше всего проходить программу вместе с тренером: он объяснит трудные темы и поможет разобрать ошибки.</p><div class="toc-top"><b>Пройдено ' + pc + '%</b><div class="bar" aria-hidden="true"><i style="width:' + pc + '%"></i></div><small class="note">Упражнений: ' + dn + ' из ' + tot + ' · уроков полностью: ' + st.done + ' из ' + st.total + '</u></div>';
-h += '<section class="course"><h3>🎮 Играем и тренируемся <small class="note">Игры с роботами и задачи на мат.</u></h3><div class="lgrid">' +
+var h = '<h2>Содержание</h2><p class="note toclead"><b>Первый год обучения</b> рассчитан на ребёнка, который совсем не знает шахмат, и ведёт его от нуля примерно до 4 разряда. Лучше всего проходить программу вместе с тренером: он объяснит трудные темы и поможет разобрать ошибки.</p><div class="toc-top"><b>Пройдено ' + pc + '%</b><div class="bar" aria-hidden="true"><i style="width:' + pc + '%"></i></div><u class="note">Упражнений: ' + dn + ' из ' + tot + ' · уроков полностью: ' + st.done + ' из ' + st.total + '</u></div>';
+h += '<section class="course"><h3>🎮 Играем и тренируемся <u class="note">Игры с роботами и задачи на мат.</u></h3><div class="lgrid">' +
 '<a class="lcard" href="#play"><span class="big">👾 Игры с роботами</span><p>10 миров, 200 уровней. Начни с пешек и дойди до гроссмейстеров.</p></a>' +
 '<a class="lcard" href="#puzzles"><span class="big">🎯 Задачи на мат</span><p>Мат ладьёй, ферзём, слоном, конём, пешкой. Задачи не кончаются.</p></a>' +
 '<a class="lcard" href="#y2/games/8"><span class="big">♟ Игры с соперниками-новичками</span><p>Партии с такими же начинающими шахматистами, у каждого своё лицо. Рейтинг самый низкий: 400–1000.</p></a>' +
@@ -10732,12 +10732,12 @@ h += '<p class="note">' + (tab === 't' ? 'Здесь объяснения: ка�
 GROUPS.forEach(function (g) {
 var ids = g.ids.filter(function (id) { return tab === 't' ? !!LESS[id].slides : !!LESS[id].levels; });
 if (!ids.length) return;
-h += '<section class="course gb gb' + (g.k || 0) + '" id="blk' + (g.k || 0) + '"><h3>' + (g.ic ? g.ic + ' ' : '') + esc(g.n) + ' <small class="note">(' + lessonsOf(g.ids) + ' из ' + g.ids.length + ')</u></h3><div class="lgrid">';
+h += '<section class="course gb gb' + (g.k || 0) + '" id="blk' + (g.k || 0) + '"><h3>' + (g.ic ? g.ic + ' ' : '') + esc(g.n) + ' <u class="note">(' + lessonsOf(g.ids) + ' из ' + g.ids.length + ')</u></h3><div class="lgrid">';
 ids.forEach(function (id) {
 var L = LESS[id], n = L.levels || 0, d = 0, first = 0; for (var i = 1; i <= n; i++) { if (lvDone(id, i)) d++; else if (!first) first = i; }
 var href = tab === 't' ? '#lesson/' + id : '#lesson/' + id + '/' + (first || 1);
 h += '<a class="lcard' + (n && d === n ? ' done' : '') + '" href="' + href + '"><span class="big">' + esc(L.t) + '</span><p>' + esc(L.d) + '</p>' +
-(n ? '<div class="bar" aria-hidden="true"><i style="width:' + (d * 100 / n) + '%"></i></div><small class="note">' + d + ' из ' + n + ' упражнений</u>' : '') + '</a>';
+(n ? '<div class="bar" aria-hidden="true"><i style="width:' + (d * 100 / n) + '%"></i></div><u class="note">' + d + ' из ' + n + ' упражнений</u>' : '') + '</a>';
 });
 h += '</div></section>';
 });
@@ -10994,7 +10994,7 @@ h += '<div class="ctr-set"><div><b>Время:</b> ' + [1, 3, 5].map(function (m
 '<div><b>Доска:</b> <button class="btn' + (c.side === 'w' ? '' : ' alt') + '" data-side="w">Со стороны белых</button> <button class="btn' + (c.side === 'b' ? '' : ' alt') + '" data-side="b">Со стороны чёрных</button></div></div>';
 h += '<div class="lgrid">' + ORDER.map(function (k) {
 var m = MODES[k], b = best(k + c.min + (c.co ? 'c' : 'n'));
-return '<a class="lcard ctr-card" href="#coords/' + k + '"><span class="big">' + m.ic + ' ' + esc(m.t) + '</span><p>' + esc(m.d) + '</p><small class="note">Рекорд (' + c.min + ' мин): ' + b + '</u></a>';
+return '<a class="lcard ctr-card" href="#coords/' + k + '"><span class="big">' + m.ic + ' ' + esc(m.t) + '</span><p>' + esc(m.d) + '</p><u class="note">Рекорд (' + c.min + ' мин): ' + b + '</u></a>';
 }).join('') + '</div>';
 view.innerHTML = h;
 Array.prototype.forEach.call(view.querySelectorAll('.ctr-set button'), function (b) {
@@ -11252,13 +11252,13 @@ function hub() {
 var h = '<div class="ctr-top"><a class="btn alt" href="#home">← На главную</a></div><h2>Игротека</h2><p class="note">Игры и тренажёры на скорость. Выбирай и тренируйся! ★ ' + totalStars() + ' · <a href="#games/awards">🏆 Мои награды</a></p>';
 var di = GK.dailyInfo ? GK.dailyInfo() : { streak: 0, today: '' };
 function inner(sec) { return String(sec || '').replace(/^<section class="course"><div class="lgrid">/, '').replace(/<\/div><\/section>$/, ''); }
-function ext(u, t, d) { return '<a class="lcard" href="' + u + '" target="_blank"><span class="big">' + t + '</span><p>' + d + '</p><small class="note">откроется Lichess</u></a>'; }
+function ext(u, t, d) { return '<a class="lcard" href="' + u + '" target="_blank"><span class="big">' + t + '</span><p>' + d + '</p><u class="note">откроется Lichess</u></a>'; }
 function link(u, t, d, extra) { return '<a class="lcard" href="' + u + '"><span class="big">' + t + '</span><p>' + d + '</p>' + (extra || '') + '</a>'; }
 var LSx = window.__T.LESS, ballIc = { gcN: '🐴', gcK: '👑', gcR: '🏰', gcB: '🎩', gcQ: '👸', gpR: '🏰', gpQ: '👸' };
-function gcards(ids) { return ids.map(function (id) { var g = GK.byId(id); return g ? '<a class="lcard" href="#games/' + g.id + '"><span class="big">' + g.ic + ' ' + esc(g.t) + '</span><p>' + esc(g.d) + '</p><small class="note">' + starStr(gameStars(g.id)) + '</u></a>' : ''; }).join(''); }
+function gcards(ids) { return ids.map(function (id) { var g = GK.byId(id); return g ? '<a class="lcard" href="#games/' + g.id + '"><span class="big">' + g.ic + ' ' + esc(g.t) + '</span><p>' + esc(g.d) + '</p><u class="note">' + starStr(gameStars(g.id)) + '</u></a>' : ''; }).join(''); }
 function balls() { return (GK.balls || []).filter(function (id) { return LSx[id]; }).map(function (id) { return link('#lesson/' + id, (ballIc[id] || '⚽') + ' ' + esc(LSx[id].t), esc(LSx[id].d)); }).join(''); }
 var used = {};
-function G(title, note, cards) { return cards ? '<section class="course"><h3>' + title + ' <small class="note">' + note + '</u></h3><div class="lgrid">' + cards + '</div></section>' : ''; }
+function G(title, note, cards) { return cards ? '<section class="course"><h3>' + title + ' <u class="note">' + note + '</u></h3><div class="lgrid">' + cards + '</div></section>' : ''; }
 function ids(a) { a.forEach(function (x) { used[x] = 1; }); return a; }
 h += G('🏆 Мои награды и подарки', 'Звёзды, медали, кубки и подарки за твои успехи.', link('#gift', '🎁 Подарки', 'Подарки за твои баллы и успехи.') + link('#games/awards', '🏆 Мои награды в Игротеке', 'Значки и звёзды за игры.') + link('#awards', '🥇 Медали и кубки', 'Награды за победы и пройденные уроки.'));
 h += G('🎮 Игровая практика', 'Настоящие шахматы: турнир, робот, соперники, живые люди.',
@@ -11268,7 +11268,7 @@ link('#y2/games', '♟ Игры с соперниками', 'Все уровни
 link('#live', '😊 Шахматы с лицами', '20 уровней: фигуры моргают, разговаривают и двигаются.') +
 (LSx.pawns ? link('#lesson/pawns', '♟️ ' + esc(LSx.pawns.t), esc(LSx.pawns.d)) : '') +
 ext('https://lichess.org/', '👥 Настоящие игры на Lichess', 'С людьми, вместе с родителями или тренером.'));
-h += G('📅 Ежедневная задача', 'Одна задача в день.', '<a class="lcard" href="#games/daily"><span class="big">📅 Ежедневная задача</span><p>Одна новая задача в день. Решай каждый день — серия растёт!</p><small class="note">🔥 Серия: ' + di.streak + (di.today === 'ok' ? ' · сегодня решено ✅' : '') + '</u></a>');
+h += G('📅 Ежедневная задача', 'Одна задача в день.', '<a class="lcard" href="#games/daily"><span class="big">📅 Ежедневная задача</span><p>Одна новая задача в день. Решай каждый день — серия растёт!</p><u class="note">🔥 Серия: ' + di.streak + (di.today === 'ok' ? ' · сегодня решено ✅' : '') + '</u></a>');
 h += G('👥 Командные игры', 'Две команды на одном экране, для урока.', inner(GK.teamCard ? GK.teamCard() : ''));
 h += G('♞ Фигуры и как они ходят', 'Самые первые игры: сказка, раскраски, ходы фигур и мячики.',
 inner(GK.questCard ? GK.questCard() : '') + inner(GK.colorCard ? GK.colorCard() : '') +
@@ -13049,7 +13049,7 @@ if (g >= 1 && g <= 3 && l >= 1 && l <= 3 && j >= 0 && j <= 2) { var cd = card(g,
 return menu();
 }
 og(parts);
-if (!parts || !parts[1]) view.insertAdjacentHTML('beforeend', '<section class="course"><h3>Шахматные пазлы <small class="note">UPGRADE CHESS PUZZLES</u></h3><div class="lgrid"><a class="lcard" href="#games/upz"><span class="big">Собери доску, восстанови позицию, найди мат</span><p>Три вида карточек и три уровня: 4–6, 7–9 и 10–12 лет.</p></a></div></section>');
+if (!parts || !parts[1]) view.insertAdjacentHTML('beforeend', '<section class="course"><h3>Шахматные пазлы <u class="note">UPGRADE CHESS PUZZLES</u></h3><div class="lgrid"><a class="lcard" href="#games/upz"><span class="big">Собери доску, восстанови позицию, найди мат</span><p>Три вида карточек и три уровня: 4–6, 7–9 и 10–12 лет.</p></a></div></section>');
 };
 var SQN = function (i) { return 'abcdefgh'[i & 7] + (8 - (i >> 3)); };
 })();
@@ -14548,7 +14548,7 @@ function nDone(q) { var n = 0; for (var i = 0; i < 5; i++) if (q.done[i]) n++; r
 GK.questInfo = function () { var q = Q(); return { best: q.best, wins: q.wins }; };
 GK.questCard = function () {
 var q = Q(), n = nDone(q);
-return '<section class="course"><div class="lgrid"><a class="lcard" href="#games/quest"><span class="big">🏰 Спаси шахматное королевство</span><p>Колдун унёс Короля в Тёмную башню. Пройди пять испытаний и спаси его!</p><small class="note">' + (n >= 5 ? '👑 Король спасён! Пройдено побед: ' + q.wins : 'Пройдено испытаний: ' + n + ' из 5') + '</u></a></div></section>';
+return '<section class="course"><div class="lgrid"><a class="lcard" href="#games/quest"><span class="big">🏰 Спаси шахматное королевство</span><p>Колдун унёс Короля в Тёмную башню. Пройди пять испытаний и спаси его!</p><u class="note">' + (n >= 5 ? '👑 Король спасён! Пройдено побед: ' + q.wins : 'Пройдено испытаний: ' + n + ' из 5') + '</u></a></div></section>';
 };
 function hub() {
 var q = Q(), n = nDone(q), h = '<div class="ctr-top"><a class="btn alt" href="#games">← Игротека</a></div><h2>🏰 Спаси шахматное королевство</h2>';
@@ -14557,7 +14557,7 @@ if (n >= 5) h += '<div class="ctr-res"><p class="gk-big">👑</p><p><b>Коро�
 h += '<div class="lgrid">';
 TR.forEach(function (t, i) {
 var open = i === 0 || q.done[i - 1] || q.done[i], done = q.done[i];
-h += open ? '<a class="lcard" href="#games/quest/' + (i + 1) + '"><span class="big">' + (done ? '✅' : t.ic) + ' ' + (i + 1) + '. ' + t.t + '</span><p>' + t.task + '</p><small class="note">' + (done ? 'Пройдено' : 'Открыто') + '</u></a>'
+h += open ? '<a class="lcard" href="#games/quest/' + (i + 1) + '"><span class="big">' + (done ? '✅' : t.ic) + ' ' + (i + 1) + '. ' + t.t + '</span><p>' + t.task + '</p><u class="note">' + (done ? 'Пройдено' : 'Открыто') + '</u></a>'
 : '<div class="lcard" style="opacity:.55"><span class="big">🔒 ' + (i + 1) + '. ' + t.t + '</span><p>Сначала пройди прошлое испытание.</p></div>';
 });
 h += '</div>';
@@ -20726,7 +20726,7 @@ if (tot('mistake') || tot('inacc')) adv.push('<li><b>Внимательный в
 if (!tot('blunder') && !tot('mistake')) adv.push('<li><b>Отлично!</b> Грубых ошибок нет. Теперь учись находить самые сильные ходы и играть точнее.</li>');
 adv.push('<li><b>Дебют, середина и эндшпиль.</b> Посмотри, на каком этапе партии у тебя больше всего ошибок: именно его и стоит подтянуть.</li>');
 var coach = '<details class="rcoach"><summary>🌟 Что делать дальше (нажми)</summary><p><b>Что стоит подтянуть:</b></p><ul>' + adv.join('') + '</ul><p><b>Обязательно покажи эту партию тренеру!</b> Разбирать свои партии вместе с тренером — это очень большая вещь и большой прогресс. Если ты будешь играть и разбирать с тренером свои партии — проигранные, выигранные и ничейные, — это даст тебе большой скачок. Тренер посоветует, как тебе дальше работать, над чем именно, где твои пробелы, и поможет понять каждую ошибку.</p></details>';
-return side(1, 'Белые') + side(-1, 'Чёрные') + '<div><small class="note">График: чем выше, тем лучше у белых.</u>' + graph + '</div>' + coach;
+return side(1, 'Белые') + side(-1, 'Чёрные') + '<div><u class="note">График: чем выше, тем лучше у белых.</u>' + graph + '</div>' + coach;
 }
 function boardPage() {
 var S = { pos: E.start(), sel: null, targets: [], last: null, hint: null, best: null, flip: false, coords: true };
