@@ -2207,7 +2207,7 @@ E.genPuzzle = gen;
 })();
 if (typeof module !== 'undefined') module.exports = Eng;
 </script>
-<script src="data.js?v=355"></script>
+<script src="data.js?v=356"></script>
 <script>
 var IMG = {"yasmin": "kd_ad36491d.webp", "tima": "kd_8d98193b.webp", "simba": "kd_6eaa5704.webp", "arni": "kd_50c0b362.webp", "fox": "kd_3be4e87b.webp", "prof": "kd_5e5c3a18.webp", "king": "kd_c95590b6.webp"};
 (function () {
@@ -21568,5 +21568,57 @@ window.addEventListener('hashchange', sync); sync();
 var R=[['.board',1],['.pathme',1],['.fc i',1],['.mscene',4/3],['.mscene.who',1.6],['.y2hero',1199/706]];
 function fix(){for(var i=0;i<R.length;i++){var l=document.querySelectorAll(R[i][0]);for(var j=0;j<l.length;j++){var e=l[j],w=e.offsetWidth;if(w){var h=Math.round(w/R[i][1]);if(e.style.height!==h+'px')e.style.height=h+'px';}}}}
 setInterval(fix,300);window.addEventListener('resize',fix);
+})();
+</script>
+<script>
+(function(){if(window.__ddInit)return;window.__ddInit=1;
+var st=null,lastDrop=0,ghost=null;
+var css=document.createElement('style');
+css.textContent='.board{touch-action:none}.ddg{position:fixed;z-index:99999;pointer-events:none;margin:0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}.ddg>*{width:100%;height:100%;display:block}body.ddon,body.ddon *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}';
+document.head.appendChild(css);
+function sqOf(n){return n&&n.closest?n.closest('.sq'):null}
+function board(){if(!st)return null;if(st.bd&&st.bd.isConnected)return st.bd;var b=st.bdId?document.getElementById(st.bdId):null;return b||document.querySelector('.board')}
+function find(){var b=board();if(!b)return null;var l=b.querySelectorAll('.sq');for(var i=0;i<l.length;i++){if(l[i].getAttribute('data-i')===st.i)return l[i]}return null}
+function hideSrc(on){var s=find();var p=s&&s.querySelector('.pcs');if(p)p.style.opacity=on?'.25':''}
+function clean(){if(ghost&&ghost.parentNode)ghost.parentNode.removeChild(ghost);ghost=null;document.body.classList.remove('ddon');if(st&&st.drag)hideSrc(false)}
+function place(e){if(!ghost)return;var w=ghost.offsetWidth;var up=e.pointerType==='touch'?w*0.45:0;ghost.style.left=(e.clientX-w/2)+'px';ghost.style.top=(e.clientY-w/2-up)+'px'}
+document.addEventListener('pointerdown',function(e){
+st=null;if(!e.isPrimary)return;if(e.pointerType==='mouse'&&e.button!==0)return;
+var s=sqOf(e.target);if(!s||!s.querySelector('.pcs'))return;
+var bd=s.closest('.board')||s.parentNode;
+st={id:e.pointerId,x:e.clientX,y:e.clientY,i:s.getAttribute('data-i'),bd:bd,bdId:bd.id||'',drag:false,wasSel:s.classList.contains('sel'),w:s.getBoundingClientRect().width};
+},true);
+document.addEventListener('pointermove',function(e){
+if(!st||e.pointerId!==st.id)return;
+if(!st.drag){
+var dx=e.clientX-st.x,dy=e.clientY-st.y;if(dx*dx+dy*dy<64)return;
+var s=find();if(!s){st=null;return}
+if(!st.wasSel){s.click();s=find()}
+var b=board();
+if(!s||!(s.classList.contains('sel')||(b&&b.querySelector('.sq.tg')))){st=null;return}
+st.drag=true;st.sel=!st.wasSel;
+var p=s.querySelector('.pcs');
+ghost=document.createElement('div');ghost.className='ddg';ghost.style.width=ghost.style.height=(st.w*1.15)+'px';
+if(p)ghost.appendChild(p.cloneNode(true));
+document.body.appendChild(ghost);document.body.classList.add('ddon');hideSrc(true);
+try{document.documentElement.setPointerCapture(e.pointerId)}catch(x){}
+}
+place(e);
+},true);
+function up(e){
+if(!st||e.pointerId!==st.id)return;
+var d=st.drag;
+if(d){
+var t=sqOf(document.elementFromPoint(e.clientX,e.clientY));
+var b=board();var s0=st;
+clean();lastDrop=Date.now();
+if(e.type==='pointerup'&&t&&b&&t.closest('.board')===b&&t.getAttribute('data-i')!==s0.i){t.click()}
+else if(e.type==='pointerup'&&t&&t.getAttribute('data-i')===s0.i){/* отпустил на своей клетке: остаётся выбранной */}
+else if(s0.sel){var s=find();if(s)s.click()}
+}
+st=null;
+}
+document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
+document.addEventListener('click',function(e){if(lastDrop&&Date.now()-lastDrop<400&&e.isTrusted){e.stopPropagation();e.preventDefault();lastDrop=0}},true);
 })();
 </script>
